@@ -1,0 +1,22 @@
+{
+  "num": 11,
+  "title": "Excuse du jour",
+  "tagline": "Un mot d'excuse tout prêt pour ton retard. Absurde, mais crédible. Tamponné VALIDÉ.",
+  "publishAt": "2026-11-28T18:00:00+01:00",
+  "color": "#D7263D",
+  "tags": [
+    "html",
+    "générateur",
+    "web-audio"
+  ],
+  "status": "prêt",
+  "making": {
+    "buildMinutes": 40,
+    "thinkingMinutes": 2,
+    "tokens": 180000,
+    "prompts": 4,
+    "lines": 560,
+    "tool": "Claude Code",
+    "note": "Faite dans l'urgence, pour une raison très simple : on était en retard. Simon a choisi le design depuis sa voiture."
+  }
+}
