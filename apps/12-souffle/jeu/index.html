@@ -451,13 +451,13 @@ $('rDur').addEventListener('change',save);
   labels();
 })();
 if(new URLSearchParams(location.search).has('demo')) st.dur=.25;
-const music=new Audio('musique/detente.mp3'); music.loop=true; music.volume=.5; let hasMusic=true;
+const music=new Audio('musique/detente.mp3'); music.loop=true; music.preload='metadata'; music.volume=.1; let hasMusic=true;
 music.addEventListener('error',()=>{ hasMusic=false; const t=document.querySelector('.tg[data-k="music"]'); if(t) t.style.display='none'; });
 let lock=null;
 async function wake(on){ try{ if(on&&'wakeLock' in navigator) lock=await navigator.wakeLock.request('screen'); else if(lock){lock.release();lock=null} }catch(e){} }
 const _start=start, _stop=stop, _finish=finish;
-start=function(){ _start(); wake(true); if(hasMusic&&st.music){ music.currentTime=0; music.volume=.5; music.play().catch(()=>{}); } };
-stop=function(){ _stop(); wake(false); if(!music.paused){ const f=setInterval(()=>{ music.volume=Math.max(0,music.volume-.05); if(music.volume<=0){clearInterval(f);music.pause();music.volume=.5} },80); } };
+start=function(){ _start(); wake(true); if(hasMusic&&st.music){ music.currentTime=0; music.volume=.1; music.play().catch(()=>{}); } };
+stop=function(){ _stop(); wake(false); if(!music.paused){ const f=setInterval(()=>{ music.volume=Math.max(0,music.volume-.01); if(music.volume<=0){clearInterval(f);music.pause();music.volume=.1} },80); } };
 finish=function(){ _finish(); const k=new Date().toISOString().slice(0,10), n=(LS.get('jour',{})[k]||0)+1; LS.set('jour',{[k]:n}); $('today').textContent=n+(n>1?' séances':' séance'); };
 $('go').onclick=()=>start(); $('again').onclick=()=>start(); $('stop').onclick=()=>stop();
 document.querySelectorAll('.tg[data-k="music"]').forEach(t=>t.addEventListener('click',()=>{ if(mode==='run'){ st.music?music.play().catch(()=>{}):music.pause(); } }));
