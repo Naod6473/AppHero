@@ -9,7 +9,7 @@ Jour 12/30 du défi [Apphéro](https://apphero.cloud), sortie le dimanche 29 nov
 - Une séance de cohérence cardiaque guidée par Ondine, la mascotte d'Apphéro, qui gonfle et se dégonfle au rythme du souffle.
 - Chrono : 1, 3 ou 5 min, ou personnalisé (1 à 30 min). L'anneau autour d'Ondine se remplit avec le temps.
 - Rythmes : 5-5 (cohérence), 4-6 (apaiser), 4-7-8 (dormir).
-- Son guide, vibration, mode yeux fermés (écran noir), musique de fond si un fichier `jeu/musique/detente.mp3` est présent.
+- Son guide, vibration, mode yeux fermés (écran noir), musique zen libre de droits en fond (volume 10 %).
 
 ## Comment c'est fait
 
