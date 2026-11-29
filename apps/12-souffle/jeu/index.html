@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Souffle</title>
+<meta name="description" content="Souffle : trois minutes de cohérence cardiaque avec Ondine, la goutte qui respire avec toi.">
+<meta name="theme-color" content="#071d36">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="../media/favicon.png">
+<link rel="apple-touch-icon" href="../media/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Bagel Fat One";src:url(/plateau/fonts/bagel-fat-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:400 500;src:url(/plateau/fonts/rubik-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:700;src:url(/plateau/fonts/rubik-latin-700-normal.woff2) format("woff2");font-display:swap}
+:root{
+  --bg1:#071d36; --bg2:#0d3f6b; --bg3:#2f7fb8;
+  --ink:#eef8ff; --soft:rgba(238,248,255,.66); --faint:rgba(238,248,255,.13);
+  --glass:rgba(255,255,255,.09); --glass-b:rgba(255,255,255,.16);
+  --accent:#a8ecff; --accent-ink:#06223f;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --ink:#eef8ff; } }
+:root[data-theme="dark"]{ --ink:#eef8ff; }
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Rubik,system-ui,sans-serif;color:var(--ink);background:var(--bg1);overflow:hidden;-webkit-tap-highlight-color:transparent}
+.sky{position:fixed;inset:0;z-index:0;background:radial-gradient(130% 85% at 50% 105%,var(--bg3) 0%,var(--bg2) 45%,var(--bg1) 100%)}
+.sky::after{content:"";position:absolute;inset:-30%;
+  background:conic-gradient(from 0deg at 50% 55%,transparent 0 18%,rgba(255,255,255,.045) 23%,transparent 28% 68%,rgba(255,255,255,.035) 73%,transparent 78%);
+  animation:drift 120s linear infinite}
+@keyframes drift{to{transform:rotate(360deg)}}
+
+.app{position:relative;z-index:2;height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;align-items:center;
+  padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+header{width:100%;text-align:center;min-height:36px}
+.logo{font-family:"Bagel Fat One",Rubik,sans-serif;font-size:22px;letter-spacing:.5px}
+
+.stage{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.scene{position:relative;width:min(92vw,400px);aspect-ratio:400/440;max-height:calc(100dvh - 330px)}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cue{text-align:center;height:84px;margin-top:4px}
+.cue .word{font-family:"Bagel Fat One",Rubik,sans-serif;font-size:40px;letter-spacing:.5px;transition:opacity .5s,transform .5s}
+.cue .word.swap{opacity:0;transform:translateY(6px)}
+.cue .count{font-size:15px;color:var(--soft);margin-top:2px;font-variant-numeric:tabular-nums}
+
+/* 3 boutons, pas plus */
+.controls{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;transition:opacity .5s,transform .5s}
+.btn{border:1px solid var(--glass-b);background:var(--glass);color:var(--ink);border-radius:18px;padding:12px 10px;
+  font:500 15px Rubik,sans-serif;cursor:pointer;backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;gap:2px}
+.btn small{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--soft);font-weight:500}
+.go{grid-column:1/-1;border:0;border-radius:999px;padding:15px;cursor:pointer;
+  background:linear-gradient(180deg,#d4f6ff,#8fdcfd);color:var(--accent-ink);
+  font:400 24px "Bagel Fat One",Rubik,sans-serif;letter-spacing:.5px;
+  box-shadow:0 10px 30px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.8)}
+body.running .controls{opacity:0;transform:translateY(16px);pointer-events:none}
+.stop{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:none;
+  border:1px solid var(--glass-b);background:var(--glass);color:var(--ink);border-radius:999px;padding:10px 24px;font:500 14px Rubik,sans-serif;cursor:pointer}
+body.running .stop{display:block}
+
+/* feuilles de réglage */
+.veil{position:fixed;inset:0;z-index:6;background:rgba(3,14,30,.5);opacity:0;pointer-events:none;transition:opacity .3s}
+.sheet{position:fixed;left:50%;bottom:0;z-index:7;width:100%;max-width:480px;transform:translate(-50%,105%);transition:transform .35s cubic-bezier(.2,.9,.3,1.1);
+  background:linear-gradient(180deg,rgba(30,90,140,.92),rgba(10,45,80,.96));backdrop-filter:blur(16px);
+  border-radius:26px 26px 0 0;border:1px solid var(--glass-b);border-bottom:0;padding:18px 16px max(20px,env(safe-area-inset-bottom))}
+.sheet.open{transform:translate(-50%,0)} .veil.open{opacity:1;pointer-events:auto}
+.sheet h3{font-family:"Bagel Fat One",Rubik,sans-serif;font-weight:400;font-size:22px;text-align:center;margin-bottom:14px}
+.sheet .grip{width:40px;height:4px;border-radius:4px;background:var(--faint);margin:-6px auto 12px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.opts.three{grid-template-columns:repeat(3,1fr)}
+.opt{border:1px solid var(--glass-b);background:var(--glass);color:var(--ink);border-radius:16px;padding:14px 6px;font:500 16px Rubik,sans-serif;cursor:pointer;line-height:1.2}
+.opt small{display:block;font-size:11px;color:var(--soft);font-weight:400;margin-top:2px}
+.opt[aria-pressed="true"]{background:var(--ink);color:var(--accent-ink);border-color:var(--ink)}
+.opt[aria-pressed="true"] small{color:rgba(6,34,63,.7)}
+.custom{margin-top:14px;display:none;align-items:center;gap:12px}
+.custom.show{display:flex}
+.custom input{flex:1;accent-color:#a8ecff}
+.custom output{min-width:62px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.toggles{margin-top:16px;border-top:1px solid var(--faint);padding-top:6px}
+.tg{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;font-size:15px;cursor:pointer}
+.tg small{display:block;color:var(--soft);font-size:12px}
+.sw{width:44px;height:26px;border-radius:26px;background:var(--faint);position:relative;transition:background .25s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .25s}
+.tg[aria-checked="true"] .sw{background:#5cc6f7} .tg[aria-checked="true"] .sw::after{transform:translateX(18px)}
+.ok{width:100%;margin-top:14px;border:0;border-radius:999px;padding:13px;background:var(--ink);color:var(--accent-ink);font:400 20px "Bagel Fat One",Rubik,sans-serif;cursor:pointer}
+
+/* fin */
+.end{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:rgba(5,25,50,.55);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .8s}
+.end.show{opacity:1;pointer-events:auto}
+.card{max-width:360px;width:100%;text-align:center;background:var(--glass);border:1px solid var(--glass-b);border-radius:28px;padding:26px 20px}
+.card .big{font:400 60px "Bagel Fat One",Rubik,sans-serif;color:var(--accent);line-height:1}
+.card h2{font:400 30px "Bagel Fat One",Rubik,sans-serif;margin:6px 0}
+.card p{color:var(--soft);line-height:1.5}
+.card .today{margin-top:14px;padding-top:12px;border-top:1px solid var(--faint);font-size:14px;color:var(--soft)}
+.card .today b{color:var(--ink)}
+.card .go{width:100%;margin-top:16px;font-size:20px}
+
+/* écran noir */
+.dark{position:fixed;inset:0;z-index:8;background:#000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:40px;
+  color:rgba(255,255,255,.25);font-size:13px;opacity:0;pointer-events:none;transition:opacity 1.2s}
+.dark.on{opacity:1;pointer-events:auto}
+.dark .dot{position:absolute;top:50%;left:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:rgba(168,236,255,.35);transform:scale(var(--d,1))}
+.tag{position:fixed;left:10px;bottom:6px;z-index:9;font-size:10px;color:var(--soft);opacity:.5}
+@media (prefers-reduced-motion:reduce){.sky::after{animation:none}}
+
+/* ---------- Liquid Glass ---------- */
+.blobs{position:fixed;inset:0;z-index:0;overflow:hidden;filter:blur(40px);opacity:.75}
+.blobs i{position:absolute;border-radius:50%;mix-blend-mode:screen}
+.blobs i:nth-child(1){width:60vmax;height:60vmax;left:-20vmax;top:-15vmax;background:#1d6fd1;animation:fl1 26s ease-in-out infinite alternate}
+.blobs i:nth-child(2){width:50vmax;height:50vmax;right:-18vmax;top:25vh;background:#14a3c7;animation:fl2 31s ease-in-out infinite alternate}
+.blobs i:nth-child(3){width:45vmax;height:45vmax;left:10vw;bottom:-25vmax;background:#3b5fd9;animation:fl1 37s ease-in-out infinite alternate-reverse}
+@keyframes fl1{to{transform:translate(12vw,10vh) scale(1.15)}}
+@keyframes fl2{to{transform:translate(-14vw,-8vh) scale(.9)}}
+.lg{position:relative;isolation:isolate;
+  background:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.06) 45%,rgba(255,255,255,.10));
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 22px rgba(255,255,255,.08),0 12px 32px rgba(2,12,30,.35)}
+.lg::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(120% 70% at 20% 0%,rgba(255,255,255,.35),transparent 55%),radial-gradient(80% 60% at 100% 100%,rgba(160,230,255,.18),transparent 60%)}
+.lg:active{transform:scale(.97)}
+.btn,.opt,.stop,.go,.ok{transition:transform .2s cubic-bezier(.2,.9,.3,1.3),background .25s,color .25s}
+.go.lg,.ok.lg{background:linear-gradient(180deg,rgba(220,248,255,.95),rgba(150,220,255,.78));color:var(--accent-ink);border-color:rgba(255,255,255,.7)}
+.opt[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(220,245,255,.85))}
+.sheet{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07))!important;-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),0 -10px 40px rgba(2,12,30,.4)}
+.card{-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 18px;border-radius:999px}
+.sw{box-shadow:inset 0 1px 3px rgba(0,0,0,.3)} .sw::after{box-shadow:0 2px 6px rgba(0,0,0,.3),inset 0 1px 0 #fff}
+
+/* dock du bas : toujours au même endroit, au-dessus de la barre d'accueil */
+.dock{position:relative;width:100%;height:142px;flex:none;margin-bottom:6px}
+.controls{position:absolute;inset:0;align-content:end}
+.stop{position:absolute!important;left:50%;bottom:8px!important;transform:translateX(-50%);display:block!important;opacity:0;pointer-events:none;padding:14px 34px!important;font-size:16px!important;transition:opacity .5s}
+body.running .stop{opacity:1;pointer-events:auto}
+.stage{padding-bottom:4px}
+.cue{height:78px}
+.logo{color:var(--ink);text-decoration:none}
+#scene{cursor:pointer;outline:none;-webkit-user-select:none;user-select:none}
+body.running #scene{cursor:default}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<div class="blobs"><i></i><i></i><i></i></div>
+<main class="app">
+  <header><a class="logo lg pill" href="../" title="Retour à la page de l'app">Souffle</a></header>
+
+  <section class="stage">
+    <div class="scene">
+      <svg id="scene" viewBox="0 0 400 440" role="button" tabindex="0" aria-label="Touche Ondine pour commencer la séance">
+        <defs>
+          <radialGradient id="gBody" cx="38%" cy="34%" r="78%">
+            <stop id="s0" offset="0" stop-color="#e6fbff"/>
+            <stop id="s1" offset=".35" stop-color="#a7e6ff"/>
+            <stop id="s2" offset=".72" stop-color="#5cc3f8"/>
+            <stop id="s3" offset="1" stop-color="#2a8fe0"/>
+          </radialGradient>
+          <radialGradient id="gFoot" cx="40%" cy="35%" r="75%">
+            <stop offset="0" stop-color="#d9f6ff"/><stop offset=".5" stop-color="#7fd2fb"/><stop offset="1" stop-color="#2a8fe0"/>
+          </radialGradient>
+          <radialGradient id="gCheek"><stop offset="0" stop-color="#ff98b0" stop-opacity=".9"/><stop offset=".6" stop-color="#ffadc0" stop-opacity=".45"/><stop offset="1" stop-color="#ffadc0" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gHalo"><stop offset="0" stop-color="#bff3ff" stop-opacity=".55"/><stop offset=".55" stop-color="#7fd8ff" stop-opacity=".18"/><stop offset="1" stop-color="#7fd8ff" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gInner" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="#e8fdff" stop-opacity=".75"/><stop offset="1" stop-color="#e8fdff" stop-opacity="0"/></radialGradient>
+          <linearGradient id="gShine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
+          <linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9fcff"/><stop offset="1" stop-color="#7fd8ff"/></linearGradient>
+          <radialGradient id="gFlush"><stop offset="0" stop-color="#ff7d9c" stop-opacity=".55"/><stop offset=".7" stop-color="#ff8fab" stop-opacity=".25"/><stop offset="1" stop-color="#ff8fab" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gShadow"><stop offset="0" stop-color="#021025" stop-opacity=".55"/><stop offset="1" stop-color="#021025" stop-opacity="0"/></radialGradient>
+          <clipPath id="cBody"><path id="bodyPathClip" d="M208 52 C214 86 250 104 292 132 C330 158 350 198 350 244 C350 318 284 370 200 370 C116 370 50 318 50 244 C50 198 70 158 108 132 C150 104 196 86 208 52 Z"/></clipPath>
+        </defs>
+
+        <!-- halo + anneau de progression -->
+        <circle id="halo" cx="200" cy="215" r="190" fill="url(#gHalo)"/>
+        <circle cx="200" cy="215" r="192" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="10"/>
+        <circle cx="200" cy="215" r="197" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+        <circle id="prog" cx="200" cy="215" r="192" fill="none" stroke="url(#gRing)" stroke-width="10" stroke-linecap="round"
+                transform="rotate(-90 200 215)" stroke-dasharray="1206.4" stroke-dashoffset="1206.4" style="filter:drop-shadow(0 0 6px rgba(168,236,255,.8))"/>
+        <circle id="ringHead" r="8" fill="#fff" opacity="0" style="filter:drop-shadow(0 0 6px #a8ecff)"/>
+        <!-- ombre au sol -->
+        <ellipse id="shadow" cx="200" cy="384" rx="90" ry="14" fill="url(#gShadow)"/>
+        <g id="sparkles"></g>
+        <g id="bubbles"></g>
+
+        <g id="oAll">
+          <!-- corps en verre glacé -->
+          <path d="M208 52 C214 86 250 104 292 132 C330 158 350 198 350 244 C350 318 284 370 200 370 C116 370 50 318 50 244 C50 198 70 158 108 132 C150 104 196 86 208 52 Z" fill="url(#gBody)"/>
+          <g clip-path="url(#cBody)">
+            <ellipse cx="200" cy="372" rx="160" ry="95" fill="url(#gInner)"/>
+            <ellipse id="flush" cx="200" cy="260" rx="170" ry="140" fill="url(#gFlush)" opacity="0"/>
+            <path d="M208 52 C214 86 250 104 292 132 C330 158 350 198 350 244 C350 318 284 370 200 370 C116 370 50 318 50 244 C50 198 70 158 108 132 C150 104 196 86 208 52 Z"
+                  fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="16" transform="translate(-4 -5)"/>
+            <path d="M208 52 C214 86 250 104 292 132 C330 158 350 198 350 244 C350 318 284 370 200 370 C116 370 50 318 50 244 C50 198 70 158 108 132 C150 104 196 86 208 52 Z"
+                  fill="none" stroke="#0e5aa8" stroke-opacity=".35" stroke-width="22" transform="translate(6 8)"/>
+          </g>
+          <path d="M208 52 C214 86 250 104 292 132 C330 158 350 198 350 244 C350 318 284 370 200 370 C116 370 50 318 50 244 C50 198 70 158 108 132 C150 104 196 86 208 52 Z"
+                fill="none" stroke="#1a6fc2" stroke-width="4.5" stroke-linejoin="round"/>
+          <!-- reflets (verre) -->
+          <path d="M258 128 C282 138 306 160 318 188" fill="none" stroke="url(#gShine)" stroke-width="20" stroke-linecap="round"/>
+          <circle cx="326" cy="214" r="6" fill="#fff" opacity=".9"/>
+          <ellipse cx="208" cy="76" rx="4" ry="9" fill="#fff" opacity=".85" transform="rotate(15 208 76)"/>
+          <ellipse cx="112" cy="190" rx="28" ry="12" fill="#fff" opacity=".2" transform="rotate(-40 112 190)"/>
+          <ellipse cx="200" cy="352" rx="70" ry="8" fill="#fff" opacity=".22"/>
+
+          <!-- joues -->
+          <ellipse id="cheekL" cx="120" cy="300" rx="22" ry="14" fill="url(#gCheek)"/>
+          <ellipse id="cheekR" cx="280" cy="300" rx="22" ry="14" fill="url(#gCheek)"/>
+          <!-- sourcils -->
+          <path id="browL" d="M134 214 Q146 206 158 210" fill="none" stroke="#0d2a4f" stroke-width="5" stroke-linecap="round"/>
+          <path id="browR" d="M242 210 Q254 206 266 214" fill="none" stroke="#0d2a4f" stroke-width="5" stroke-linecap="round"/>
+          <!-- yeux -->
+          <g id="eyeL" transform="translate(150 262)">
+            <g class="open">
+              <ellipse rx="31" ry="34" fill="#fff" stroke="#0d2a4f" stroke-width="4.5"/>
+              <g class="pup"><circle r="21" fill="#0d1a33"/><circle cx="-7" cy="-8" r="8" fill="#fff"/><circle cx="8" cy="8" r="3.2" fill="#fff"/></g>
+              <path d="M-29 -10 C-24 -30 -6 -37 10 -34" fill="none" stroke="#0d2a4f" stroke-width="7" stroke-linecap="round"/>
+            </g>
+            <path class="wink" d="M-26 6 Q0 -22 26 6" fill="none" stroke="#0d2a4f" stroke-width="7.5" stroke-linecap="round" opacity="0"/>
+            <path class="calm" d="M-25 -2 Q0 16 25 -2" fill="none" stroke="#0d2a4f" stroke-width="7" stroke-linecap="round" opacity="0"/>
+          </g>
+          <g id="eyeR" transform="translate(250 262)">
+            <g class="open">
+              <ellipse rx="31" ry="34" fill="#fff" stroke="#0d2a4f" stroke-width="4.5"/>
+              <g class="pup"><circle r="21" fill="#0d1a33"/><circle cx="-7" cy="-8" r="8" fill="#fff"/><circle cx="8" cy="8" r="3.2" fill="#fff"/></g>
+              <path d="M29 -10 C24 -30 6 -37 -10 -34" fill="none" stroke="#0d2a4f" stroke-width="7" stroke-linecap="round"/>
+            </g>
+            <path class="wink" d="M-26 6 Q0 -22 26 6" fill="none" stroke="#0d2a4f" stroke-width="7.5" stroke-linecap="round" opacity="0"/>
+            <path class="calm" d="M-25 -2 Q0 16 25 -2" fill="none" stroke="#0d2a4f" stroke-width="7" stroke-linecap="round" opacity="0"/>
+          </g>
+          <!-- bouches -->
+          <path id="mSmile" d="M190 300 Q200 310 210 300" fill="none" stroke="#0d2a4f" stroke-width="5" stroke-linecap="round"/>
+          <path id="mPress" d="M186 303 Q193 297 200 303 Q207 309 214 303" fill="none" stroke="#0d2a4f" stroke-width="5" stroke-linecap="round" opacity="0"/>
+          <ellipse id="mO" cx="200" cy="305" rx="8" ry="10" fill="#0d1a33" stroke="#0d2a4f" stroke-width="3" opacity="0"/>
+        </g>
+      </svg>
+    </div>
+    <div class="cue">
+      <div class="word" id="word">Bonjour</div>
+      <div class="count" id="count">Touche Ondine pour commencer</div>
+    </div>
+  </section>
+
+  <section class="dock">
+    <div class="controls">
+      <button class="btn lg" id="bDur"><small>Chrono</small><span id="lDur">3 min</span></button>
+      <button class="btn lg" id="bRyt"><small>Rythme</small><span id="lRyt">5 · 5</span></button>
+      <button class="go lg" id="go">Respirer</button>
+    </div>
+    <button class="stop lg" id="stop">Arrêter</button>
+  </section>
+</main>
+
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sDur">
+  <div class="grip"></div><h3>Chrono</h3>
+  <div class="opts" id="oDur">
+    <button class="opt lg" data-v="1" aria-pressed="false">1 min</button>
+    <button class="opt lg" data-v="3" aria-pressed="true">3 min<small>conseillé</small></button>
+    <button class="opt lg" data-v="5" aria-pressed="false">5 min</button>
+    <button class="opt lg" data-v="perso" aria-pressed="false">Personnalisé</button>
+  </div>
+  <div class="custom" id="custom"><input type="range" id="rDur" min="1" max="30" value="10"><output id="vDur">10 min</output></div>
+  <button class="ok lg" data-close>OK</button>
+</div>
+<div class="sheet" id="sRyt">
+  <div class="grip"></div><h3>Rythme</h3>
+  <div class="opts three" id="oRyt">
+    <button class="opt lg" data-v="5-0-5" aria-pressed="true">5 · 5<small>cohérence</small></button>
+    <button class="opt lg" data-v="4-0-6" aria-pressed="false">4 · 6<small>apaiser</small></button>
+    <button class="opt lg" data-v="4-7-8" aria-pressed="false">4 · 7 · 8<small>dormir</small></button>
+  </div>
+  <div class="toggles">
+    <div class="tg" data-k="music" aria-checked="true" role="switch"><div>Musique<small>Musique détente en fond</small></div><span class="sw"></span></div>
+    <div class="tg" data-k="son" aria-checked="true" role="switch"><div>Son guide<small>Un son qui monte et descend</small></div><span class="sw"></span></div>
+    <div class="tg" data-k="vib" aria-checked="true" role="switch"><div>Vibration<small>Sur téléphone</small></div><span class="sw"></span></div>
+    <div class="tg" data-k="noir" aria-checked="false" role="switch"><div>Yeux fermés<small>Écran noir pendant la séance</small></div><span class="sw"></span></div>
+  </div>
+  <button class="ok lg" data-close>OK</button>
+</div>
+
+<div class="end" id="end">
+  <div class="card lg">
+    <div class="big" id="nb">18</div>
+    <h2>respirations</h2>
+    <p id="endTxt">Trois minutes pour toi. Ondine est fière.</p>
+    <div class="today">Aujourd'hui : <b id="today">1 séance</b>. L'idéal : 3 par jour.</div>
+    <button class="go lg" id="again">Encore une</button>
+  </div>
+</div>
+<div class="dark" id="dark"><div class="dot" id="dot"></div>Touche l'écran pour rallumer</div>
+
+
+<script>
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const st={dur:3, ryt:[5,0,5], music:true, son:true, vib:true, noir:false};
+
+// ---------- menus ----------
+const open=id=>{$(id).classList.add('open');$('veil').classList.add('open')};
+const close=()=>{document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));$('veil').classList.remove('open')};
+$('bDur').onclick=()=>open('sDur'); $('bRyt').onclick=()=>open('sRyt'); $('veil').onclick=close;
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);
+const pick=(g,fn)=>$(g).addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;
+  $(g).querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.v)});
+pick('oDur',v=>{ $('custom').classList.toggle('show',v==='perso'); st.dur= v==='perso'? +$('rDur').value : +v; labels(); });
+$('rDur').oninput=e=>{st.dur=+e.target.value;$('vDur').textContent=st.dur+' min';labels()};
+pick('oRyt',v=>{st.ryt=v.split('-').map(Number);labels()});
+document.querySelectorAll('.tg').forEach(t=>t.onclick=()=>{const k=t.dataset.k;st[k]=!st[k];t.setAttribute('aria-checked',st[k])});
+function labels(){ $('lDur').textContent=st.dur+' min'; const [i,h,o]=st.ryt; $('lRyt').textContent=h?`${i} · ${h} · ${o}`:`${i} · ${o}`; }
+$('dark').onclick=()=>$('dark').classList.remove('on');
+
+// ---------- couleurs ----------
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{a=hx(a);b=hx(b);return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')'};
+const BASE=['#e6fbff','#a7e6ff','#5cc3f8','#2a8fe0'], RED=['#fff0f2','#ffc4cf','#f39aae','#d9667f'], LUM=['#ffffff','#e9fcff','#b4ecff','#7cd0fb'];
+
+// ---------- Ondine ----------
+const ease=f=>f<.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), sm=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
+const set=(id,a,v)=>$(id).setAttribute(a,v);
+let phaseT=performance.now();
+// yeux : clignements, regards, clin d'œil
+const eye={nextBlink:performance.now()+2500, blinkT:-1, wink:false, look:[0,0], goal:[0,0], nextLook:0};
+function eyes(now, phase, e, dt){
+  if(now>eye.nextBlink){ eye.blinkT=now; eye.wink = phase==='idle' && Math.random()<.3; eye.nextBlink=now+2200+Math.random()*3200; }
+  const b=(now-eye.blinkT)/(eye.wink?650:170); const blink = b>=0&&b<1 ? 1-Math.abs(2*b-1) : 0;
+  if(phase==='idle' && now>eye.nextLook){ eye.goal=Math.random()<.4?[0,0]:[(Math.random()*2-1)*9,(Math.random()*2-1)*6]; eye.nextLook=now+1200+Math.random()*2500; }
+  let goal=eye.goal, wide=1;
+  if(phase==='in'){ goal=[0,-8*e]; wide=1+.14*e; }
+  if(phase==='hold'){ goal=[Math.sin(dt*2.2)*5,-6]; wide=1.18; }
+  eye.look=eye.look.map((v,i)=>v+(goal[i]-v)*.12);
+  const calm = phase==='out' && e>.12;                    // paupières détendues pendant l'expiration
+  [['eyeL',150,-1],['eyeR',250,1]].forEach(([id,x,side])=>{
+    const g=$(id), op=g.querySelector('.open'), wk=g.querySelector('.wink'), cl=g.querySelector('.calm');
+    const isWink = eye.wink ? side===1 : true;
+    const k = calm?0: 1 - (isWink?blink:0);
+    op.setAttribute('transform',`scale(${wide.toFixed(3)} ${(wide*Math.max(k,.08)).toFixed(3)})`);
+    op.style.opacity = k<.18?0:1; wk.style.opacity = (!calm && k<.18)?1:0; cl.style.opacity=calm?1:0;
+    g.querySelector('.pup').setAttribute('transform',`translate(${eye.look[0].toFixed(2)} ${eye.look[1].toFixed(2)}) scale(${(1-.1*(wide-1)/.18).toFixed(3)})`);
+  });
+}
+function pose(f, phase, now){
+  const dt=(now-phaseT)/1000, e=ease(f), sess=phase!=='idle';
+  const wob=(sess?.10:.02)*Math.exp(-dt*3.2)*Math.sin(dt*15);
+  let k = sess ? .52 + .26*e : .64 + .025*e;                 // taille : gros écart en séance
+  let sx=k*(1+.09*e+wob), sy=k*(1-.03*e-wob*.7);
+  if(phase==='out'){ sx*=1+.05*(1-e); sy*=1-.06*(1-e); }
+  const lift = sess ? -24*e : -4*e;
+  const rot = phase==='out' ? 5*Math.sin(dt*40)*Math.exp(-dt*2.4) : phase==='hold' ? 1.3*Math.sin(dt*7) : 0;
+  set('oAll','transform',`translate(200 ${(372+lift).toFixed(1)}) rotate(${rot.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(-200 -370)`);
+  set('shadow','rx',(70+50*k-30*e*(sess?1:0)).toFixed(1)); set('shadow','opacity',(1-.45*e*(sess?1:0)).toFixed(2));
+  // pieds
+  const A=sess?1:.3;
+  // couleur : rougit un peu quand elle est à bloc, devient lumineuse en relâchant
+  const red = !sess?0: phase==='hold'?.85 : phase==='in'? .85*sm(.6,1,f) : phase==='out'? .85*clamp(1-dt/.7) : 0;
+  const lum = phase==='out' ? clamp(dt/.5)*(.25+.75*e) : 0;
+  ['s0','s1','s2','s3'].forEach((s,i)=>{ const c=mix(BASE[i],BASE[i],0); set('flush','opacity',(red*.8).toFixed(2)); set(s,'stop-color', lum? mixRgb(c,LUM[i],lum*.75):c); });
+  set('halo','opacity',(.5+.25*e+ .9*lum).toFixed(2)); set('halo','r',(150+45*e+30*lum).toFixed(1));
+  sparkle(lum, now);
+  // joues
+  const ck = 1 + (sess?1.0:.2)*e + (phase==='hold'?.12*Math.sin(dt*8):0) + red*.2;
+  ['cheekL','cheekR'].forEach((c,i)=>{set(c,'rx',22*ck);set(c,'ry',14*ck);set(c,'cx',i?280+8*e*A:120-8*e*A)});
+  // sourcils
+  const bu=-12*e*A + (phase==='out'?4*e:0);
+  set('browL','transform',`translate(0 ${bu.toFixed(1)}) rotate(${phase==='out'?-6*e:0} 146 210)`);
+  set('browR','transform',`translate(0 ${bu.toFixed(1)}) rotate(${phase==='out'?6*e:0} 254 210)`);
+  // bouche
+  const full=(phase==='in'&&f>.7)||phase==='hold', out=phase==='out', inh=phase==='in'&&f<=.7;
+  $('mSmile').style.opacity=(!full&&!out&&!inh)?1:0; $('mPress').style.opacity=full?1:0;
+  $('mO').style.opacity=(out||inh)?1:0;
+  if(out){set('mO','rx',6+6*e);set('mO','ry',8+9*e)} else if(inh){set('mO','rx',6+3*f);set('mO','ry',6+5*f)}
+  eyes(now, phase, e, dt);
+  $('dot').style.setProperty('--d',(1+5*e).toFixed(3));
+}
+function mixRgb(rgb,h,t){const a=rgb.match(/\d+/g).map(Number),b=hx(h);return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')'}
+
+// bulles (en coordonnées de la scène, donc jamais coupées)
+const bubbles=[]; let bubT=0;
+function bubble(now){ const m=$('mO').getBBox(), M=$('mO').getCTM(), S=$('scene').getCTM().inverse().multiply(M);
+  const p=new DOMPoint(m.x+m.width/2,m.y+m.height/2).matrixTransform(S);
+  const c=document.createElementNS(NS,'circle'); c.setAttribute('fill','rgba(255,255,255,.14)'); c.setAttribute('stroke','rgba(220,248,255,.85)'); c.setAttribute('stroke-width','1.5');
+  $('bubbles').appendChild(c); bubbles.push({c,x:p.x,y:p.y,vx:(Math.random()*2-1)*55,vy:-25-Math.random()*45,r:3+Math.random()*6,t:now}); }
+function stepBubbles(now){ for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i],a=(now-b.t)/1000;
+  if(a>2.2){b.c.remove();bubbles.splice(i,1);continue}
+  const x=clamp(b.x+b.vx*a,30,370), y=clamp(b.y+b.vy*a-12*a*a,30,410);
+  b.c.setAttribute('cx',x);b.c.setAttribute('cy',y);b.c.setAttribute('r',b.r*(1+a*.6));b.c.setAttribute('opacity',1-a/2.2)} }
+// étincelles quand elle devient lumineuse
+const sp=[...Array(10)].map((_,i)=>{const c=document.createElementNS(NS,'path');c.setAttribute('d','M0 -6 L1.5 -1.5 L6 0 L1.5 1.5 L0 6 L-1.5 1.5 L-6 0 L-1.5 -1.5Z');c.setAttribute('fill','#fff');
+  $('sparkles').appendChild(c);return {c,a:i/10*Math.PI*2,r:120+Math.random()*50,ph:Math.random()*6}});
+function sparkle(l,now){ sp.forEach(s=>{const tw=.5+.5*Math.sin(now/300+s.ph);
+  s.c.setAttribute('transform',`translate(${200+Math.cos(s.a)*s.r} ${215+Math.sin(s.a)*s.r*.95}) scale(${(.6+tw*.6).toFixed(2)})`);
+  s.c.setAttribute('opacity',(l*tw*.9).toFixed(2))}); }
+
+// ---------- son guide + vibration ----------
+let ac,osc,gain;
+function audio(){ if(ac)return; ac=new(window.AudioContext||window.webkitAudioContext)(); osc=ac.createOscillator(); gain=ac.createGain();
+  osc.type='sine'; osc.frequency.value=196; gain.gain.value=0; osc.connect(gain).connect(ac.destination); osc.start(); }
+function tone(ph,secs){ if(!ac)return; const t=ac.currentTime; gain.gain.cancelScheduledValues(t); osc.frequency.cancelScheduledValues(t);
+  if(!st.son||ph==='hold'||ph==='stop'){gain.gain.setTargetAtTime(st.son&&ph==='hold'?.02:0,t,.3);return}
+  const [a,b]=ph==='in'?[196,294]:[294,196]; osc.frequency.setValueAtTime(a,t); osc.frequency.linearRampToValueAtTime(b,t+secs);
+  gain.gain.setTargetAtTime(.05,t,.4); gain.gain.setTargetAtTime(.012,t+secs-.6,.3); }
+const buzz=p=>{ if(st.vib&&navigator.vibrate&&p.length) navigator.vibrate(p) };
+
+// ---------- séance ----------
+const C=1206.4, words={in:'Inspire',hold:'Retiens',out:'Expire'};
+let mode='idle', t0=0, last='', breaths=0;
+function phaseAt(el){const [i,h,o]=st.ryt,cy=i+h+o,x=el%cy;
+  if(x<i)return['in',x/i,i-x,i]; if(x<i+h)return['hold',1,i+h-x,h]; return['out',1-(x-i-h)/o,cy-x,o];}
+function frame(now){
+  if(mode==='run'){
+    const el=(now-t0)/1000,total=st.dur*60;
+    if(el>=total){ finish(); }
+    else{
+      const [ph,f,left,len]=phaseAt(el);
+      if(ph!==last){ phaseT=now; const w=$('word'); w.classList.add('swap'); setTimeout(()=>{w.textContent=words[ph];w.classList.remove('swap')},220);
+        tone(ph,len); buzz(ph==='in'?[40]:ph==='out'?[25,80,25]:[]); if(ph==='in')breaths++; last=ph; }
+      pose(f,ph,now);
+      if(ph==='out'&&now-bubT>170&&f>.1){bubble(now);bubT=now}
+      const rest=Math.ceil(total-el);
+      $('count').textContent=`${Math.ceil(left)} · reste ${Math.floor(rest/60)}:${String(rest%60).padStart(2,'0')}`;
+      set('prog','stroke-dashoffset',C*(1-el/total)); const an=-Math.PI/2+2*Math.PI*el/total;
+      set('ringHead','cx',200+192*Math.cos(an)); set('ringHead','cy',215+192*Math.sin(an)); set('ringHead','opacity',1);
+    }
+  }
+  if(mode==='idle'){ const x=(now/1000)%6, f=x<3?x/3:1-(x-3)/3; pose(f,'idle',now); }
+  stepBubbles(now);
+  requestAnimationFrame(frame);
+}
+function start(){ audio(); ac.resume&&ac.resume(); close(); $('end').classList.remove('show');
+  document.body.classList.add('running'); breaths=0; last=''; mode='run'; t0=performance.now();
+  if(st.noir) setTimeout(()=>$('dark').classList.add('on'),600); }
+function stop(){ mode='idle'; phaseT=performance.now(); document.body.classList.remove('running'); tone('stop',0);
+  set('prog','stroke-dashoffset',C); set('ringHead','opacity',0); $('word').textContent='Bonjour'; $('count').textContent='Touche Ondine pour commencer'; $('dark').classList.remove('on'); }
+function finish(){ stop(); $('word').textContent='Bravo'; $('nb').textContent=breaths;
+  const m=st.dur===1?'Une minute':st.dur===3?'Trois minutes':st.dur===5?'Cinq minutes':st.dur+' minutes';
+  $('endTxt').textContent=m+' pour toi. Ondine est fière.'; $('end').classList.add('show'); buzz([60,100,60]); }
+$('go').onclick=start; $('again').onclick=start; $('stop').onclick=stop;
+$('scene').addEventListener('click',()=>{ if(mode==='idle') start(); });
+$('scene').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&mode==='idle'){e.preventDefault();start();} });
+
+// ---------- mémoire, compteur du jour, musique, écran allumé ----------
+const LS={get(k,d){try{const v=localStorage.getItem('souffle.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('souffle.'+k,JSON.stringify(v))}catch(e){}}};
+Object.assign(st, LS.get('reglages',{}));
+function save(){ LS.set('reglages',{dur:st.dur,ryt:st.ryt,music:st.music,son:st.son,vib:st.vib,noir:st.noir}); }
+document.querySelectorAll('.opt,.tg').forEach(el=>el.addEventListener('click',()=>setTimeout(save,0)));
+$('rDur').addEventListener('change',save);
+(function sync(){
+  const d=[1,3,5].includes(st.dur)?String(st.dur):'perso';
+  $('oDur').querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===d));
+  if(d==='perso'){ $('custom').classList.add('show'); $('rDur').value=st.dur; $('vDur').textContent=st.dur+' min'; }
+  const r=st.ryt.join('-'); $('oRyt').querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===r));
+  document.querySelectorAll('.tg').forEach(t=>t.setAttribute('aria-checked',!!st[t.dataset.k]));
+  labels();
+})();
+if(new URLSearchParams(location.search).has('demo')) st.dur=.25;
+const music=new Audio('musique/detente.mp3'); music.loop=true; music.volume=.5; let hasMusic=true;
+music.addEventListener('error',()=>{ hasMusic=false; const t=document.querySelector('.tg[data-k="music"]'); if(t) t.style.display='none'; });
+let lock=null;
+async function wake(on){ try{ if(on&&'wakeLock' in navigator) lock=await navigator.wakeLock.request('screen'); else if(lock){lock.release();lock=null} }catch(e){} }
+const _start=start, _stop=stop, _finish=finish;
+start=function(){ _start(); wake(true); if(hasMusic&&st.music){ music.currentTime=0; music.volume=.5; music.play().catch(()=>{}); } };
+stop=function(){ _stop(); wake(false); if(!music.paused){ const f=setInterval(()=>{ music.volume=Math.max(0,music.volume-.05); if(music.volume<=0){clearInterval(f);music.pause();music.volume=.5} },80); } };
+finish=function(){ _finish(); const k=new Date().toISOString().slice(0,10), n=(LS.get('jour',{})[k]||0)+1; LS.set('jour',{[k]:n}); $('today').textContent=n+(n>1?' séances':' séance'); };
+$('go').onclick=()=>start(); $('again').onclick=()=>start(); $('stop').onclick=()=>stop();
+document.querySelectorAll('.tg[data-k="music"]').forEach(t=>t.addEventListener('click',()=>{ if(mode==='run'){ st.music?music.play().catch(()=>{}):music.pause(); } }));
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
