@@ -91,7 +91,7 @@ img, video { display: block; max-width: 100%; }
 }
 .pl-video { position: relative; border-radius: 16px; overflow: hidden; background: #000; border: 4px solid var(--yellow); }
 [data-plateau="nuit"] .pl-video { border-color: var(--ink); }
-.pl-video video { width: 100%; height: auto; }
+.pl-video video, .pl-video > img { display: block; width: 100%; height: auto; }
 .pl-play {
   position: absolute; right: 22px; bottom: 22px; width: 104px; height: 104px; border-radius: 50%;
   background: var(--yellow); border: 5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer;
