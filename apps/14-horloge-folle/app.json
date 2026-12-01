@@ -1,0 +1,22 @@
+{
+  "num": 14,
+  "title": "Horloge folle",
+  "tagline": "L'heure ne tient pas en place : chaque seconde, ses chiffres explosent et se reconstruisent.",
+  "publishAt": "2026-12-01T18:00:00+01:00",
+  "color": "#FF3E8A",
+  "tags": [
+    "html",
+    "canvas",
+    "animation"
+  ],
+  "status": "prêt",
+  "making": {
+    "buildMinutes": 80,
+    "thinkingMinutes": 5,
+    "tokens": 300000,
+    "prompts": 3,
+    "lines": 400,
+    "tool": "Claude Code",
+    "note": "Défi « Que des animations ». Le style liquide a été jeté après la maquette, remplacé par Glyphes, Code et ASCII."
+  }
+}
