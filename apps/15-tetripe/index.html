@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tetripe · Apphéro 15/30</title>
+<meta name="description" content="Tetripe : un jeu de blocs où l'on écrase des aliens qui bâtissent une antenne au fond du puits.">
+<meta name="theme-color" content="#ffd83d">
+<meta property="og:title" content="Tetripe · Apphéro 15/30">
+<meta property="og:url" content="https://apphero.cloud/apps/15-tetripe/">
+<meta property="og:description" content="Des aliens bâtissent une antenne au fond du puits. Écrase-les avec tes pièces avant qu'ils appellent leur vaisseau.">
+<meta property="og:image" content="https://apphero.cloud/apps/15-tetripe/media/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/favicon.png">
+<link rel="apple-touch-icon" href="media/apple-touch-icon.png">
+<link rel="preload" href="/plateau/fonts/bagel-fat-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/plateau/plateau.css">
+<script src="/plateau/plateau.js" defer></script>
+</head>
+<!-- Gabarit « plateau » : fond jaune ou nuit dans data-plateau, couleur de l'app dans --accent. -->
+<body data-plateau="nuit" style="--accent: #7cff4f">
+<div class="pl">
+
+<nav class="pl-nav" aria-label="Apphéro">
+  <a class="pl-brand" href="/">Apphéro</a>
+  <div class="pl-links">
+    <a href="/#apps">Le calendrier</a>
+    <a class="pl-hide-sm" href="/roue/">La roue</a>
+    <a class="pl-x" href="https://x.com/ZeroE24661">Suivre sur X</a>
+  </div>
+</nav>
+
+<header class="pl-head">
+  <span class="pl-tag" data-plateau-tag>App 15/30 · Idée perso</span>
+  <div class="pl-title">
+    <img class="pl-icon" src="logo.svg" alt="" width="100" height="100">
+    <h1>Tetripe</h1>
+  </div>
+  <p class="pl-tagline">Des aliens bâtissent une antenne au fond du puits. Écrase-les avec tes pièces avant qu'ils appellent leur vaisseau.</p>
+</header>
+
+<figure class="pl-screen">
+  <div class="pl-video">
+    <video src="media/presentation.mp4" poster="media/poster.jpg" width="1920" height="1080" preload="none" playsinline aria-label="Vidéo de présentation de Tetripe"></video>
+    <button class="pl-play" type="button" aria-label="Lire la vidéo de présentation">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="#15112b" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+  </div>
+</figure>
+
+<p class="pl-pitch">Le défi du jour : une idée perso. La mienne : un jeu de blocs qui tombent, mais avec des envahisseurs. Des petits aliens sortent d'un cratère au fond du puits et bâtissent une antenne pour appeler leur vaisseau mère. Pose tes pièces pile sur eux pour les écraser, fais des lignes, et ne laisse jamais l'antenne toucher la ligne rouge. Entre deux vagues, tu choisis un bonus… qui arrive toujours avec un renfort alien.</p>
+
+<div class="pl-actions">
+  <a class="pl-cta" href="jeu/">Ouvrir l'app
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+  <a class="pl-ghost" href="https://github.com/Naod6473/AppHero/tree/main/apps/15-tetripe">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.7 11.7 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>Le code</a>
+</div>
+<p class="pl-note">Sur téléphone : une manette façon console en surimpression, ou des gestes sur le puits, au choix.</p>
+
+<section class="pl-cards" aria-label="L'app en bref">
+  <div class="pl-card">
+    <h2>Au programme</h2>
+    <ul>
+      <li>Six sortes d'aliens : bâtisseur, sauteur, porteur, bouclier, reine et ses œufs.</li>
+      <li>Cinq blocs spéciaux : Météore, Gel, Bombe à slime, Aimant, Ressort.</li>
+      <li>Une ligne sur la case qui clignote fait tomber toute l'antenne.</li>
+      <li>Un codex à compléter et tes 5 meilleurs scores.</li>
+    </ul>
+  </div>
+  <div class="pl-card">
+    <h2>Les coulisses</h2>
+    <div data-plateau-making><p style="margin:0;font-size:18px">Les chiffres arrivent bientôt.</p></div>
+  </div>
+  <div class="pl-card">
+    <h2>Ton avis</h2>
+    <div class="pl-votes" role="group" aria-label="Ton avis sur Tetripe">
+      <button type="button" data-v="1" aria-pressed="false">J'aime<span data-plateau-likes></span></button>
+      <button type="button" data-v="-1" aria-pressed="false">Bof</button>
+    </div>
+    <small>Vote de la semaine le dimanche à 18 h.</small>
+    <button class="pl-share" type="button">Partager</button>
+  </div>
+</section>
+
+<section class="pl-tech" aria-labelledby="tech-title">
+  <h2 id="tech-title">Sous le capot</h2>
+  <dl>
+    <div><dt>Les pièces</dt><dd>Les règles de rotation des jeux de blocs modernes, avec les petits décalages contre les murs, la réserve, les 3 pièces suivantes et la chute directe.</dd></div>
+    <div><dt>Les aliens</dt><dd>Chacun vit dans une case vide. Il marche, grimpe d'une marche (deux pour le sauteur) et préfère toujours monter. Une pièce qui passe sur sa case l'écrase, sauf s'il a un dôme.</dd></div>
+    <div><dt>L'antenne</dt><dd>Ses étages comptent comme des blocs : une ligne les emporte. Si la ligne passe par la base, tout ce qui est au-dessus s'écroule.</dd></div>
+    <div><dt>La musique</dt><dd>Elle est jouée en direct par le navigateur. Elle accélère quand l'antenne monte et gagne un instrument pour chaque bloc spécial que tu obtiens.</dd></div>
+  </dl>
+  <p>Le code est sur <a href="https://github.com/Naod6473/AppHero/tree/main/apps/15-tetripe">GitHub</a>.</p>
+</section>
+<section class="pl-strip" aria-label="La suite">
+  <div>
+    <b data-plateau-next>Demain, 18 h : l'app 16</b>
+    <p data-plateau-next-text>Une nouvelle app tous les jours à 18 h.</p>
+  </div>
+  <a class="pl-follow" href="https://x.com/ZeroE24661">Suivre @ZeroE24661</a>
+</section>
+
+<footer class="pl-foot">
+  <a href="/apps/14-horloge-folle/" data-plateau-prev>← App 14</a>
+  <a href="/">Toutes les apps</a>
+</footer>
+
+</div>
+</body>
+</html>
