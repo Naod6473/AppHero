@@ -102,7 +102,8 @@ async function handle(request, env, ctx, url, now) {
   // Liens courts pour X : /05 -> /apps/05-nom/
   const short = path.match(/^\/(\d{2})\/?$/);
   if (short) {
-    const app = releasedApp(short[1], now);
+    // Avec l'aperçu organisateur, le lien court marche aussi avant 18 h.
+    const app = releasedApp(short[1], now) || ((await isPreview(request, env, now)) && manifest.find((a) => a.id === short[1]));
     if (app) return Response.redirect(`${url.origin}/apps/${app.slug}/`, 302);
     return notFound(request, env);
   }
