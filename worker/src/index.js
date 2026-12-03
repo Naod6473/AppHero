@@ -112,9 +112,12 @@ async function handle(request, env, ctx, url, now) {
   const m = path.match(/^\/apps\/([^/]+)(\/.*)?$/);
   const app = m ? manifest.find((a) => a.slug === m[1]) : null;
   if (m) {
-    if (!app || !isReleased(app.publishAt, now)) return notFound(request, env);
+    if (!app) return notFound(request, env);
+    // Avant 18 h, seul l'aperçu organisateur (page /apercu/) voit l'app, et sans compter de vue.
+    const out = isReleased(app.publishAt, now);
+    if (!out && !(await isPreview(request, env, now))) return notFound(request, env);
     const rest = m[2] || "";
-    if (rest === "" || rest === "/" || rest === "/index.html") {
+    if (out && (rest === "" || rest === "/" || rest === "/index.html")) {
       // Seulement une vraie ouverture de page (pas une image ou un cadre posé sur un autre site).
       const dest = request.headers.get("sec-fetch-dest");
       if (request.method === "GET" && !isBot(request) && (!dest || dest === "document")) ctx.waitUntil(countView(request, env, app.id, now));
