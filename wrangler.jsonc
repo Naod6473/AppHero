@@ -36,5 +36,5 @@
     "LIKE_TURNSTILE": "1"
   },
   "observability": { "enabled": true }
-  // Secrets (wrangler secret put) : ADMIN_TOKEN, IP_SALT, TURNSTILE_SECRET.
+  // Secrets (wrangler secret put) : ADMIN_TOKEN, IP_SALT, TURNSTILE_SECRET, CF_RADAR_TOKEN (app 16, API Radar, droit « User Details Read »).
 }
