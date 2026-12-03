@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Aperçu · Apphéro</title>
+  <meta name="theme-color" content="#FFD83D">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script type="module" src="/src/apercu.js"></script>
+  <style>
+    .apercu { max-width: 560px; margin: 0 auto; padding: 16px 24px 72px; }
+    .apercu form { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
+    .apercu input, .apercu select { font: inherit; font-weight: 700; border: 3px solid var(--ink); border-radius: 12px; padding: 12px; flex: 1 1 220px; min-width: 0; background: #fff; }
+    .apercu p.msg { font-weight: 800; min-height: 1.4em; }
+  </style>
+</head>
+<body>
+  <header class="wrap nav">
+    <a class="logo" href="/">APPHÉRO</a>
+    <a class="btn btn-pill" href="/">Retour à l'accueil</a>
+  </header>
+  <main class="apercu">
+    <h1 class="mega" style="font-size: clamp(44px, 10vw, 76px)">Aperçu</h1>
+    <p>Réservé à l'organisateur : voir les apps avant 18 h, pendant 48 h sur ce navigateur.</p>
+    <form id="f">
+      <input id="code" type="password" autocomplete="current-password" placeholder="Code organisateur" aria-label="Code organisateur" required>
+      <select id="app" aria-label="App à ouvrir"></select>
+      <button class="btn" type="submit">Ouvrir l'aperçu</button>
+    </form>
+    <p class="msg" id="msg" role="alert"></p>
+  </main>
+</body>
+</html>
