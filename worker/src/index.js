@@ -7,6 +7,7 @@ import { CRITERIA, criterionLabel, drawCalendar } from "../../shared/criteria.js
 import { bubble } from "./bubble.js";
 import { coffre } from "./coffre.js";
 import { pile10 } from "./pile10.js";
+import { quantique } from "./quantique.js";
 
 // Limite par réseau : une adresse IPv4, ou un bloc /56 en IPv6 (ce qu'une box reçoit le plus souvent :
 // compter par /64 laissait un seul foyer multiplier le plafond par 256).
@@ -169,6 +170,9 @@ async function api(request, env, ctx, url, now) {
   // Pile 10 (app 10) : le classement du jour.
   if (url.pathname.startsWith("/api/pile10/"))
     return pile10(request, env, now, route.replace(/\/$/, ""), { json, readJson, ipHashFor, hit, parisDate, released: releasedApp, preview: isPreview });
+  // Quantiqué ? (app 16) : le test post-quantique d'un site.
+  if (url.pathname.startsWith("/api/quantique/"))
+    return quantique(request, env, ctx, now, route.replace(/\/$/, ""), { json, ipHashFor, hit, parisDate, released: releasedApp, preview: isPreview });
   switch (route) {
     case "GET /api/state":
       return state(request, env, now);

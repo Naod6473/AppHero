@@ -1,0 +1,23 @@
+{
+  "num": 16,
+  "title": "Quantiqué ?",
+  "tagline": "Colle le lien d'un site : on te dit s'il survivra à l'ordinateur quantique.",
+  "publishAt": "2026-12-03T18:00:00+01:00",
+  "color": "#B48CFF",
+  "tags": [
+    "html",
+    "tls",
+    "post-quantique",
+    "worker"
+  ],
+  "status": "prêt",
+  "making": {
+    "buildMinutes": 150,
+    "thinkingMinutes": 15,
+    "tokens": 450000,
+    "prompts": 6,
+    "lines": 700,
+    "tool": "Claude Code",
+    "note": "Parti d'un article : le patron de Cloudflare demande de lâcher RSA et les courbes elliptiques. Simon voulait un test par lien. Pour éviter une clé d'API, la poignée de main TLS 1.3 post-quantique est écrite à la main dans le Worker."
+  }
+}
