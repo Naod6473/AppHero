@@ -3,358 +3,438 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Quantiqué ? · Apphéro 16/30</title>
-<meta name="description" content="Colle le lien d'un site : on te dit s'il est exposé à l'ordinateur quantique.">
-<meta name="theme-color" content="#0b0820">
+<title>Quantic Panic · Apphéro 16/30</title>
+<meta name="description" content="Colle le lien d'un site : on te dit s'il résistera à l'ordinateur quantique.">
+<meta name="theme-color" content="#ffd83d">
 <link rel="icon" href="../media/favicon.png">
 <link rel="apple-touch-icon" href="../media/apple-touch-icon.png">
-<link rel="preload" href="/plateau/fonts/bagel-fat-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="archivo-900-italic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face { font-family: "Archivo"; src: url(archivo-900-italic.woff2) format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Mono"; src: url(jetbrains-mono-latin-500-normal.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Bagel"; src: url(/plateau/fonts/bagel-fat-one-latin-400-normal.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Rubik"; src: url(/plateau/fonts/rubik-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Rubik"; src: url(/plateau/fonts/rubik-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 @font-face { font-family: "Rubik"; src: url(/plateau/fonts/rubik-latin-800-normal.woff2) format("woff2"); font-weight: 800; font-display: swap; }
 :root {
-  --bg: #0b0820; --bg2: #151033; --ink: #f4f0ff; --mute: #a79fd0; --line: rgba(255,255,255,.12);
-  --violet: #b48cff; --cyan: #5ef2ff; --red: #ff4f6d; --amber: #ffc24b; --green: #5dff9b; --grey: #8f88b8;
+  --bg: #ffd83d; --dot: #e8b800; --ink: #15112b; --paper: #fffdf3; --pink: #ff4fa3; --term: #15112b;
+  --green: #5dff9b; --red: #ff4f6d; --orange: #ff9a3d; --cyan: #5ef2ff; --mute: #4a4560;
 }
-* { box-sizing: border-box; }
+body.nuit { --bg: #1c1736; --dot: #2c2550; --ink: #fff3c4; --paper: #262046; --term: #0c0a1c; --mute: #b9b2d8; }
+* { box-sizing: border-box; min-width: 0; }
 html { background: var(--bg); }
 body {
   margin: 0; min-height: 100vh; color: var(--ink); font: 500 17px/1.45 Rubik, system-ui, sans-serif;
-  background:
-    radial-gradient(1200px 600px at 80% -10%, rgba(180,140,255,.22), transparent 60%),
-    radial-gradient(900px 500px at -10% 30%, rgba(94,242,255,.12), transparent 60%),
-    var(--bg);
-  overflow-x: hidden;
+  background: var(--bg) radial-gradient(var(--dot) 1.6px, transparent 1.8px) 0 0 / 26px 26px;
+  overflow-x: clip; transition: background-color .3s;
 }
-#stars { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-main { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 18px 120px; }
-.top { display: flex; align-items: center; gap: 10px; color: var(--mute); font-weight: 700; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
-.top i { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); animation: blink 1.6s infinite; }
-@keyframes blink { 50% { opacity: .25; } }
-h1 { font: 400 clamp(54px, 13vw, 112px)/.95 Bagel, Rubik, sans-serif; margin: 18px 0 10px; letter-spacing: -.01em;
-  background: linear-gradient(100deg, var(--cyan), var(--violet) 55%, #ff7ad9); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.lead { font-size: clamp(18px, 4.4vw, 22px); color: #d9d2ff; margin: 0 0 26px; max-width: 34em; }
-.lead b { color: var(--ink); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) max(4vw, 16px) 120px; }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.logo { font: 400 24px Bagel, Rubik, sans-serif; color: #ffd83d; background: #15112b; border-radius: 999px; padding: 6px 16px; text-decoration: none; }
+.togs { display: flex; gap: 16px; flex-wrap: wrap; }
+.sw { display: inline-flex; align-items: center; gap: 8px; font: 800 15px Rubik; cursor: pointer; background: none; border: 0; color: var(--ink); padding: 6px 0; }
+.sw i { width: 44px; height: 24px; border-radius: 99px; background: var(--ink); position: relative; transition: background .2s; }
+.sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--cyan); transition: transform .2s; }
+.sw[aria-pressed="true"] i { background: var(--pink); }
+.sw[aria-pressed="true"] i::after { transform: translateX(20px); background: #fff; }
 
-form { display: flex; gap: 10px; background: var(--bg2); border: 2px solid var(--line); border-radius: 22px; padding: 8px; transition: border-color .2s, box-shadow .2s; }
-form:focus-within { border-color: var(--violet); box-shadow: 0 0 0 6px rgba(180,140,255,.15); }
-input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--ink); font: 700 19px Rubik, sans-serif; padding: 12px 12px; }
-input::placeholder { color: #6f6799; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 36px; align-items: center; margin-top: 34px; }
+.tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.tag { background: var(--paper); border: 3px solid var(--ink); border-radius: 10px; padding: 4px 11px; font: 800 15px Rubik; box-shadow: 3px 3px 0 var(--ink); }
+h1 { font: 900 italic clamp(54px, 7.2vw, 104px)/.9 Archivo, Rubik, sans-serif; text-transform: uppercase; letter-spacing: -.02em; margin: 22px 0 18px; text-shadow: 5px 5px 0 var(--pink); overflow-wrap: normal; }
+.lead { font: 700 clamp(18px, 2.2vw, 22px)/1.4 Rubik; margin: 0 0 22px; max-width: 34em; }
+form { display: flex; gap: 8px; background: var(--paper); border: 4px solid var(--ink); border-radius: 18px; padding: 8px 8px 8px 18px; box-shadow: 7px 7px 0 var(--ink); }
+form:focus-within { box-shadow: 7px 7px 0 var(--pink); }
+input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--ink); font: 500 20px Mono, monospace; }
+input::placeholder { color: color-mix(in srgb, var(--ink) 45%, transparent); }
 button { font: inherit; cursor: pointer; }
-.go { border: 0; border-radius: 16px; padding: 0 22px; font: 800 17px Rubik, sans-serif; color: #120b2c;
-  background: linear-gradient(100deg, var(--cyan), var(--violet)); white-space: nowrap; transition: transform .15s; }
-.go:active { transform: scale(.96); }
-.go:disabled { opacity: .5; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
-.chips span { color: var(--mute); font-size: 14px; align-self: center; margin-right: 2px; }
-.chip { border: 1px solid var(--line); background: rgba(255,255,255,.04); color: #d9d2ff; border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 700; }
-.chip:hover { border-color: var(--violet); color: var(--ink); }
-.err { color: var(--red); font-weight: 700; margin: 14px 4px 0; min-height: 1em; }
+.go { border: 0; border-radius: 12px; background: #15112b; color: #ffd83d; font: 800 19px Rubik; padding: 14px 22px; white-space: nowrap; }
+body.nuit .go { background: var(--pink); color: #fff; }
+.go:active { transform: translate(2px, 2px); }
+.go:disabled { opacity: .55; }
+.chips { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 12px; font: 700 15px Rubik; align-items: center; }
+.chips button { background: none; border: 0; padding: 2px 0; color: var(--ink); font-weight: 800; text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--pink); text-underline-offset: 4px; }
+.err { color: #d1002f; font-weight: 800; min-height: 1.3em; margin: 12px 2px 0; }
+body.nuit .err { color: var(--red); }
 
-/* Chargement : un qubit qui hésite entre 0 et 1 */
-.load { display: none; text-align: center; padding: 46px 0 10px; }
-.load.on { display: block; }
-.qubit { width: 120px; height: 120px; margin: 0 auto 18px; position: relative; }
-.qubit::before { content: ""; position: absolute; inset: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, var(--violet) 45%, #3b1f8f); box-shadow: 0 0 40px var(--violet); animation: pulse 1.2s ease-in-out infinite; }
-.qubit b { position: absolute; inset: 0; border: 2px solid var(--cyan); border-radius: 50%; animation: orbit 1.6s linear infinite; opacity: .8; }
-.qubit b:nth-child(2) { transform: rotate(60deg); animation-duration: 2.1s; border-color: var(--violet); }
-.qubit b:nth-child(3) { transform: rotate(120deg); animation-duration: 2.6s; border-color: #ff7ad9; }
-@keyframes orbit { from { transform: rotate3d(1, .6, 0, 0deg); } to { transform: rotate3d(1, .6, 0, 360deg); } }
-@keyframes pulse { 50% { transform: scale(.82); } }
-.load p { font-weight: 700; color: #d9d2ff; margin: 0; }
-.load small { color: var(--mute); }
+/* Le terminal */
+.term { position: relative; background: var(--term); color: var(--green); border-radius: 20px; transform: rotate(2.5deg); box-shadow: 10px 10px 0 var(--pink); border: 3px solid #15112b; overflow: hidden; height: 430px; }
+.term .bar { display: flex; gap: 8px; align-items: center; padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,.1); color: #8c86ad; font: 500 13px Mono; }
+.term .bar i { width: 13px; height: 13px; border-radius: 50%; background: var(--red); }
+.term .bar i:nth-child(2) { background: #ffd83d; } .term .bar i:nth-child(3) { background: var(--green); margin-right: 8px; }
+.sub { display: inline-block; font: 400 clamp(24px, 3.2vw, 36px)/1.1 Bagel, Rubik, sans-serif; background: #15112b; color: #ffd83d; padding: 6px 16px 8px; border-radius: 14px; transform: rotate(-2deg); box-shadow: 4px 4px 0 var(--pink); margin: 0 0 20px; }
+.term pre > div { white-space: pre-wrap; }
+.term pre { margin: 0; padding: 14px 18px; font: 500 14.5px/1.6 Mono, monospace; white-space: pre-wrap; overflow-wrap: anywhere; height: calc(100% - 46px); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.term .c { color: #8c86ad; } .term .w { color: #fff; } .term .y { color: #ffd83d; } .term .r { color: var(--red); } .term .p { color: var(--pink); }
+.term .cur { display: inline-block; width: 9px; height: 17px; background: var(--green); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
 
 /* Verdict */
-#out { display: none; margin-top: 34px; }
-#out.on { display: block; animation: rise .5s cubic-bezier(.2,.9,.3,1.2); }
-@keyframes rise { from { opacity: 0; transform: translateY(20px) scale(.98); } }
-.verdict { --c: var(--grey); position: relative; overflow: hidden; border-radius: 28px; padding: 26px 24px 24px; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 26%, var(--bg2)), var(--bg2) 70%); border: 2px solid color-mix(in srgb, var(--c) 55%, transparent); }
-.verdict .host { font-weight: 800; color: var(--mute); word-break: break-all; font-size: 15px; }
-.verdict h2 { font: 400 clamp(40px, 10vw, 72px)/1 Bagel, Rubik, sans-serif; margin: 8px 0 10px; color: var(--c); text-shadow: 0 0 40px color-mix(in srgb, var(--c) 50%, transparent); }
-.verdict p { margin: 0; font-size: 18px; color: #eee9ff; max-width: 32em; }
-.verdict .emoji { position: absolute; right: 16px; top: 12px; font-size: 56px; filter: drop-shadow(0 6px 20px rgba(0,0,0,.4)); }
-.meter { display: flex; gap: 6px; margin: 18px 0 0; }
-.meter i { flex: 1; height: 10px; border-radius: 99px; background: rgba(255,255,255,.1); }
-.meter i.on { background: var(--c); box-shadow: 0 0 12px var(--c); }
-.meter-l { display: flex; justify-content: space-between; color: var(--mute); font-size: 12px; font-weight: 700; margin-top: 6px; text-transform: uppercase; letter-spacing: .05em; }
+#out { display: none; margin-top: 54px; }
+#out.on { display: block; animation: pop .45s cubic-bezier(.2, 1.3, .4, 1); }
+@keyframes pop { from { opacity: 0; transform: translateY(18px) rotate(-1deg); } }
+.verdict { --c: var(--red); position: relative; background: var(--paper); border: 4px solid var(--ink); border-radius: 24px; box-shadow: 9px 9px 0 var(--ink); padding: 26px 28px; }
+.verdict .host { display: inline-block; background: #15112b; color: var(--green); font: 500 17px Mono; border-radius: 10px; padding: 5px 12px; overflow-wrap: anywhere; }
+.verdict h2 { font: 900 italic clamp(46px, 8vw, 92px)/.95 Archivo, Rubik, sans-serif; text-transform: uppercase; letter-spacing: -.02em; margin: 16px 0 10px; text-shadow: 5px 5px 0 var(--c); overflow-wrap: anywhere; }
+.verdict p { margin: 0; font: 700 19px/1.45 Rubik; max-width: 40em; }
+.stamp { position: absolute; right: 22px; top: 18px; border: 5px solid var(--c); color: var(--c); font: 900 italic 22px Archivo; text-transform: uppercase; padding: 4px 12px; transform: rotate(7deg); border-radius: 6px; background: var(--paper); }
+.meter { display: flex; gap: 8px; margin: 20px 0 6px; }
+.meter i { flex: 1; height: 16px; border-radius: 99px; border: 3px solid var(--ink); background: var(--paper); }
+.meter i.on { background: var(--c); }
+.meter-l { display: flex; justify-content: space-between; font: 800 13px Rubik; }
+.checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 22px; }
+.check { --c: var(--mute); background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; padding: 16px 18px; box-shadow: 5px 5px 0 var(--c); }
+.check h3 { margin: 0 0 6px; font: 800 17px/1.25 Rubik; }
+.check .t { display: inline-block; font: 800 12px Rubik; background: var(--c); color: #15112b; border: 2px solid #15112b; border-radius: 99px; padding: 1px 9px; margin-bottom: 8px; }
+.check p { margin: 0; font-size: 15.5px; }
+.check code { font: 500 14px Mono; background: color-mix(in srgb, var(--ink) 9%, transparent); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
 
-.checks { display: grid; gap: 12px; margin-top: 16px; }
-.check { --c: var(--grey); display: grid; grid-template-columns: 44px 1fr; gap: 14px; background: var(--bg2); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; }
-.check .dot { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--c); font-weight: 800; }
-.check h3 { margin: 0; font-size: 17px; font-weight: 800; }
-.check .tag { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: 800; color: var(--c); border: 1px solid var(--c); border-radius: 99px; padding: 1px 8px; vertical-align: 2px; }
-.check p { margin: 4px 0 0; color: #cfc8f5; font-size: 15.5px; }
-.check code { font: 700 14px ui-monospace, Menlo, monospace; color: var(--cyan); background: rgba(94,242,255,.08); padding: 1px 6px; border-radius: 6px; }
+/* Carte à partager */
+.share { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: center; margin-top: 30px; }
+.share canvas { width: 100%; height: auto; border: 4px solid var(--ink); border-radius: 16px; box-shadow: 7px 7px 0 var(--ink); display: block; }
+.share h3 { font: 900 italic 30px/1 Archivo; text-transform: uppercase; margin: 0 0 8px; }
+.share p { margin: 0 0 14px; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { border: 3px solid var(--ink); background: var(--paper); color: var(--ink); border-radius: 14px; padding: 11px 16px; font: 800 16px Rubik; text-decoration: none; box-shadow: 4px 4px 0 var(--ink); }
+.btn.main { background: #15112b; color: #ffd83d; }
+body.nuit .btn.main { background: var(--pink); color: #fff; }
+.btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.ok { font-weight: 800; align-self: center; }
 
-.acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.btn { border: 2px solid var(--line); background: rgba(255,255,255,.05); color: var(--ink); border-radius: 16px; padding: 12px 18px; font-weight: 800; font-size: 16px; text-decoration: none; }
-.btn.main { border: 0; color: #120b2c; background: linear-gradient(100deg, var(--cyan), var(--violet)); }
-.ok-msg { color: var(--green); font-weight: 700; align-self: center; }
-
-section.info { margin-top: 54px; }
-section.info h2 { font: 400 32px/1 Bagel, Rubik, sans-serif; color: var(--violet); margin: 0 0 14px; }
-.cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
-.card { background: var(--bg2); border: 1px solid var(--line); border-radius: 20px; padding: 18px; }
-.card b { display: block; font-size: 17px; margin-bottom: 4px; }
-.card p { margin: 0; color: #cfc8f5; font-size: 15px; }
-.src { color: var(--mute); font-size: 14px; margin-top: 14px; }
-.src a { color: var(--cyan); }
+section.info { margin-top: 70px; }
+section.info h2 { font: 900 italic clamp(34px, 5vw, 52px)/1 Archivo; text-transform: uppercase; margin: 0 0 18px; text-shadow: 4px 4px 0 var(--pink); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.card { background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; padding: 18px; box-shadow: 5px 5px 0 var(--ink); }
+.card b { display: block; font-size: 18px; margin-bottom: 6px; }
+.card p { margin: 0; font-size: 15.5px; }
+.src { font-size: 14px; margin-top: 16px; }
+.src a { color: var(--ink); font-weight: 800; }
 .hist { margin-top: 40px; }
-.hist h2 { font: 800 14px Rubik, sans-serif; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 10px; }
-.hist .chip { display: inline-flex; gap: 6px; align-items: center; margin: 0 6px 8px 0; }
-.hist .chip i { width: 9px; height: 9px; border-radius: 50%; }
+.hist h2 { font: 800 15px Rubik; margin: 0 0 10px; }
+.hist button { margin: 0 8px 8px 0; background: var(--paper); border: 3px solid var(--ink); border-radius: 99px; padding: 5px 12px; font: 700 14px Mono; color: var(--ink); display: inline-flex; gap: 7px; align-items: center; }
+.hist button i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #15112b; }
+.apphero-badge { position: fixed; left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 5; font: 800 14px/1 Rubik; background: #15112b; color: #ffd83d; text-decoration: none; padding: 10px 14px; border-radius: 999px; border: 2px solid #ffd83d; }
 
-.apphero-badge { position: fixed; left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 5; font: 800 14px/1 Rubik, system-ui, sans-serif; background: #FFD83D; color: #15112B; text-decoration: none; padding: 10px 14px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
-@media (max-width: 520px) {
-  form { flex-direction: column; }
-  .go { padding: 14px; }
-  .verdict .emoji { font-size: 42px; }
+@media (max-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .term { transform: rotate(1.5deg); height: 300px; margin: 6px 8px 0 0; }
+  .share { grid-template-columns: minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }
+@media (max-width: 520px) {
+  form { flex-direction: column; padding: 8px; }
+  input { padding: 10px 8px; }
+  .stamp { position: static; display: inline-block; margin: 0 0 4px 10px; font-size: 16px; }
+  .verdict { padding: 20px 18px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<canvas id="stars" aria-hidden="true"></canvas>
-<main>
-  <div class="top"><i></i>Test post-quantique</div>
-  <h1>Quantiqué&nbsp;?</h1>
-  <p class="lead">Les ordinateurs quantiques vont casser le chiffrement d'aujourd'hui, et Cloudflare dit de s'y mettre <b>maintenant</b>. Colle le lien d'un site : on te dit s'il est déjà <b>quantiqué</b>… ou pas.</p>
+<div class="wrap">
+  <nav class="nav">
+    <a class="logo" href="/apps/16-quantique/">Apphéro 16</a>
+    <div class="togs">
+      <button class="sw" type="button" id="serieux" aria-pressed="false"><i></i>Mode sérieux</button>
+      <button class="sw" type="button" id="nuit" aria-pressed="false"><i></i>Fond sombre</button>
+    </div>
+  </nav>
 
-  <form id="f" autocomplete="off">
-    <input id="u" name="u" type="text" inputmode="url" placeholder="Colle un lien, ex. monsite.fr" aria-label="Lien du site à tester" spellcheck="false" autocapitalize="off">
-    <button class="go" id="go" type="submit">Il est quantiqué ?</button>
-  </form>
-  <div class="chips" id="ex"><span>Essaie :</span></div>
-  <p class="err" id="err" role="alert"></p>
-
-  <div class="load" id="load" aria-live="polite">
-    <div class="qubit"><b></b><b></b><b></b></div>
-    <p id="loadTxt">Mise en superposition des qubits…</p>
-    <small>Une vraie poignée de main avec le site, ça prend quelques secondes.</small>
+  <div class="hero">
+    <div>
+      <div class="tags"><span class="tag">⚛ App 16/30</span><span class="tag">Post-quantique</span></div>
+      <h1 id="title">Quantic Panic</h1>
+      <p class="sub">Qubit ou double&nbsp;?</p>
+      <p class="lead" id="lead"></p>
+      <form id="f" autocomplete="off">
+        <input id="u" name="u" type="text" inputmode="url" placeholder="monsite.fr" aria-label="Lien du site à tester" spellcheck="false" autocapitalize="off">
+        <button class="go" id="go" type="submit">Tester</button>
+      </form>
+      <div class="chips" id="ex"><span>Essaie :</span></div>
+      <p class="err" id="err" role="alert"></p>
+    </div>
+    <div class="term" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><span id="termTitle">poignee-de-main.sh</span></div>
+      <pre id="pre"></pre>
+    </div>
   </div>
 
   <div id="out" aria-live="polite"></div>
 
   <section class="info" aria-labelledby="why">
-    <h2 id="why">C'est quoi, le risque ?</h2>
+    <h2 id="why">C'est quoi, le risque&nbsp;?</h2>
     <div class="cards">
       <div class="card"><b>🕵️ Enregistrer maintenant, déchiffrer plus tard</b><p>Quelqu'un peut copier aujourd'hui tout ce qui passe entre toi et un site, puis le déchiffrer le jour où il aura un ordinateur quantique. La parade : un échange de clés post-quantique (ML-KEM).</p></div>
       <div class="card"><b>🎭 La fausse identité</b><p>Le certificat d'un site prouve que c'est bien lui. Il est signé en RSA ou en courbes elliptiques, deux choses qu'un ordinateur quantique saura casser. Là, aucun site n'est encore prêt.</p></div>
       <div class="card"><b>⏳ Le « Q-Day »</b><p>Le jour où un ordinateur quantique cassera RSA. Personne ne connaît la date, mais Cloudflare a avancé son objectif : tout son réseau protégé d'ici 2029.</p></div>
     </div>
-    <p class="src">Sources : <a href="https://blog.cloudflare.com/post-quantum-roadmap/" target="_blank" rel="noopener">la feuille de route de Cloudflare</a>, <a href="https://www.notebookcheck.net/Do-not-ignore-this-Cloudflare-CEO-urges-move-off-RSA-and-elliptic-curve-encryption-now.1466377.0.html" target="_blank" rel="noopener">Notebookcheck</a>. Test de l'échange de clés : une vraie poignée de main TLS 1.3 envoyée par Apphéro. Certificats : journaux publics (Cert Spotter).</p>
+    <p class="src">Sources : <a href="https://blog.cloudflare.com/post-quantum-roadmap/" target="_blank" rel="noopener">la feuille de route de Cloudflare</a>, <a href="https://www.notebookcheck.net/Do-not-ignore-this-Cloudflare-CEO-urges-move-off-RSA-and-elliptic-curve-encryption-now.1466377.0.html" target="_blank" rel="noopener">Notebookcheck</a>. Le test : une vraie poignée de main TLS 1.3 envoyée par Apphéro, et le certificat lu dans les journaux publics.</p>
   </section>
 
   <section class="hist" id="hist" hidden>
     <h2>Tes derniers tests</h2>
     <div id="histList"></div>
   </section>
-</main>
+</div>
 <a class="apphero-badge" href="/apps/16-quantique/">Apphéro · 16/30</a>
 
 <script>
+{
+// ---------- Le nom et les verdicts : tout est ici pour changer facilement de jeu de mots.
+const NAME = { app: "Quantic Panic", ask: "Et ton site : panique ou pas ?" };
+const LEVELS = {
+  casse:   { c: "var(--red)",    n: 3, title: "Panique !",    stamp: "Exposé",      emoji: "💀",
+             fun: "Ce site n'accepte pas le chiffrement post-quantique. Tout ce que tu y envoies aujourd'hui peut être enregistré… et lu le jour où l'ordinateur quantique arrive.",
+             serious: "Pas d'échange de clés post-quantique : les échanges actuels sont exposés au risque « enregistrer maintenant, déchiffrer plus tard »." },
+  fissure: { c: "var(--orange)", n: 2, title: "Petite frayeur.", stamp: "À moitié",    emoji: "😬",
+             fun: "Bonne nouvelle : tes échanges avec ce site sont déjà protégés. Mais son identité repose encore sur de la crypto classique… comme tous les sites du monde, pour l'instant.",
+             serious: "Échange de clés post-quantique actif. Le certificat reste classique (RSA ou ECDSA), comme pour l'ensemble du web à ce jour." },
+  solide:  { c: "var(--green)",  n: 1, title: "Zen.",         stamp: "Blindé",      emoji: "😎",
+             fun: "Échange de clés ET certificat post-quantiques. Ce site a de l'avance sur à peu près toute la planète.",
+             serious: "Échange de clés et certificat post-quantiques." },
+  mystere: { c: "var(--mute)",   n: 0, title: "Mystère.",     stamp: "Pas testé",   emoji: "🤷",
+             fun: "Impossible de faire la poignée de main avec ce site. Il est peut-être éteint, ou il ne parle pas HTTPS.",
+             serious: "La poignée de main TLS n'a pas abouti : site injoignable ou sans HTTPS." },
+};
+const LEADS = {
+  fun: "Le patron de Cloudflare l'a dit : RSA et les courbes elliptiques, c'est fini. Colle un lien, on serre la main du site en direct et on te dit s'il tiendra le choc.",
+  serious: "Testez si un site accepte l'échange de clés post-quantique (ML-KEM) et de quoi est fait son certificat, comme le recommande Cloudflare.",
+};
+
 const KEY = "app16_";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const store = {
-  get() { try { return JSON.parse(localStorage.getItem(KEY + "hist") || "[]"); } catch { return []; } },
-  set(v) { try { localStorage.setItem(KEY + "hist", JSON.stringify(v.slice(0, 8))); } catch {} },
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem(KEY + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} },
 };
+let serious = ls.get("serieux", false);
+let last = null;
 
-// ---------- fond étoilé, quelques particules qui « sautent » (effet tunnel)
-(() => {
-  const c = $("#stars"), x = c.getContext("2d");
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  let w, h, pts;
-  const size = () => {
-    const d = Math.min(devicePixelRatio || 1, 2);
-    w = c.width = innerWidth * d; h = c.height = innerHeight * d;
-    pts = Array.from({ length: Math.round(innerWidth / 9) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.6 * d + .3, a: Math.random(), s: Math.random() * .02 + .004 }));
-  };
-  size(); addEventListener("resize", size);
-  (function draw() {
-    x.clearRect(0, 0, w, h);
-    for (const p of pts) {
-      p.a += p.s;
-      if (Math.random() < .0015) { p.x = Math.random() * w; p.y = Math.random() * h; }
-      const o = (Math.sin(p.a) + 1) / 2;
-      x.fillStyle = `rgba(${o > .7 ? "94,242,255" : "200,180,255"},${.15 + o * .6})`;
-      x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill();
-    }
-    requestAnimationFrame(draw);
-  })();
-})();
+document.title = `${NAME.app} · Apphéro 16/30`;
+
+// ---------- interrupteurs
+function applyToggles() {
+  $("#serieux").setAttribute("aria-pressed", serious);
+  $("#lead").textContent = serious ? LEADS.serious : LEADS.fun;
+  if (last) render(last, false);
+}
+$("#serieux").onclick = () => { serious = !serious; ls.set("serieux", serious); applyToggles(); };
+const nuit = ls.get("nuit", matchMedia("(prefers-color-scheme: dark)").matches);
+const setNuit = (on) => { document.body.classList.toggle("nuit", on); $("#nuit").setAttribute("aria-pressed", on); document.querySelector('meta[name="theme-color"]').content = on ? "#1c1736" : "#ffd83d"; if (last) drawCard(last); };
+setNuit(nuit);
+$("#nuit").onclick = () => { const on = !document.body.classList.contains("nuit"); ls.set("nuit", on); setNuit(on); };
+applyToggles();
+
+// ---------- le terminal
+const pre = $("#pre");
+const MAXL = 40;
+let lines = [];
+const show = () => { pre.innerHTML = lines.slice(-MAXL).map((l) => `<div>${l || "&nbsp;"}</div>`).join("") + '<div><span class="cur"></span></div>'; };
+const say = (html) => { lines.push(html); show(); };
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+let idleOn = true;
+async function idle() {
+  const demo = [
+    '<span class="c"># en attente d\'un lien…</span>',
+    '<span class="w">$ quantic-panic --help</span>',
+    '  teste l\'échange de clés post-quantique',
+    '  <span class="y">X25519MLKEM768</span> = protégé',
+    '  <span class="r">X25519 seul</span>     = exposé',
+    '<span class="c"># « enregistrer maintenant, déchiffrer plus tard »</span>',
+    '<span class="w">$ cloudflare --roadmap</span>',
+    '  tout le réseau post-quantique : <span class="y">2029</span>',
+  ];
+  let i = 0;
+  while (idleOn) { say(demo[i++ % demo.length]); await sleep(1100); }
+}
+idle();
+
+async function playStart(host) {
+  idleOn = false;
+  lines = [];
+  $("#termTitle").textContent = `poignee-de-main ${host}`;
+  const steps = [
+    `<span class="w">$ quantic-panic ${esc(host)}</span>`,
+    `<span class="c">> connexion à ${esc(host)}:443 …</span>`,
+    `ClientHello  <span class="y">TLS 1.3</span>`,
+    `  supported_groups: <span class="y">X25519MLKEM768</span>, X25519, P-256`,
+    `  key_share: X25519MLKEM768 <span class="c">(1216 octets)</span>`,
+    `<span class="c">> on attend la réponse du serveur…</span>`,
+  ];
+  for (const s of steps) { say(s); await sleep(280); }
+}
+function playResult(r) {
+  const k = r.kex, cert = r.cert;
+  if (k.ok) {
+    say(`<span class="w">< ServerHello</span>`);
+    if (k.inferred) say(`<span class="c">  (servi par Cloudflare : post-quantique activé pour les visiteurs)</span>`);
+    if (k.tls13 === false) say(`  <span class="r">pas de TLS 1.3 !</span>`);
+    else say(`  key_share: ${k.pq ? '<span class="y">' : '<span class="r">'}${esc(k.kexName || "?")}</span>${k.pq ? "  ✓ post-quantique" : "  ✗ classique"}`);
+  } else say(`<span class="r">  pas de réponse du serveur</span>`);
+  if (cert.ok) {
+    const what = cert.key === "RSA" ? `RSA ${cert.size || ""}` : cert.key === "ECDSA" ? `ECDSA ${cert.curve || ""}` : cert.key;
+    say(`<span class="c">> certificat :</span> ${esc(what)}${cert.issuer ? `, ${esc(cert.issuer)}` : ""}`);
+    if (!/^ML-DSA/.test(cert.key || "")) say(`<span class="c">> Shor(${esc((cert.key || "").toLowerCase())}) : </span><span class="r">cassable au Q-Day</span>`);
+  }
+  const L = LEVELS[judge(r)];
+  say(`<span class="p">> verdict : ${esc(L.title.replace(/[.!]$/, "").trim().toUpperCase())}</span>`);
+}
 
 // ---------- exemples
-for (const d of ["apphero.cloud", "google.com", "github.com", "impots.gouv.fr", "wikipedia.org"]) {
+for (const d of ["impots.gouv.fr", "apphero.cloud", "github.com", "wikipedia.org"]) {
   const b = document.createElement("button");
-  b.type = "button"; b.className = "chip"; b.textContent = d;
+  b.type = "button"; b.textContent = d;
   b.onclick = () => { $("#u").value = d; test(d); };
   $("#ex").append(b);
 }
 
 // ---------- le verdict
-const LEVELS = {
-  quantique: { c: "var(--red)", title: "Quantiqué.", emoji: "💀", n: 3 },
-  moitie: { c: "var(--amber)", title: "À moitié quantiqué.", emoji: "😬", n: 2 },
-  pas: { c: "var(--green)", title: "Pas quantiqué.", emoji: "😎", n: 1 },
-  mystere: { c: "var(--grey)", title: "Mystère quantique.", emoji: "🤷", n: 0 },
-};
-const fmtDate = (s) => new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-
 function judge(r) {
   const k = r.kex, cert = r.cert;
-  const pqCert = cert.ok && /^ML-DSA/.test(cert.key || "");
   if (!k.ok) return "mystere";
-  if (!k.pq) return "quantique";
-  return pqCert ? "pas" : "moitie";
+  if (!k.pq) return "casse";
+  return cert.ok && /^ML-DSA/.test(cert.key || "") ? "solide" : "fissure";
 }
+const fmtDate = (s) => new Date(s).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
-function render(r) {
+function render(r, scroll = true) {
+  last = r;
   const lvl = judge(r), L = LEVELS[lvl], k = r.kex, cert = r.cert, web = r.web;
-  const said = {
-    quantique: "Ce site n'accepte pas encore le chiffrement post-quantique. Tout ce que tu y envoies aujourd'hui peut être enregistré… et lu le jour où l'ordinateur quantique arrive.",
-    moitie: "Bonne nouvelle : ce que tu échanges avec ce site est déjà protégé. Mais son identité repose encore sur de la crypto classique. C'est le cas de tous les sites du monde, pour l'instant.",
-    pas: "Échange de clés et certificat post-quantiques. Ce site a de l'avance sur à peu près toute la planète.",
-    mystere: "Impossible de faire la poignée de main avec ce site. Il est peut-être éteint, ou il ne parle pas HTTPS.",
-  }[lvl];
-
   const checks = [];
-  // 1. échange de clés
   if (k.ok) {
-    checks.push({
-      c: k.pq ? "var(--green)" : "var(--red)", icon: k.pq ? "✓" : "✗",
-      h: "Enregistrer maintenant, déchiffrer plus tard", tag: k.pq ? "protégé" : "exposé",
+    checks.push({ c: k.pq ? "var(--green)" : "var(--red)", t: k.pq ? "protégé" : "exposé", h: "Enregistrer maintenant, déchiffrer plus tard",
       p: k.pq
-        ? `Le site accepte l'échange de clés post-quantique <code>${esc(k.kexName || "X25519MLKEM768")}</code>.${k.inferred ? " (Déduit : le site est servi par Cloudflare, qui l'active pour tous ses visiteurs.)" : ""}`
+        ? `Le site accepte l'échange de clés post-quantique <code>${esc(k.kexName || "X25519MLKEM768")}</code>.${k.inferred ? " Déduit : il est servi par Cloudflare, qui l'active pour tous ses visiteurs." : ""}`
         : k.tls13 === false
-          ? `Le site ne parle même pas TLS 1.3, la version moderne du chiffrement web. Il lui faudrait TLS 1.3 avec <code>X25519MLKEM768</code> : en général, une mise à jour du serveur et d'OpenSSL (3.5 ou plus) suffit.`
-          : `Le site négocie <code>${esc(k.kexName || "un échange classique")}</code>, sans post-quantique. Il lui faudrait <code>X25519MLKEM768</code> : en général, une mise à jour d'OpenSSL (3.5 ou plus) ou de son serveur suffit.`,
-    });
-    const bugs = Object.entries(k.bugs || {}).filter(([, v]) => v).map(([b]) => ({
-      hrrFailure: "il plante quand on lui redemande une autre clé",
-      splitClientHello: "il ne supporte pas les messages découpés (souvent un pare-feu)",
-      unknownKeyshare: "il plante devant un algorithme qu'il ne connaît pas",
-    })[b]);
-    if (bugs.length) checks.push({ c: "var(--amber)", icon: "!", h: "Petits bugs détectés", tag: "à corriger", p: `En testant, Cloudflare a vu que ${bugs.join(", et que ")}. Ça peut bloquer les navigateurs récents.` });
-  } else {
-    checks.push({ c: "var(--grey)", icon: "?", h: "Enregistrer maintenant, déchiffrer plus tard", tag: "pas testé", p: "Le site n'a pas répondu à la poignée de main TLS." });
-  }
-  // 2. certificat
+          ? `Le site ne parle même pas TLS 1.3. Il lui faut TLS 1.3 avec <code>X25519MLKEM768</code> : une mise à jour du serveur et d'OpenSSL (3.5 ou plus) suffit souvent.`
+          : `Le site négocie <code>${esc(k.kexName || "un échange classique")}</code>, sans post-quantique. Il lui faudrait <code>X25519MLKEM768</code> : une mise à jour d'OpenSSL (3.5 ou plus) ou du serveur suffit souvent.` });
+  } else checks.push({ c: "var(--mute)", t: "pas testé", h: "Enregistrer maintenant, déchiffrer plus tard", p: "Le site n'a pas répondu à la poignée de main TLS." });
   if (cert.ok) {
     const what = cert.key === "RSA" ? `RSA ${cert.size || ""}`.trim() : cert.key === "ECDSA" ? `ECDSA ${cert.curve || ""}`.trim() : cert.key;
     const pq = /^ML-DSA/.test(cert.key || "");
-    checks.push({
-      c: pq ? "var(--green)" : "var(--amber)", icon: pq ? "✓" : "~",
-      h: "La fausse identité", tag: pq ? "protégé" : "à surveiller",
-      p: pq
-        ? `Certificat signé en <code>${esc(what)}</code>, un algorithme post-quantique. Chapeau.`
-        : `Certificat en <code>${esc(what)}</code>${cert.issuer ? `, délivré par ${esc(cert.issuer)}` : ""}, valable jusqu'au ${esc(fmtDate(cert.notAfter))}. Un ordinateur quantique pourrait le contrefaire. Aucune autorité ne délivre encore de certificat post-quantique : ce sera l'étape d'après.${cert.key === "RSA" && cert.size && cert.size < 2048 ? " Et cette clé est trop courte même pour aujourd'hui !" : ""}`,
-    });
-  } else {
-    checks.push({ c: "var(--grey)", icon: "?", h: "La fausse identité", tag: "pas trouvé", p: "Pas de certificat récent trouvé dans les journaux publics pour cette adresse exacte. Essaie avec ou sans « www »." });
-  }
-  // 3. qui sert le site
-  if (web.ok) {
-    checks.push({
-      c: web.cloudflare ? "var(--cyan)" : "var(--grey)", icon: web.cloudflare ? "☁" : "⌂",
-      h: "Qui te répond", tag: web.cloudflare ? "Cloudflare" : (web.server || "inconnu"),
-      p: web.cloudflare
-        ? "Le site passe par Cloudflare : le trajet entre toi et Cloudflare est protégé. Entre Cloudflare et le vrai serveur du site, on ne peut pas voir d'ici."
-        : `Le site répond lui-même${web.server ? ` (serveur « ${esc(web.server)} »)` : ""}. C'est donc lui qui doit se mettre au post-quantique.`,
-    });
-  }
+    checks.push({ c: pq ? "var(--green)" : "var(--orange)", t: pq ? "protégé" : "à surveiller", h: "La fausse identité",
+      p: pq ? `Certificat en <code>${esc(what)}</code>, post-quantique.`
+        : `Certificat en <code>${esc(what)}</code>${cert.issuer ? `, par ${esc(cert.issuer)}` : ""}, valable jusqu'au ${esc(fmtDate(cert.notAfter))}. Contrefaisable au Q-Day, comme tous les certificats aujourd'hui.${cert.key === "RSA" && cert.size && cert.size < 2048 ? " Clé trop courte même pour aujourd'hui !" : ""}` });
+  } else checks.push({ c: "var(--mute)", t: "pas trouvé", h: "La fausse identité", p: "Pas de certificat récent trouvé pour cette adresse exacte. Essaie avec ou sans « www »." });
+  if (web.ok) checks.push({ c: web.cloudflare ? "var(--cyan)" : "var(--mute)", t: web.cloudflare ? "Cloudflare" : (web.server || "inconnu"), h: "Qui te répond",
+    p: web.cloudflare ? "Le site passe par Cloudflare : le trajet jusqu'à Cloudflare est protégé. Derrière, jusqu'au vrai serveur, impossible de voir d'ici."
+      : `Le site répond lui-même${web.server ? ` (« ${esc(web.server)} »)` : ""} : c'est à lui de passer au post-quantique.` });
 
   const meter = [1, 2, 3].map((i) => `<i class="${L.n && i <= L.n ? "on" : ""}"></i>`).join("");
   $("#out").innerHTML = `
     <div class="verdict" style="--c:${L.c}">
-      <span class="emoji" aria-hidden="true">${L.emoji}</span>
-      <div class="host">${esc(r.host)}</div>
-      <h2>${L.title}</h2>
-      <p>${said}</p>
-      ${L.n ? `<div class="meter" aria-hidden="true">${meter}</div><div class="meter-l"><span>Tranquille</span><span>Quantiqué</span></div>` : ""}
+      <span class="host">&gt; ${esc(r.host)}</span><span class="stamp">${L.stamp}</span>
+      <h2>${serious ? L.title.replace(/[.!]$/, "").trim() : L.title} ${serious ? "" : L.emoji}</h2>
+      <p>${serious ? L.serious : L.fun}</p>
+      ${L.n ? `<div class="meter" aria-hidden="true">${meter}</div><div class="meter-l"><span>Zen</span><span>Panique</span></div>` : ""}
     </div>
-    <div class="checks">${checks.map((x) => `
-      <div class="check" style="--c:${x.c}">
-        <div class="dot" aria-hidden="true">${x.icon}</div>
-        <div><h3>${x.h}<span class="tag">${esc(x.tag)}</span></h3><p>${x.p}</p></div>
-      </div>`).join("")}</div>
-    <div class="acts">
-      <button class="btn main" type="button" id="share">Partager le verdict</button>
-      <button class="btn" type="button" id="again">Tester un autre site</button>
-      <span class="ok-msg" id="okMsg"></span>
+    <div class="checks">${checks.map((x) => `<div class="check" style="--c:${x.c}"><span class="t">${esc(x.t)}</span><h3>${x.h}</h3><p>${x.p}</p></div>`).join("")}</div>
+    <div class="share">
+      <canvas id="card" width="1200" height="630" aria-label="Carte verdict à partager"></canvas>
+      <div><h3>Ta carte verdict</h3><p>Prête à poster sur X ou ailleurs. Défie tes potes de tester leur site.</p>
+        <div class="btns">
+          <button class="btn main" type="button" id="shareBtn">Partager</button>
+          <button class="btn" type="button" id="dlBtn">Télécharger l'image</button>
+          <a class="btn" id="xBtn" target="_blank" rel="noopener">Poster sur X</a>
+          <span class="ok" id="okMsg"></span>
+        </div></div>
     </div>`;
   $("#out").classList.add("on");
-  $("#again").onclick = () => { $("#u").value = ""; $("#u").focus(); scrollTo({ top: 0, behavior: "smooth" }); };
-  $("#share").onclick = () => share(r.host, L.title);
-
-  const hist = store.get().filter((h) => h.host !== r.host);
-  hist.unshift({ host: r.host, lvl });
-  store.set(hist);
-  drawHist();
+  drawCard(r);
+  const url = `https://apphero.cloud/apps/16-quantique/app/?u=${encodeURIComponent(r.host)}`;
+  const text = `${r.host} : ${L.title.replace(/[.!]$/, "").trim()} ${L.emoji} ${NAME.ask}`;
+  $("#xBtn").href = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+  $("#dlBtn").onclick = () => cardBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${r.host}-verdict.png`; a.click(); });
+  $("#shareBtn").onclick = () => cardBlob(async (b) => {
+    const file = new File([b], `${r.host}-verdict.png`, { type: "image/png" });
+    try {
+      if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file], text, url });
+      if (navigator.share) return await navigator.share({ text, url });
+    } catch (e) { if (e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); $("#okMsg").textContent = "Lien copié !"; } catch { location.href = $("#xBtn").href; }
+  });
+  if (scroll) setTimeout(() => $("#out").scrollIntoView({ behavior: "smooth", block: "start" }), 80);
 }
 
-async function share(host, title) {
-  const url = `https://apphero.cloud/apps/16-quantique/app/?u=${encodeURIComponent(host)}`;
-  const text = `${host} : ${title.replace(/\.$/, "")} ⚛️ Et ton site, il est quantiqué ?`;
-  try {
-    if (navigator.share) return await navigator.share({ title: "Quantiqué ?", text, url });
-  } catch (e) { if (e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(`${text} ${url}`); $("#okMsg").textContent = "Copié !"; }
-  catch { open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, "_blank", "noopener"); }
+// ---------- la carte image 1200x630
+function drawCard(r) {
+  const cv = $("#card"); if (!cv) return;
+  const x = cv.getContext("2d"), L = LEVELS[judge(r)], dark = document.body.classList.contains("nuit");
+  const col = { casse: "#ff4f6d", fissure: "#ff9a3d", solide: "#5dff9b", mystere: "#9b95b8" }[judge(r)];
+  const bg = dark ? "#1c1736" : "#ffd83d", dot = dark ? "#2c2550" : "#e8b800", ink = dark ? "#fff3c4" : "#15112b";
+  x.fillStyle = bg; x.fillRect(0, 0, 1200, 630);
+  x.fillStyle = dot; for (let i = 13; i < 1200; i += 26) for (let j = 13; j < 630; j += 26) { x.beginPath(); x.arc(i, j, 1.8, 0, 7); x.fill(); }
+  // étiquette du site
+  x.font = "500 32px Mono, monospace";
+  const host = "> " + r.host, hw = Math.min(x.measureText(host).width, 900);
+  x.fillStyle = "#15112b"; round(x, 60, 56, hw + 40, 58, 12); x.fill();
+  x.fillStyle = "#5dff9b"; x.fillText(host, 80, 96, 900);
+  x.font = "400 34px Bagel, Rubik, sans-serif"; x.fillStyle = ink; x.fillText("Quantic Panic · Qubit ou double ?", 60, 190);
+  // tampon
+  x.save(); x.translate(1010, 90); x.rotate(.12); x.strokeStyle = col; x.lineWidth = 7; x.font = "italic 900 34px Archivo, sans-serif";
+  const sw = x.measureText(L.stamp.toUpperCase()).width; x.strokeRect(-sw / 2 - 18, -30, sw + 36, 60); x.fillStyle = col; x.textAlign = "center"; x.fillText(L.stamp.toUpperCase(), 0, 12); x.restore();
+  // verdict
+  x.font = "italic 900 150px Archivo, sans-serif"; const t = L.title.toUpperCase();
+  let size = 150; while (x.measureText(t).width > 1080 && size > 70) { size -= 6; x.font = `italic 900 ${size}px Archivo, sans-serif`; }
+  x.fillStyle = col; x.fillText(t, 66, 380); x.fillStyle = ink; x.fillText(t, 60, 374);
+  // jauge
+  for (let i = 0; i < 3; i++) { x.fillStyle = L.n && i < L.n ? col : (dark ? "#262046" : "#fffdf3"); round(x, 60 + i * 365, 420, 350, 26, 13); x.fill(); x.lineWidth = 4; x.strokeStyle = ink; x.stroke(); }
+  x.font = "800 30px Rubik, sans-serif"; x.fillStyle = ink;
+  x.fillText(`${NAME.ask} ${L.emoji}`, 60, 530);
+  x.font = "400 34px Bagel, Rubik, sans-serif"; const u = "apphero.cloud/16", uw = x.measureText(u).width;
+  x.fillStyle = "#15112b"; round(x, 1140 - uw - 36, 494, uw + 36, 54, 27); x.fill(); x.fillStyle = "#ffd83d"; x.fillText(u, 1140 - uw - 18, 533);
 }
+function round(x, a, b, w, h, r) { x.beginPath(); x.roundRect ? x.roundRect(a, b, w, h, r) : x.rect(a, b, w, h); }
+function cardBlob(cb) { $("#card").toBlob((b) => b && cb(b), "image/png"); }
 
+// ---------- historique
 function drawHist() {
-  const h = store.get();
+  const h = ls.get("hist", []);
   $("#hist").hidden = !h.length;
   $("#histList").innerHTML = "";
   for (const it of h) {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "chip";
+    const b = document.createElement("button"); b.type = "button";
     b.innerHTML = `<i style="background:${(LEVELS[it.lvl] || LEVELS.mystere).c}"></i>${esc(it.host)}`;
-    b.onclick = () => { $("#u").value = it.host; test(it.host); };
+    b.onclick = () => { $("#u").value = it.host; test(it.host); scrollTo({ top: 0, behavior: "smooth" }); };
     $("#histList").append(b);
   }
 }
 
 // ---------- le test
-const STEPS = ["Mise en superposition des qubits…", "Poignée de main post-quantique avec le site…", "Lecture du certificat dans les journaux publics…", "Calcul de ton niveau de quantiquage…"];
 let busy = false;
 async function test(raw) {
   raw = String(raw || "").trim();
   $("#err").textContent = "";
   if (!raw) { $("#err").textContent = "Colle d'abord le lien d'un site."; return; }
   if (busy) return;
-  busy = true; $("#go").disabled = true;
-  $("#out").classList.remove("on");
-  $("#load").classList.add("on");
-  let i = 0; $("#loadTxt").textContent = STEPS[0];
-  const t = setInterval(() => { i = Math.min(i + 1, STEPS.length - 1); $("#loadTxt").textContent = STEPS[i]; }, 1500);
+  busy = true; $("#go").disabled = true; $("#go").textContent = "Test…";
+  const guess = raw.replace(/^[a-z]+:\/\//i, "").replace(/[/?#].*$/, "").toLowerCase();
   const started = Date.now();
+  const anim = playStart(guess);
   try {
     const res = await fetch(`/api/quantique/check?u=${encodeURIComponent(raw)}`);
     const j = await res.json().catch(() => ({}));
-    // Laisse le temps de voir le qubit tourner, c'est le meilleur moment.
-    await new Promise((ok) => setTimeout(ok, Math.max(0, 1800 - (Date.now() - started))));
+    await anim;
+    await sleep(Math.max(0, 1900 - (Date.now() - started)));
     if (!res.ok) throw new Error(j.error || "Le test a échoué. Réessaie.");
+    playResult(j);
+    await sleep(500);
     render(j);
+    const h = ls.get("hist", []).filter((x) => x.host !== j.host); h.unshift({ host: j.host, lvl: judge(j) }); ls.set("hist", h.slice(0, 8)); drawHist();
     history.replaceState(null, "", `?u=${encodeURIComponent(j.host)}`);
-    setTimeout(() => $("#out").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   } catch (e) {
+    await anim;
+    say(`<span class="r">> erreur : ${esc(e.message === "Failed to fetch" ? "pas de réseau" : e.message)}</span>`);
     $("#err").textContent = e.message === "Failed to fetch" ? "Pas de réseau ? Le test a besoin d'Internet." : e.message;
   } finally {
-    clearInterval(t); $("#load").classList.remove("on");
-    busy = false; $("#go").disabled = false;
+    busy = false; $("#go").disabled = false; $("#go").textContent = "Tester";
   }
 }
-
 $("#f").addEventListener("submit", (e) => { e.preventDefault(); test($("#u").value); });
-$("#u").addEventListener("paste", () => setTimeout(() => { if ($("#u").value.trim()) test($("#u").value); }, 30));
 drawHist();
 const start = new URLSearchParams(location.search).get("u");
-if (start) { $("#u").value = start; test(start); }
+if (start) { $("#u").value = start; document.fonts.ready.then(() => test(start)); }
+}
 </script>
 </body>
 </html>

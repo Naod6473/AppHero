@@ -1,4 +1,4 @@
-# 16 · Quantiqué ?
+# 16 · Quantic Panic (Qubit ou double ?)
 
 > Colle le lien d'un site : on te dit s'il survivra à l'ordinateur quantique.
 
@@ -6,7 +6,7 @@ Jour 16/30 du défi [Apphéro](https://apphero.cloud), sortie le jeudi 3 décemb
 
 ## C'est quoi
 
-- On colle le lien d'un site. L'app dit s'il est **quantiqué** (exposé aux ordinateurs quantiques), **à moitié quantiqué** ou **pas quantiqué**.
+- On colle le lien d'un site. L'app dit s'il faut **paniquer** (exposé aux ordinateurs quantiques), avoir une **petite frayeur** (à moitié protégé) ou rester **zen**.
 - Risque 1, « enregistrer maintenant, déchiffrer plus tard » : le site accepte-t-il l'échange de clés post-quantique `X25519MLKEM768` ?
 - Risque 2, la fausse identité : son certificat est-il en RSA ou ECDSA (cassables) ou en ML-DSA ?
 - Bonus : qui répond (Cloudflare devant ou le serveur lui-même), et un verdict à partager.
