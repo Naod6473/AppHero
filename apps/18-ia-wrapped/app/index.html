@@ -1042,7 +1042,9 @@ canvas.addEventListener('click', () => { if (!busy) setPlaying(!playing); });
 <script>
 "use strict";
 /* ---------- Générateur : prompt, collage, formulaire, exports ---------- */
-const PROMPT = `Fais mon « Wrapped IA 2026 » façon Spotify Wrapped, en mode humour. Base-toi sur nos conversations passées et sur ce que tu sais de moi (mémoire, historique si tu y as accès). Si tu n'as pas l'info, invente une estimation crédible et drôle, sans te justifier. Réponds UNIQUEMENT avec ce JSON rempli, en français, dans un bloc de code json :
+const PROMPT = `Fais mon « Wrapped IA 2026 » façon Spotify Wrapped, en mode humour. Base-toi sur nos conversations passées et sur ce que tu sais de moi (mémoire, historique si tu y as accès).
+Les CHIFFRES doivent être au plus proche de la réalité : compte ou estime à partir de ce que tu vois vraiment (nombre de conversations, longueur des échanges, mots et demandes qui reviennent). Si tu n'as pas l'info, donne ta meilleure estimation réaliste, sans exagérer et sans te justifier.
+Les TEXTES, eux, sont drôles et piquants, mais tirés de mes vraies habitudes. Réponds UNIQUEMENT avec ce JSON rempli, en français, dans un bloc de code json :
 {
  "pseudo": "",
  "mot_le_plus_utilise": "", "mot_nb": 0,
@@ -1059,7 +1061,7 @@ const PROMPT = `Fais mon « Wrapped IA 2026 » façon Spotify Wrapped, en mode h
  "heures_ensemble": 0,
  "mot_de_fin": ""
 }
-Les textes font 6 mots max et les chiffres doivent être aberrants mais drôles.`;
+Les textes font 6 mots max.`;
 
 /* Données de démo : celles de la vidéo d'origine */
 const DEMO = {
