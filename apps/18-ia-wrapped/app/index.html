@@ -1046,6 +1046,7 @@ const PROMPT = `Fais mon « Wrapped IA 2026 » façon Spotify Wrapped, en mode h
 Les CHIFFRES doivent être au plus proche de la réalité : compte ou estime à partir de ce que tu vois vraiment (nombre de conversations, longueur des échanges, mots et demandes qui reviennent). Si tu n'as pas l'info, donne ta meilleure estimation réaliste, sans exagérer et sans te justifier.
 Les TEXTES, eux, sont drôles et piquants, mais tirés de mes vraies habitudes. Réponds UNIQUEMENT avec ce JSON rempli, en français, dans un bloc de code json :
 {
+ "ia": "ton nom (Claude, ChatGPT, Gemini, Le Chat…)",
  "pseudo": "",
  "mot_le_plus_utilise": "", "mot_nb": 0,
  "top_ordre": "",
@@ -1183,15 +1184,28 @@ function extraire(raw) {
   let m; while ((m = re.exec(body))) { let v = m[2].trim(); if (/^["“']/.test(v)) v = v.slice(1, -1).replace(/\\"/g, '"'); o[m[1]] = v; }
   return Object.keys(o).length ? o : null;
 }
+/* Nom de l'IA renvoyé par le prompt -> nom affiché */
+function nomIA(v) {
+  const s = String(v || '').trim(); const k = normCle(s);
+  if (!k || /ton_nom/.test(k)) return '';
+  if (/claude|anthropic/.test(k)) return 'Claude';
+  if (/chatgpt|openai|gpt/.test(k)) return 'ChatGPT';
+  if (/gemini|bard|google/.test(k)) return 'Gemini';
+  if (/le_chat|mistral/.test(k)) return 'Le Chat';
+  if (/perplexity/.test(k)) return 'Perplexity';
+  if (/copilot/.test(k)) return 'Copilot';
+  if (/grok/.test(k)) return 'Grok';
+  return s.slice(0, 30);
+}
 function lire() {
   const raw = $('paste').value;
   if (!raw.trim()) { flash("Colle d'abord la réponse de ton IA.", false); return; }
   const o = extraire(raw);
   const res = {}; let n = 0;
-  if (o) for (const [k, v] of Object.entries(o)) { const nk = normCle(k); if (CLES.includes(nk) && nk !== 'ia' && (typeof v !== 'object' || v === null)) { res[nk] = v; n++; } }
+  if (o) for (const [k, v] of Object.entries(o)) { const nk = normCle(k); if (CLES.includes(nk) && (typeof v !== 'object' || v === null)) { if (nk === 'ia') { res.ia = nomIA(v); continue; } res[nk] = v; n++; } }
   if (!n) { flash("Je n'ai pas trouvé tes stats dans ce texte. Vérifie que tu as collé toute la réponse (avec les accolades { }).", false); return; }
-  res.ia = demoActif ? '' : (data.ia || '');
-  remplir(res); T = 0;
+  if (!res.ia) res.ia = demoActif ? '' : (data.ia || '');
+  remplir(res); demoActif = false; T = 0;
   flash(`C'est bon : ${n} stat${n > 1 ? 's' : ''} sur ${CHAMPS.length} lue${n > 1 ? 's' : ''}. Corrige ce que tu veux, l'aperçu suit.`, true);
   if (window.matchMedia('(max-width:900px)').matches) setTimeout(() => $('step3').scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
 }
