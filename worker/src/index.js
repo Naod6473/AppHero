@@ -8,6 +8,7 @@ import { bubble } from "./bubble.js";
 import { coffre } from "./coffre.js";
 import { pile10 } from "./pile10.js";
 import { quantique } from "./quantique.js";
+import { wrapped } from "./wrapped.js";
 
 // Limite par réseau : une adresse IPv4, ou un bloc /56 en IPv6 (ce qu'une box reçoit le plus souvent :
 // compter par /64 laissait un seul foyer multiplier le plafond par 256).
@@ -99,6 +100,14 @@ async function handle(request, env, ctx, url, now) {
     });
   }
 
+  // IA Wrapped partagé : /18/w/abc -> l'app, ouverte sur ce Wrapped.
+  const partage = path.match(/^\/18\/w\/([A-Za-z0-9]{10})\/?$/);
+  if (partage) {
+    const app18 = releasedApp("18", now);
+    if (app18) return Response.redirect(`${url.origin}/apps/${app18.slug}/app/?w=${partage[1]}`, 302);
+    return notFound(request, env);
+  }
+
   // Liens courts pour X : /05 -> /apps/05-nom/
   const short = path.match(/^\/(\d{2})\/?$/);
   if (short) {
@@ -174,6 +183,9 @@ async function api(request, env, ctx, url, now) {
   // Pile 10 (app 10) : le classement du jour.
   if (url.pathname.startsWith("/api/pile10/"))
     return pile10(request, env, now, route.replace(/\/$/, ""), { json, readJson, ipHashFor, hit, parisDate, released: releasedApp, preview: isPreview });
+  // IA Wrapped (app 18) : liens de partage et classement.
+  if (url.pathname.startsWith("/api/wrapped/"))
+    return wrapped(request, env, now, route.replace(/\/$/, ""), { json, readJson, ipHashFor, hit, parisDate, released: releasedApp, preview: isPreview });
   // Quantiqué ? (app 16) : le test post-quantique d'un site.
   if (url.pathname.startsWith("/api/quantique/"))
     return quantique(request, env, ctx, now, route.replace(/\/$/, ""), { json, ipHashFor, hit, parisDate, released: releasedApp, preview: isPreview });
