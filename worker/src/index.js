@@ -855,6 +855,29 @@ async function stats(env, url, now) {
                    WHEN ms < 600000 THEN '3 · 2 à 10 min' WHEN ms < 1800000 THEN '4 · 10 à 30 min' ELSE '5 · plus de 30 min' END AS k, COUNT(*) AS n
        FROM sukkel_runs WHERE started_at >= ? AND ms IS NOT NULL GROUP BY k ORDER BY k`,
     ),
+    // IA Wrapped (app 18) : visites de la page et de l'app, puis chaque action dans l'app (événements « w_… »).
+    w18Pages: q(
+      `SELECT CASE WHEN path LIKE '/apps/18-ia-wrapped/app%' THEN 'app' ELSE 'page' END AS k, COUNT(*) AS n, COUNT(DISTINCT day || visitor) AS v
+       FROM events WHERE day >= ? AND name = 'page' AND app = '18' GROUP BY k`,
+    ),
+    w18Time: q("SELECT ROUND(AVG(json_extract(props, '$.active'))) AS active FROM events WHERE day >= ? AND name = 'fin' AND path LIKE '/apps/18-ia-wrapped/app%'"),
+    w18Actions: q("SELECT name AS k, COUNT(*) AS n, COUNT(DISTINCT day || visitor) AS v FROM events WHERE day >= ? AND substr(name, 1, 2) = 'w_' GROUP BY name ORDER BY n DESC"),
+    w18PerDay: q(
+      `SELECT day, SUM(name = 'page') AS views, COUNT(DISTINCT CASE WHEN name = 'page' THEN visitor END) AS visitors, SUM(name = 'w_genere') AS made, SUM(name = 'w_export') AS exports
+       FROM events WHERE day >= ? AND app = '18' GROUP BY day ORDER BY day`,
+    ),
+    w18Refs: q("SELECT ref AS k, COUNT(*) AS n FROM events WHERE day >= ? AND name = 'page' AND app = '18' AND ref IS NOT NULL AND ref != '' GROUP BY k ORDER BY n DESC LIMIT 10"),
+    w18Devices: q("SELECT device AS k, COUNT(DISTINCT day || visitor) AS n FROM events WHERE day >= ? AND name = 'page' AND app = '18' GROUP BY k ORDER BY n DESC"),
+    w18Ia: prop("ia", "w_genere"),
+    w18Ouvre: prop("ia", "w_ouvre_ia"),
+    w18Export: prop("f", "w_export"),
+    w18Theme: prop("t", "w_theme"),
+    w18Son: prop("piste", "w_son"),
+    w18Langue: prop("l", "w_langue"),
+    w18Db: S(
+      `SELECT (SELECT COUNT(*) FROM wrapped_stats WHERE created_at >= ?1) AS made, (SELECT COUNT(DISTINCT ip_hash) FROM wrapped_stats WHERE created_at >= ?1) AS nets,
+              (SELECT COUNT(*) FROM wrapped_partages WHERE created_at >= ?1) AS links`,
+    ),
     sukkelRecent: S("SELECT started_at AS ts, ms, provider, name FROM sukkel_runs WHERE started_at >= ? ORDER BY started_at DESC LIMIT 60"),
   };
   const keys = Object.keys(queries);
@@ -865,6 +888,8 @@ async function stats(env, url, now) {
   out.bounce = out.bounce[0];
   out.wheel = out.wheel[0];
   out.sukkel = out.sukkel[0];
+  out.w18Time = out.w18Time[0];
+  out.w18Db = out.w18Db[0];
   return json(out);
 }
 
