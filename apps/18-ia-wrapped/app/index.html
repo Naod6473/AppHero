@@ -74,6 +74,9 @@
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
   .chips button{font-size:13px;padding:7px 12px;background:rgba(255,255,255,.08);color:#fff;gap:7px;border:2px solid transparent}
   .chips button[aria-pressed="true"]{background:rgba(255,255,255,.16);border-color:#fff}
+  .langs{display:flex;gap:4px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:4px}
+  .langs button{font-size:13px;padding:6px 11px;background:transparent;color:#cfcfdb}
+  .langs button[aria-pressed="true"]{background:#fff;color:var(--bg)}
   .formtitle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;flex-wrap:wrap}
   .formtitle h3{margin:0;font-size:17px;font-weight:900}
   /* étape 3 */
@@ -121,31 +124,34 @@
 <div class="wrap">
   <header class="top">
     <a class="brand" href="/apps/18-ia-wrapped/">Apphéro <b>18/30</b></a>
+    <div class="langs" role="group" aria-label="Langue / Language / Idioma">
+      <button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button>
+    </div>
   </header>
 
   <section class="hero">
-    <h1><span>Ton IA</span> <span class="w">Wrapped</span> <span class="y">2026</span></h1>
-    <p>Ton année avec l'IA, façon Wrapped. Un prompt à coller dans ton IA, sa réponse à coller ici, et ta vidéo est prête. En mode humour.</p>
+    <h1><span data-i18n="heroIA">Ton IA</span> <span class="w">Wrapped</span> <span class="y">2026</span></h1>
+    <p data-i18n="heroP">Ton année avec l'IA, façon Wrapped. Un prompt à coller dans ton IA, sa réponse à coller ici, et ta vidéo est prête. En mode humour.</p>
   </section>
 
   <div class="grid">
     <div class="steps">
       <section class="card s1" aria-labelledby="h1">
-        <div class="step-h"><span class="num">1</span><h2 id="h1">Copie le prompt</h2></div>
-        <button class="big" id="copyPrompt" type="button">Copier le prompt</button>
-        <p class="hint" style="margin:14px 0 0">Colle-le dans Claude (ou ChatGPT, Gemini…), dans une conversation où il te connaît bien. Elle répond avec tes stats de l'année.</p>
+        <div class="step-h"><span class="num">1</span><h2 id="h1" data-i18n="h1">Copie le prompt</h2></div>
+        <button class="big" id="copyPrompt" type="button" data-i18n="copy">Copier le prompt</button>
+        <p class="hint" style="margin:14px 0 0" data-i18n="hint1">Colle-le dans Claude (ou ChatGPT, Gemini…), dans une conversation où il te connaît bien. Elle répond avec tes stats de l'année.</p>
         <div class="ais" id="ais" aria-hidden="true"></div>
-        <details><summary>Voir le prompt</summary><pre id="promptTxt"></pre></details>
+        <details><summary data-i18n="voir">Voir le prompt</summary><pre id="promptTxt"></pre></details>
       </section>
 
       <section class="card s2" aria-labelledby="h2">
-        <div class="step-h"><span class="num">2</span><h2 id="h2">Colle le résultat</h2></div>
-        <p class="hint">Colle toute la réponse de ton IA ici. Ton Wrapped se crée tout seul.</p>
-        <label class="sr" for="paste">Réponse de l'IA</label>
+        <div class="step-h"><span class="num">2</span><h2 id="h2" data-i18n="h2">Colle le résultat</h2></div>
+        <p class="hint" data-i18n="hint2">Colle toute la réponse de ton IA ici. Ton Wrapped se crée tout seul.</p>
+        <label class="sr" for="paste" data-i18n="pasteLbl">Réponse de l'IA</label>
         <textarea id="paste" placeholder="```json&#10;{ &quot;pseudo&quot;: &quot;…&quot;, &quot;mot_le_plus_utilise&quot;: &quot;…&quot; }&#10;```" spellcheck="false"></textarea>
         <div class="row">
-          <button class="pink" id="read" type="button">Lire la réponse</button>
-          <button class="ghost small" id="demo" type="button">Exemple</button>
+          <button class="pink" id="read" type="button" data-i18n="read">Lire la réponse</button>
+          <button class="ghost small" id="demo" type="button" data-i18n="demo">Exemple</button>
         </div>
         <div class="flash" id="flash" role="status" aria-live="polite"></div>
 
@@ -153,30 +159,30 @@
     </div>
 
     <section class="card s3" id="step3" aria-labelledby="h3">
-      <div class="step-h"><span class="num">3</span><h2 id="h3">Ton Wrapped</h2></div>
+      <div class="step-h"><span class="num">3</span><h2 id="h3" data-i18n="h3">Ton Wrapped</h2></div>
       <div class="stage">
         <canvas id="c" width="720" height="1280" aria-label="Aperçu animé de ton Wrapped IA"></canvas>
         <div class="bars" id="bars"></div>
-        <div class="loading" id="loading">Chargement…</div>
+        <div class="loading" id="loading" data-i18n="loading">Chargement…</div>
       </div>
       <div class="playrow"><button class="ghost small" id="play" type="button">Pause</button></div>
-      <p class="share-h">Partage-le sur les réseaux</p>
+      <p class="share-h" data-i18n="shareH">Partage-le sur les réseaux</p>
       <div class="exports2">
-        <button class="green" id="mp4" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Vidéo</button>
-        <button class="yellow" id="jpg" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Image JPG</button>
+        <button class="green" id="mp4" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span data-i18n="video">Vidéo</span></button>
+        <button class="yellow" id="jpg" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span data-i18n="jpg">Image JPG</span></button>
       </div>
       <div class="exports">
         <button class="pink small" id="gif" type="button">GIF</button>
-        <button class="blue small" id="html" type="button">Page HTML</button>
+        <button class="blue small" id="html" type="button" data-i18n="html">Page HTML</button>
       </div>
-      <button class="orange post" id="tweet" type="button">Copier un texte à poster</button>
-      <div class="status"><div id="msg">Parodie, aucun lien avec Spotify ni avec une IA.</div><div class="progress" id="prog"><i></i></div></div>
+      <button class="orange post" id="tweet" type="button" data-i18n="tweet">Copier un texte à poster</button>
+      <div class="status"><div id="msg" data-i18n="parodie">Parodie, aucun lien avec Spotify ni avec une IA.</div><div class="progress" id="prog"><i></i></div></div>
     </section>
   </div>
 
   <footer>
-    Parodie de fin d'année, aucun lien avec Spotify ni avec une IA.<br>
-    App 18/30 du défi <a href="https://apphero.cloud">Apphéro</a> · défi « Un seul fichier » · <a href="https://github.com/Naod6473/AppHero/tree/main/apps/18-ia-wrapped">le code</a>
+    <span data-i18n="foot1">Parodie de fin d'année, aucun lien avec Spotify ni avec une IA.</span><br>
+    <span data-i18n="foot2">App 18/30 du défi</span> <a href="https://apphero.cloud">Apphéro</a> · <span data-i18n="foot3">défi « Un seul fichier »</span> · <a href="https://github.com/Naod6473/AppHero/tree/main/apps/18-ia-wrapped" data-i18n="code">le code</a>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -238,7 +244,7 @@ function wrap(c, text, maxW) {
   for (const w of words) { const test = cur ? cur + ' ' + w : w; if (c.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; } else cur = test; }
   if (cur) lines.push(cur); return lines;
 }
-function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, NB); }
+function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, tr('sep')); }
 function rrect(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
 /* Typo cinétique : chaque lettre arrive avec rebond, rotation, échelle, décalage */
@@ -646,6 +652,63 @@ function vhs(c, lt) {
 
 /* ---------- Données : chaque slide lit ses textes et ses chiffres dans `data` ---------- */
 /* Valeur drôle quand un champ est vide */
+/* ---------- Langues : français, anglais, espagnol (data.lang) ---------- */
+const I18N = {
+  fr: {
+    sep: NB, dec: ',', pct: NB + '%', ton: 'Ton', ia: 'IA', sujet: 'Ton IA',
+    intro: "Prêt à voir ce que t'as fait subir à ton IA ?", mot: 'Ton mot le plus utilisé', fois: 'fois', ordre: 'Ton top ordre',
+    phrase: 'Ta phrase n°1', autoriserQ: 'Nombre de fois où tu as cliqué sur Autoriser sans lire la demande', autoriserBtn: 'Autoriser',
+    genre: "Ton genre de l'année", humeur: 'Ton humeur', perso: 'Ta personnalité', top: 'Tu fais partie du top',
+    session: 'Ta session la plus longue', revirement: 'Ton plus gros revirement', raison: 'Vous avez tout à fait raison',
+    aDit: s => s + ' t\'a dit "Vous avez tout à fait raison"', ecoute: s => s + " t'a écouté", heures: 'heures', annee: 'cette année.',
+    jamaisNon: connu => (connu ? 'Il' : 'Elle') + " ne t'a jamais dit non (dommage).", signature: 'Fait avec Apphéro 18/30 · apphero.cloud',
+    unites: { h: 'h', min: 'min', j: 'j', s: 's', mois: 'mois', an: 'ans', sem: 'sem.' },
+    def: {}
+  },
+  en: {
+    sep: ',', dec: '.', pct: '%', ton: 'Your', ia: 'AI', sujet: 'Your AI',
+    intro: 'Ready to see what you put your AI through?', mot: 'Your most used word', fois: 'times', ordre: 'Your top command',
+    phrase: 'Your #1 phrase', autoriserQ: 'Times you clicked Allow without reading the request', autoriserBtn: 'Allow',
+    genre: 'Your genre of the year', humeur: 'Your mood', perso: 'Your personality', top: "You're in the top",
+    session: 'Your longest session', revirement: 'Your biggest U-turn', raison: "You're absolutely right!",
+    aDit: s => s + ' told you "You\'re absolutely right!"', ecoute: s => s + ' listened to you for', heures: 'hours', annee: 'this year.',
+    jamaisNon: () => 'Never said no to you (sadly).', signature: 'Made with Apphéro 18/30 · apphero.cloud',
+    unites: { h: 'h', min: 'min', j: 'd', s: 's', mois: 'mo', an: 'yrs', sem: 'wk' },
+    def: {
+      mot_le_plus_utilise: 'please', top_ordre: 'just do it', phrase_numero_1: 'can you redo it?',
+      genre_annee: 'Copy-paste without reading', humeur: 'why is it broken again??',
+      personnalite: 'The Eternal Intern', personnalite_desc: 'You ask everything. You remember nothing.',
+      top_pourcent: '0.1% of people who say thanks to an AI', session_la_plus_longue: '9 h to center a div',
+      plus_gros_revirement: 'no, the first version', mot_de_fin: 'Thanks for being my favorite human of 2026',
+      sous_phrase: '(without saying what)', sous_autoriser: "We'll never know what you agreed to.",
+      sous_raison: 'right before making the same mistake', sous_pourcent: 'of people who type in ALL CAPS at 2 a.m.',
+      sous_session: 'to change one color'
+    }
+  },
+  es: {
+    sep: '.', dec: ',', pct: NB + '%', ton: 'Tu', ia: 'IA', sujet: 'Tu IA',
+    intro: '¿Listo para ver lo que le hiciste pasar a tu IA?', mot: 'Tu palabra más usada', fois: 'veces', ordre: 'Tu orden estrella',
+    phrase: 'Tu frase n.º 1', autoriserQ: 'Veces que pulsaste Permitir sin leer la solicitud', autoriserBtn: 'Permitir',
+    genre: 'Tu género del año', humeur: 'Tu estado de ánimo', perso: 'Tu personalidad', top: 'Estás en el top',
+    session: 'Tu sesión más larga', revirement: 'Tu mayor cambio de opinión', raison: 'Tienes toda la razón',
+    aDit: s => s + ' te dijo "Tienes toda la razón"', ecoute: s => s + ' te escuchó', heures: 'horas', annee: 'este año.',
+    jamaisNon: () => 'Nunca te dijo que no (qué pena).', signature: 'Hecho con Apphéro 18/30 · apphero.cloud',
+    unites: { h: 'h', min: 'min', j: 'd', s: 's', mois: 'meses', an: 'años', sem: 'sem.' },
+    def: {
+      mot_le_plus_utilise: 'porfa', top_ordre: 'hazlo ya', phrase_numero_1: '¿puedes rehacerlo?',
+      genre_annee: 'Copiar y pegar sin leer', humeur: '¿¡por qué falla otra vez!?',
+      personnalite: 'El Becario eterno', personnalite_desc: 'Lo preguntas todo. No recuerdas nada.',
+      top_pourcent: '0,1 % de quienes dan las gracias a una IA', session_la_plus_longue: '9 h para centrar un div',
+      plus_gros_revirement: 'no, la primera versión', mot_de_fin: 'Gracias por ser mi humano favorito de 2026',
+      sous_phrase: '(sin decir qué)', sous_autoriser: 'Nunca sabremos qué aceptaste.',
+      sous_raison: 'justo antes de repetir el mismo error', sous_pourcent: 'de quienes escriben en MAYÚSCULAS a las 2 de la mañana',
+      sous_session: 'para cambiar un color'
+    }
+  }
+};
+function langue() { return (typeof data !== 'undefined' && I18N[data.lang]) ? data.lang : 'fr'; }
+function tr(k) { return I18N[langue()][k]; }
+function defaut(k) { const d = I18N[langue()].def; return k in d ? d[k] : DEFAUTS[k]; }
 const DEFAUTS = {
   ia: '',
   pseudo: '',
@@ -685,11 +748,11 @@ function txt(k) {
   let s = data[k]; if (s === null || s === undefined) s = '';
   s = String(s).replace(/\s+/g, ' ').trim();
   if ([...s].length > LIMITE) s = [...s].slice(0, LIMITE - 1).join('') + '…';
-  return s || DEFAUTS[k];
+  return s || defaut(k);
 }
-function num(k) { const v = toNum(data[k]); return v === null ? DEFAUTS[k] : v; }
+function num(k) { const v = toNum(data[k]); return v === null ? defaut(k) : v; }
 const iaNom = () => txt('ia');
-const iaSujet = () => iaNom() || 'Ton IA';
+const iaSujet = () => iaNom() || tr('sujet');
 function motFort(s) {
   const words = s.split(' ').map(w => w.replace(/[.,!?;:«»"'()]/g, '')).filter(Boolean);
   const caps = words.find(w => w.length >= 3 && w === w.toUpperCase() && w !== w.toLowerCase());
@@ -698,16 +761,24 @@ function motFort(s) {
 }
 function pourcent() {
   const s = txt('top_pourcent');
-  const m = s.match(/^\s*(?:le\s+)?(?:top\s*)?(\d+(?:[.,]\d+)?)\s*(?:%|pour\s?cent)?\s*(.*)$/i);
-  if (m) return { big: m[1].replace('.', ',') + NB + '%', rest: m[2].trim() || DEFAUTS.sous_pourcent };
-  return { big: '0,1' + NB + '%', rest: s };
+  const m = s.match(/^\s*(?:le\s+|the\s+|el\s+)?(?:top\s*)?(\d+(?:[.,]\d+)?)\s*(?:%|pour\s?cent|percent|por\s?ciento)?\s*(.*)$/i);
+  if (m) return { big: m[1].replace(/[.,]/, tr('dec')) + tr('pct'), rest: m[2].trim() || defaut('sous_pourcent') };
+  return { big: '0' + tr('dec') + '1' + tr('pct'), rest: s };
 }
-const UNITES = { h: 'h', heure: 'h', heures: 'h', min: 'min', minute: 'min', minutes: 'min', j: 'j', jour: 'j', jours: 'j',
-  s: 's', sec: 's', seconde: 's', secondes: 's', mois: 'mois', an: 'an', ans: 'ans', semaine: 'sem.', semaines: 'sem.' };
+function familleUnite(u) {
+  u = u.toLowerCase();
+  if (/^(h|hrs?|heures?|hours?|horas?)$/.test(u)) return 'h';
+  if (/^(min|mins|minutes?|minutos?)$/.test(u)) return 'min';
+  if (/^(j|d|jours?|days?|d[ií]as?)$/.test(u)) return 'j';
+  if (/^(s|sec|secs|secondes?|seconds?|segundos?)$/.test(u)) return 's';
+  if (/^(mois|months?|mes|meses)$/.test(u)) return 'mois';
+  if (/^(ans?|years?|yrs?|a[ñn]os?)$/.test(u)) return 'an';
+  return 'sem';
+}
 function session() {
   const s = txt('session_la_plus_longue');
-  const m = s.match(/^\s*(\d+(?:[.,]\d+)?)\s*(heures?|h|minutes?|min|jours?|j|secondes?|sec|s|mois|ans?|semaines?)(?![a-zà-ÿ])\.?\s*(.*)$/i);
-  if (m) return { big: m[1].replace('.', ',') + NB + (UNITES[m[2].toLowerCase()] || m[2]), rest: m[3].trim() || DEFAUTS.sous_session };
+  const m = s.match(/^\s*(\d+(?:[.,]\d+)?)\s*(heures?|hours?|horas?|hrs?|h|minutes?|minutos?|mins?|jours?|days?|d[ií]as?|j|d|secondes?|seconds?|segundos?|secs?|s|mois|months?|meses|mes|ans?|years?|yrs?|a[ñn]os?|semaines?|weeks?|semanas?|wks?)(?![a-zà-ÿ])\.?\s*(.*)$/i);
+  if (m) return { big: m[1].replace(/[.,]/, tr('dec')) + NB + tr('unites')[familleUnite(m[2])], rest: m[3].trim() || defaut('sous_session') };
   return { big: '24' + NB + 'h', rest: s };
 }
 function dernierMot(s) { const w = s.split(' ').map(x => x.replace(/[.,!?;:«»"'()]/g, '')).filter(Boolean); return w[w.length - 1] || ''; }
@@ -822,34 +893,34 @@ const SLIDES = [
     confettiBurst(c, lt, 0.12, 12, 360, 330, 90, 1300);
     mascot(c, 360, 320, 92, lt, 'happy', { pop: 0.02, spin: 0.9 });
     logoBadge(c, 492, 196, 44, lt, 0.5);
-    const t1 = 'Ton ' + (iaNom() || 'IA');
+    const t1 = tr('ton') + ' ' + (iaNom() || tr('ia'));
     kText(c, t1, { x: 360, y: 585, size: fit(c, t1, 620, 92), color: '#fff', lt, delay: 0.22, stagger: 0.04, anim: 'pop', shadow: 'rgba(0,0,0,.3)' });
     kText(c, 'Wrapped', { x: 360, y: 712, size: fit(c, 'Wrapped', 620, 160), color: C.yellow, lt, delay: 0.4, stagger: 0.05, anim: 'spin', shadow: C.black });
     kText(c, '2026', { x: 360, y: 865, size: 190, color: C.green, lt, delay: 0.6, stagger: 0.07, anim: 'drop', shadow: C.black });
-    kBlock(c, "Prêt à voir ce que t'as fait subir à ton IA ?", { y: 1045, size: 46, color: '#fff', lt, delay: 1.05, stagger: 0.012, anim: 'rise', maxW: 600, weight: 800 });
+    kBlock(c, tr('intro'), { y: 1045, size: 46, color: '#fff', lt, delay: 1.05, stagger: 0.012, anim: 'rise', maxW: 600, weight: 800 });
   } },
   { dur: 3.2, trans: 'diag', accent: C.pink, draw(c, lt) {
     bg(c, lt, 2, { bg: C.green, blobs: [C.yellow, '#0FA84A', C.blue], shapes: [C.black, C.pink, C.yellow], n: 8, blobAlpha: 0.7 });
     const mot = txt('mot_le_plus_utilise');
     textPattern(c, lt, mot, C.black, 0.1, 78, -0.14, 160);
-    label(c, 'Ton mot le plus utilisé', lt, 300, C.black, 48);
+    label(c, tr('mot'), lt, 300, C.black, 48);
     kText(c, mot, { x: 360, y: 535, size: fit(c, mot, 620, 170), color: C.black, lt, delay: 0.25, stagger: 0.05, anim: 'drop', shadow: C.pink });
     counter(c, lt, 0.6, 0.9, num('mot_nb'), { x: 360, y: 790, size: 160, color: '#fff', shadow: C.black });
-    kText(c, 'fois', { x: 360, y: 915, size: 76, color: C.black, lt, delay: 0.95, stagger: 0.05, anim: 'pop' });
+    kText(c, tr('fois'), { x: 360, y: 915, size: 76, color: C.black, lt, delay: 0.95, stagger: 0.05, anim: 'pop' });
     mascot(c, 575, 1110, 62, lt, 'sweat', { pop: 0.35, seed: 2 });
   } },
   { dur: 3.2, trans: 'zoom', accent: C.red, draw(c, lt) {
     bg(c, lt * (1 + lt), 3, { bg: C.black, blobs: [C.red, C.orange, C.red], shapes: [C.red, '#fff'], n: 6, blobAlpha: 0.6 });
     speedLines(c, lt);
     c.save(); const z = 1 + 0.07 * lt * lt; c.translate(360, 640); c.scale(z, z); c.translate(-360, -640);
-    label(c, 'Ton top ordre', lt, 290, '#fff', 50);
+    label(c, tr('ordre'), lt, 290, '#fff', 50);
     kBlock(c, txt('top_ordre').toUpperCase(), { cy: 600, size: 200, color: C.red, lt, delay: 0.2, stagger: 0.04, anim: 'pop', shadow: '#fff', maxW: 560, lh: 0.95, maxH: 440, jitter: Math.min(26, 4 + lt * 10) });
     c.restore();
     mascot(c, 360, 1050, 72, lt, 'shake', { pop: 0.3, shake: 1 + lt, sweat: true, spin: 2 + lt * 5 });
   } },
   { dur: 3.2, trans: 'glitch', accent: C.yellow, draw(c, lt) {
     bg(c, lt, 4, { bg: C.pink, blobs: [C.violet, C.orange, '#FF9BE9'], shapes: [C.black, C.yellow, '#fff'], n: 8 });
-    label(c, 'Ta phrase n°1', lt, 270, C.black, 50);
+    label(c, tr('phrase'), lt, 270, C.black, 50);
     const br = easeOutBack(prog(lt, 0.78, 0.25), 2) * (1 - easeInOutCubic(prog(lt, 1.28, 0.3)));
     if (br > 0.01) {
       const r = rng(4); c.save(); c.translate(360, 590);
@@ -857,12 +928,12 @@ const SLIDES = [
       c.restore();
     }
     kBlock(c, txt('phrase_numero_1'), { cy: 590, size: 132, color: '#fff', lt, delay: 0.2, stagger: 0.035, anim: 'pop', shadow: C.black, maxW: 620, lh: 1.0, maxH: 440, split: br, jitter: br * 8 });
-    kBlock(c, txt('sous_phrase'), { y: 875, size: 48, color: C.black, lt, delay: 1.25, stagger: 0.02, anim: 'rise', weight: 800 });
+    kBlock(c, defaut('sous_phrase'), { y: 875, size: 48, color: C.black, lt, delay: 1.25, stagger: 0.02, anim: 'rise', weight: 800 });
     mascot(c, 360, 1080, 64, lt, 'eyeroll', { pop: 0.4 });
   } },
   { dur: 3.2, trans: 'stripes', accent: C.green, draw(c, lt) {
     bg(c, lt, 5, { bg: C.black, blobs: [C.blue, C.violet, '#1B2BCC'], shapes: [C.blue, C.green, '#ffffff'], n: 7, blobAlpha: 0.55, shapeAlpha: 0.45 });
-    label(c, 'Nombre de fois où tu as cliqué sur Autoriser sans lire la demande', lt, 170, '#fff', 40, 0.05);
+    label(c, tr('autoriserQ'), lt, 170, '#fff', 40, 0.05);
     const pin = easeOutBack(prog(lt, 0.15, 0.5), 1.8);
     const u = Math.max(0, lt - 0.5); const ph = u * 3 + u * u * 11;
     const clicks = Math.floor(ph), fr = ph - clicks, press = ph > 0 ? Math.pow(1 - fr, 4) : 0;
@@ -878,7 +949,7 @@ const SLIDES = [
       for (let k = 0; k < 3; k++) { const age = (fr + k) / 3; if (ph < k + 1) continue; c.strokeStyle = hexA(C.blue, 0.7 * (1 - age)); c.lineWidth = 10 * (1 - age); rrect(c, -190 - age * 70, -40 - age * 40, 380 + age * 140, 80 + age * 80, 40 + age * 40); c.stroke(); }
       c.fillStyle = C.blue; rrect(c, -190, -40, 380, 80, 40); c.fill();
       c.fillStyle = `rgba(255,255,255,${0.25 * press})`; rrect(c, -190, -40, 380, 80, 40); c.fill();
-      setFont(c, 36); c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('Autoriser', 0, 2);
+      setFont(c, 36); c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(tr('autoriserBtn'), 0, 2);
       c.restore(); c.restore();
       setFont(c, 34); c.textAlign = 'center';
       for (let k = 0; k < 4; k++) { const idx = clicks - k; if (idx < 1) continue; const age = (k + fr) / 4; c.globalAlpha = 1 - age; c.fillStyle = k % 2 ? C.green : C.yellow; c.fillText('+1', 470 + hash(idx) * 90, 660 - age * 150); }
@@ -889,13 +960,13 @@ const SLIDES = [
       c.fillStyle = '#fff'; c.fill(); c.strokeStyle = C.black; c.lineWidth = 2.4; c.lineJoin = 'round'; c.stroke(); c.restore();
     }
     counter(c, lt, 0.5, 1.1, num('autoriser_sans_lire_nb'), { x: 360, y: 900, size: 132, color: C.green, curve: p => easeOutBack(p * p, 1.0) });
-    kBlock(c, txt('sous_autoriser'), { y: 1040, size: 34, color: C.yellow, lt, delay: 1.2, stagger: 0.01, anim: 'rise', weight: 800, maxW: 600 });
+    kBlock(c, defaut('sous_autoriser'), { y: 1040, size: 34, color: C.yellow, lt, delay: 1.2, stagger: 0.01, anim: 'rise', weight: 800, maxW: 600 });
     mascot(c, 360, 1178, 46, lt, 'wow', { pop: 0.6, shake: 0.6 });
   } },
   { dur: 3.2, trans: 'circle', accent: C.yellow, draw(c, lt) {
     bg(c, lt, 6, { bg: C.orange, blobs: [C.red, C.yellow, '#FF9A6B'], shapes: [C.black, C.yellow, '#fff'], n: 8 });
     c.fillStyle = hexA(C.red, 0.28 * Math.pow(Math.abs(Math.sin(lt * 7)), 3)); c.fillRect(0, 0, W, H);
-    label(c, "Ton genre de l'année", lt, 270, C.black, 50);
+    label(c, tr('genre'), lt, 270, C.black, 50);
     kBlock(c, txt('genre_annee'), { cy: 510, size: 124, color: '#fff', lt, delay: 0.2, stagger: 0.035, anim: 'spin', shadow: C.black, maxW: 620, lh: 1.0, maxH: 300 });
     mascot(c, 360, 745, 56, lt, 'shake', { pop: 0.4, shake: 0.8, sweat: true, tilt: Math.sin(lt * 8) * 0.25 });
     eqBars(c, lt);
@@ -903,14 +974,14 @@ const SLIDES = [
   { dur: 3.2, trans: 'diag', accent: C.pink, draw(c, lt) {
     bg(c, lt, 7, { bg: C.yellow, blobs: [C.orange, '#FFFFFF', C.green], shapes: [C.pink, C.blue, C.violet], n: 6, blobAlpha: 0.6 });
     qmarks(c, lt);
-    label(c, 'Ton humeur', lt, 260, C.black, 52);
+    label(c, tr('humeur'), lt, 260, C.black, 52);
     kBlock(c, txt('humeur'), { cy: 560, size: 98, color: C.black, lt, delay: 0.2, stagger: 0.03, anim: 'drop', shadow: C.pink, maxW: 620, lh: 1.02, maxH: 480 });
     mascot(c, 360, 1030, 66, lt, 'eyeroll', { pop: 0.45 });
   } },
   { dur: 3.2, trans: 'zoom', accent: C.yellow, draw(c, lt) {
     bg(c, lt, 8, { bg: C.blue, blobs: [C.violet, '#7F8BFF', C.pink], shapes: [C.yellow, '#fff', C.green], n: 8 });
     hazardTape(c, lt, 1190, -0.06);
-    label(c, 'Ta personnalité', lt, 210, '#fff', 50);
+    label(c, tr('perso'), lt, 210, '#fff', 50);
     badge(c, lt, 360, 465);
     kBlock(c, txt('personnalite'), { cy: 790, size: 104, color: C.yellow, lt, delay: 0.4, stagger: 0.03, anim: 'pop', shadow: C.black, maxW: 620, lh: 1.0, maxH: 260 });
     kBlock(c, txt('personnalite_desc'), { y: 980, size: 42, color: '#fff', lt, delay: 1.0, stagger: 0.01, anim: 'rise', weight: 800, maxW: 600, lh: 1.2, maxH: 160 });
@@ -923,7 +994,7 @@ const SLIDES = [
     crescent(c, 555, 250 + Math.sin(lt * 2) * 10, 92 * easeOutBack(prog(lt, 0.05, 0.6), 2), Math.sin(lt * 1.5) * 0.25 - 0.3, C.yellow);
     alarmClock(c, lt, 170, 270, 86);
     const pc = pourcent();
-    kText(c, 'Tu fais partie du top', { x: 360, y: 470, size: fit(c, 'Tu fais partie du top', 620, 58), color: '#fff', lt, delay: 0.15, stagger: 0.02, anim: 'rise' });
+    kText(c, tr('top'), { x: 360, y: 470, size: fit(c, tr('top'), 620, 58), color: '#fff', lt, delay: 0.15, stagger: 0.02, anim: 'rise' });
     kText(c, pc.big, { x: 360, y: 640, size: fit(c, pc.big, 600, 210), color: C.yellow, lt, delay: 0.35, stagger: 0.07, anim: 'pop', shadow: C.pink });
     kBlock(c, pc.rest, { y: 820, size: 52, color: '#fff', lt, delay: 0.8, stagger: 0.014, anim: 'rise', maxW: 620, lh: 1.15, maxH: 190, hl: { word: motFort(pc.rest), color: C.pink, jitter: 6 } });
     mascot(c, 360, 1110, 62, lt, 'tired', { pop: 0.5, sweat: true });
@@ -931,7 +1002,7 @@ const SLIDES = [
   { dur: 3.2, trans: 'diag', accent: C.green, draw(c, lt) {
     bg(c, lt, 10, { bg: C.black, blobs: [C.pink, C.green, C.blue], shapes: [C.yellow, C.pink, C.green, C.orange], n: 6, blobAlpha: 0.5, shapeAlpha: 0.6 });
     swatchRow(c, lt, 195, 1, 0);
-    label(c, 'Ta session la plus longue', lt, 390, '#fff', 42);
+    label(c, tr('session'), lt, 390, '#fff', 42);
     const se = session();
     kText(c, se.big, { x: 360, y: 565, size: fit(c, se.big, 620, 220), color: hsl(lt * 300, 95, 60), lt, delay: 0.25, stagger: 0.1, anim: 'spin', shadow: '#fff' });
     kBlock(c, se.rest, { y: 720, size: 66, color: '#fff', lt, delay: 0.55, stagger: 0.025, anim: 'pop', maxW: 620, lh: 1.08, maxH: 150, hl: { word: dernierMot(se.rest), color: i => hsl(lt * 420 + i * 35, 95, 62) } });
@@ -940,7 +1011,7 @@ const SLIDES = [
   } },
   { dur: 3.2, trans: 'glitch', accent: C.pink, draw(c, lt) {
     bg(c, lt, 11, { bg: '#1C22A8', blobs: [C.blue, C.pink, C.violet], shapes: [C.yellow, C.pink, '#fff'], n: 9, dir: -3.5 });
-    label(c, 'Ton plus gros revirement', lt, 245, '#fff', 46);
+    label(c, tr('revirement'), lt, 245, '#fff', 46);
     const t = txt('plus_gros_revirement');
     const o = { cy: 610, size: 102, lt, delay: 0.2, stagger: 0.03, anim: 'slide', from: 1, reverse: true, maxW: 620, lh: 1.0, maxH: 500 };
     const ab = 6 + 4 * Math.sin(lt * 20);
@@ -952,11 +1023,11 @@ const SLIDES = [
   } },
   { dur: 3.2, trans: 'circle', accent: C.green, draw(c, lt) {
     bg(c, lt, 12, { bg: C.violet, blobs: [C.pink, C.blue, '#A66BFF'], shapes: [C.green, C.yellow, '#fff'], n: 7 });
-    textPattern(c, lt, 'Vous avez tout à fait raison', '#fff', 0.07, 56, 0.12, 120);
-    label(c, iaSujet() + ' t\'a dit "Vous avez tout à fait raison"', lt, 195, '#fff', 50);
+    textPattern(c, lt, tr('raison'), '#fff', 0.07, 56, 0.12, 120);
+    label(c, tr('aDit')(iaSujet()), lt, 195, '#fff', 50);
     counter(c, lt, 0.4, 0.8, num('vous_avez_raison_nb'), { x: 360, y: 485, size: 170, color: C.green, shadow: C.black });
-    kText(c, 'fois', { x: 360, y: 610, size: 74, color: '#fff', lt, delay: 0.8, anim: 'pop' });
-    kBlock(c, txt('sous_raison'), { y: 770, size: 56, color: C.yellow, lt, delay: 1.0, stagger: 0.014, anim: 'rise', maxW: 600, lh: 1.12 });
+    kText(c, tr('fois'), { x: 360, y: 610, size: 74, color: '#fff', lt, delay: 0.8, anim: 'pop' });
+    kBlock(c, defaut('sous_raison'), { y: 770, size: 56, color: C.yellow, lt, delay: 1.0, stagger: 0.014, anim: 'rise', maxW: 600, lh: 1.12 });
     mascot(c, 360, 1070, 84, lt, 'nod', { pop: 0.25 });
   } },
   { dur: 5.6, trans: 'stripes', accent: C.red, draw(c, lt) {
@@ -964,12 +1035,12 @@ const SLIDES = [
     confettiRain(c, lt, 131, 18);
     const zp = easeInCubic(prog(lt, 3.85, 1.0));
     c.save(); c.translate(360, 640); c.scale(1 + zp * 0.4, 1 + zp * 0.4); c.globalAlpha = 1 - zp * 0.7; c.translate(-360, -640);
-    const ecoute = iaSujet() + " t'a écouté";
+    const ecoute = tr('ecoute')(iaSujet());
     kText(c, ecoute, { x: 360, y: 195, size: fit(c, ecoute, 620, 58), color: '#fff', lt, delay: 0.1, stagger: 0.02, anim: 'rise' });
     counter(c, lt, 0.25, 0.9, num('heures_ensemble'), { x: 360, y: 330, size: 150, color: C.green, shadow: C.red });
-    kText(c, 'heures', { x: 360, y: 445, size: 66, color: '#fff', lt, delay: 0.55, stagger: 0.03, anim: 'pop' });
-    kText(c, 'cette année.', { x: 360, y: 525, size: 56, color: '#fff', lt, delay: 0.7, stagger: 0.02, anim: 'rise' });
-    kBlock(c, (iaNom() ? 'Il' : 'Elle') + " ne t'a jamais dit non (dommage).", { y: 640, size: 42, color: C.yellow, lt, delay: 1.0, stagger: 0.012, anim: 'rise', maxW: 600, weight: 800 });
+    kText(c, tr('heures'), { x: 360, y: 445, size: fit(c, tr('heures'), 620, 66), color: '#fff', lt, delay: 0.55, stagger: 0.03, anim: 'pop' });
+    kText(c, tr('annee'), { x: 360, y: 525, size: 56, color: '#fff', lt, delay: 0.7, stagger: 0.02, anim: 'rise' });
+    kBlock(c, tr('jamaisNon')(!!iaNom()), { y: 640, size: 42, color: C.yellow, lt, delay: 1.0, stagger: 0.012, anim: 'rise', maxW: 600, weight: 800 });
     kBlock(c, txt('mot_de_fin'), { cy: 885, size: 62, color: C.pink, lt, delay: 1.65, stagger: 0.012, anim: 'pop', maxW: 620, lh: 1.08, maxH: 230, shadow: '#000' });
     const ps = txt('pseudo');
     const hp = easeOutBack(prog(lt, 2.1, 0.5), 2);
@@ -986,7 +1057,7 @@ const SLIDES = [
     if (fp > 0 && fp < 1) { c.save(); c.strokeStyle = '#fff'; c.globalAlpha = 1 - fp; c.lineWidth = 40 * (1 - fp); c.beginPath(); c.arc(360, 640, easeOutCubic(fp) * 900, 0, TAU); c.stroke(); c.restore(); }
     /* signature discrète */
     c.save(); c.globalAlpha = 0.7 * clamp(lt / 0.6) * (1 - zp * 0.8); setFont(c, 21, 800); c.textAlign = 'center'; c.fillStyle = '#fff';
-    c.fillText(DEFAUTS.signature, 360, 1258); c.restore();
+    c.fillText(tr('signature'), 360, 1258); c.restore();
   } }
 ];
 
@@ -1108,7 +1179,8 @@ function tick(now) {
   last = now; requestAnimationFrame(tick);
 }
 const btnPlay = document.getElementById('play');
-function setPlaying(p) { playing = p; if (btnPlay) btnPlay.textContent = p ? 'Pause' : 'Lecture'; }
+const PLAY_TXT = { fr: ['Pause', 'Lecture'], en: ['Pause', 'Play'], es: ['Pausa', 'Reproducir'] };
+function setPlaying(p) { playing = p; if (btnPlay) btnPlay.textContent = PLAY_TXT[langue()][p ? 0 : 1]; }
 if (btnPlay) btnPlay.onclick = () => { if (!busy) setPlaying(!playing); };
 canvas.addEventListener('click', () => { if (!busy) setPlaying(!playing); });
 
@@ -1130,11 +1202,23 @@ canvas.addEventListener('click', () => { if (!busy) setPlaying(!playing); });
 <script>
 "use strict";
 /* ---------- Générateur : prompt, collage, formulaire, exports ---------- */
-const PROMPT = `Fais mon « Wrapped IA 2026 » façon Spotify Wrapped, en mode humour. Base-toi sur nos conversations passées et sur ce que tu sais de moi (mémoire, historique si tu y as accès).
+/* ---------- Textes de l'interface (fr, en, es) ---------- */
+const PROMPTS = {
+  fr: { intro: `Fais mon « Wrapped IA 2026 » façon Spotify Wrapped, en mode humour. Base-toi sur nos conversations passées et sur ce que tu sais de moi (mémoire, historique si tu y as accès).
 Les CHIFFRES doivent être au plus proche de la réalité : compte ou estime à partir de ce que tu vois vraiment (nombre de conversations, longueur des échanges, mots et demandes qui reviennent). Si tu n'as pas l'info, donne ta meilleure estimation réaliste, sans exagérer et sans te justifier.
-Les TEXTES, eux, sont drôles et piquants, mais tirés de mes vraies habitudes. Réponds UNIQUEMENT avec ce JSON rempli, en français, dans un bloc de code json :
-{
- "ia": "ton nom (Claude, ChatGPT, Gemini, Le Chat…)",
+Les TEXTES, eux, sont drôles et piquants, mais tirés de mes vraies habitudes. Réponds UNIQUEMENT avec ce JSON rempli, en français, dans un bloc de code json :`,
+    ia: 'ton nom (Claude, ChatGPT, Gemini, Le Chat…)', fin: 'Les textes font 6 mots max.' },
+  en: { intro: `Make my "AI Wrapped 2026", Spotify Wrapped style, in a funny way. Use our past conversations and what you know about me (memory, chat history if you have access).
+The NUMBERS must be as close to reality as possible: count or estimate from what you actually see (number of chats, length of exchanges, recurring words and requests). If you don't have the info, give your best realistic estimate, without exaggerating and without explaining.
+The TEXTS should be funny and sharp, but based on my real habits. Reply ONLY with this filled-in JSON, in English, in a json code block:`,
+    ia: 'your name (Claude, ChatGPT, Gemini, Le Chat…)', fin: 'Texts are 6 words max.' },
+  es: { intro: `Haz mi «Wrapped IA 2026» al estilo Spotify Wrapped, con humor. Básate en nuestras conversaciones pasadas y en lo que sabes de mí (memoria, historial si tienes acceso).
+Las CIFRAS deben ser lo más cercanas posible a la realidad: cuenta o estima a partir de lo que ves de verdad (número de conversaciones, duración de los intercambios, palabras y peticiones que se repiten). Si no tienes el dato, da tu mejor estimación realista, sin exagerar y sin justificarte.
+Los TEXTOS, en cambio, son divertidos y mordaces, pero sacados de mis hábitos reales. Responde ÚNICAMENTE con este JSON relleno, en español, en un bloque de código json:`,
+    ia: 'tu nombre (Claude, ChatGPT, Gemini, Le Chat…)', fin: 'Los textos tienen 6 palabras como máximo.' }
+};
+const PROMPT_JSON = ia => `{
+ "ia": "${ia}",
  "pseudo": "",
  "mot_le_plus_utilise": "", "mot_nb": 0,
  "top_ordre": "",
@@ -1149,11 +1233,82 @@ Les TEXTES, eux, sont drôles et piquants, mais tirés de mes vraies habitudes. 
  "vous_avez_raison_nb": 0,
  "heures_ensemble": 0,
  "mot_de_fin": ""
-}
-Les textes font 6 mots max.`;
+}`;
+function promptTexte() { const p = PROMPTS[langue()]; return p.intro + '\n' + PROMPT_JSON(p.ia) + '\n' + p.fin; }
+const UI = {
+  fr: {
+    title: 'IA Wrapped 2026 · Apphéro 18/30', heroIA: 'Ton IA', heroP: "Ton année avec l'IA, façon Wrapped. Un prompt à coller dans ton IA, sa réponse à coller ici, et ta vidéo est prête. En mode humour.",
+    h1: 'Copie le prompt', copy: 'Copier le prompt', copied: 'Prompt copié ✓', hint1: "Colle-le dans Claude (ou ChatGPT, Gemini…), dans une conversation où il te connaît bien. Elle répond avec tes stats de l'année.",
+    voir: 'Voir le prompt', h2: 'Colle le résultat', hint2: 'Colle toute la réponse de ton IA ici. Ton Wrapped se crée tout seul.', pasteLbl: "Réponse de l'IA",
+    read: 'Lire la réponse', demo: 'Exemple', h3: 'Ton Wrapped', loading: 'Chargement…', shareH: 'Partage-le sur les réseaux', video: 'Vidéo', jpg: 'Image JPG', html: 'Page HTML',
+    tweet: 'Copier un texte à poster', parodie: 'Parodie, aucun lien avec Spotify ni avec une IA.', foot1: "Parodie de fin d'année, aucun lien avec Spotify ni avec une IA.",
+    foot2: 'App 18/30 du défi', foot3: 'défi « Un seul fichier »', code: 'le code', canvas: 'Aperçu animé de ton Wrapped IA',
+    vide: "Colle d'abord la réponse de ton IA.", rate: "Je n'ai pas trouvé tes stats dans ce texte. Vérifie que tu as collé toute la réponse (avec les accolades { }).",
+    pret: ia => `C'est bon, ton Wrapped ${ia || 'IA'} est prêt ! Partage-le en vidéo ou en image.`, exemple: "Exemple chargé : le Wrapped de Simon, l'auteur d'Apphéro.",
+    revenu: 'Ton dernier Wrapped est revenu (gardé sur cet appareil).', toastPrompt: 'Prompt copié. Colle-le dans ton IA.', copieBloquee: 'Copie bloquée : sélectionne le prompt à la main.',
+    texteCopie: 'Texte copié, prêt à poster.', copieImpossible: 'Copie impossible sur ce navigateur.',
+    tw: { autoriser: n => `${n} clics sur « Autoriser » sans lire`, mot: (m, n) => `« ${m} » écrit ${n} fois`, raison: n => `${n} « Vous avez tout à fait raison »`, heures: (n, ia) => `${n} h passées avec ${ia || 'mon IA'}`,
+      titre: ia => `Mon Wrapped ${ia || 'IA'} 2026 est tombé 🎁`, fin: 'Fais le tien 👉' },
+    recap: { mon: 'Mon', mot: 'Mot le plus utilisé', fois: 'fois', ordre: 'Top ordre', phrase: 'Phrase n°1', autoriser: '« Autoriser » sans lire', genre: "Genre de l'année", humeur: 'Humeur',
+      perso: 'Personnalité', top: 'Top', session: 'Session la plus longue', revirement: 'Plus gros revirement', raison: '« Vous avez raison »', heures: 'Heures ensemble' },
+    partagee: 'Image partagée.', annule: 'Partage annulé.', jpgOk: ko => `Image JPG téléchargée (1080 × 1920, ${ko} Ko).`, jpgKo: 'Export JPG impossible : ',
+    noRec: 'Ce navigateur ne sait pas enregistrer la vidéo. Essaie Chrome, Edge, Firefox ou Safari récent, ou prends le GIF.', noFmt: 'Aucun format vidéo disponible sur ce navigateur.',
+    rec: (ext, d) => `Enregistrement en ${ext}… garde cet onglet ouvert et visible (${d}).`, recOk: (ext, mo) => `Vidéo ${ext} téléchargée (${mo} Mo).`, webm: ' Ton navigateur ne propose pas le MP4 : fichier WebM.',
+    recKo: 'Enregistrement impossible : ', gifLoad: 'Chargement de gif.js…', gifFrames: (a, b) => `Rendu des images… ${a}/${b}`, gifEnc: 'Encodage du GIF…', gifPct: p => `Encodage du GIF… ${p}${NB}%`,
+    gifOk: mo => `GIF téléchargé : ${mo} Mo.`, gifKo: 'Export GIF impossible : ', htmlPrep: 'Préparation du fichier HTML…', htmlOk: (ko, f) => `Fichier HTML téléchargé (${ko} Ko)` + (f ? ', police comprise : il marche hors ligne.' : '.'),
+    htmlKo: 'Export HTML impossible : ', htmlCredit: 'Parodie. Fait avec', mo: 'Mo', gifNet: 'gif.js introuvable (connexion ?)'
+  },
+  en: {
+    title: 'AI Wrapped 2026 · Apphéro 18/30', heroIA: 'Your AI', heroP: 'Your year with AI, Wrapped style. A prompt to paste into your AI, its answer to paste here, and your video is ready. Just for fun.',
+    h1: 'Copy the prompt', copy: 'Copy the prompt', copied: 'Prompt copied ✓', hint1: 'Paste it into Claude (or ChatGPT, Gemini…), in a chat where it knows you well. It answers with your stats of the year.',
+    voir: 'See the prompt', h2: 'Paste the result', hint2: "Paste your AI's whole answer here. Your Wrapped builds itself.", pasteLbl: "AI's answer",
+    read: 'Read the answer', demo: 'Example', h3: 'Your Wrapped', loading: 'Loading…', shareH: 'Share it on social media', video: 'Video', jpg: 'JPG image', html: 'HTML page',
+    tweet: 'Copy a text to post', parodie: 'Parody, not affiliated with Spotify or any AI.', foot1: 'Year-end parody, not affiliated with Spotify or any AI.',
+    foot2: 'App 18/30 of the', foot3: '“One single file” challenge', code: 'source code', canvas: 'Animated preview of your AI Wrapped',
+    vide: "Paste your AI's answer first.", rate: "I couldn't find your stats in this text. Make sure you pasted the whole answer (with the { } braces).",
+    pret: ia => `Done! Your ${ia || 'AI'} Wrapped is ready. Share it as a video or an image.`, exemple: 'Example loaded: the Wrapped of Simon, who makes Apphéro.',
+    revenu: 'Your last Wrapped is back (kept on this device).', toastPrompt: 'Prompt copied. Paste it into your AI.', copieBloquee: 'Copy blocked: select the prompt by hand.',
+    texteCopie: 'Text copied, ready to post.', copieImpossible: "Can't copy in this browser.",
+    tw: { autoriser: n => `${n} clicks on "Allow" without reading`, mot: (m, n) => `"${m}" typed ${n} times`, raison: n => `${n} "You're absolutely right!"`, heures: (n, ia) => `${n} hours with ${ia || 'my AI'}`,
+      titre: ia => `My ${ia || 'AI'} Wrapped 2026 is here 🎁`, fin: 'Make yours 👉' },
+    recap: { mon: 'My', mot: 'Most used word', fois: 'times', ordre: 'Top command', phrase: '#1 phrase', autoriser: '"Allow" without reading', genre: 'Genre of the year', humeur: 'Mood',
+      perso: 'Personality', top: 'Top', session: 'Longest session', revirement: 'Biggest U-turn', raison: '"You\'re absolutely right"', heures: 'Hours together' },
+    partagee: 'Image shared.', annule: 'Sharing cancelled.', jpgOk: ko => `JPG image downloaded (1080 × 1920, ${ko} KB).`, jpgKo: 'JPG export failed: ',
+    noRec: "This browser can't record video. Try a recent Chrome, Edge, Firefox or Safari, or use the GIF.", noFmt: 'No video format available in this browser.',
+    rec: (ext, d) => `Recording ${ext}… keep this tab open and visible (${d}).`, recOk: (ext, mo) => `${ext} video downloaded (${mo} MB).`, webm: " Your browser doesn't offer MP4: WebM file.",
+    recKo: 'Recording failed: ', gifLoad: 'Loading gif.js…', gifFrames: (a, b) => `Rendering frames… ${a}/${b}`, gifEnc: 'Encoding the GIF…', gifPct: p => `Encoding the GIF… ${p}%`,
+    gifOk: mo => `GIF downloaded: ${mo} MB.`, gifKo: 'GIF export failed: ', htmlPrep: 'Preparing the HTML file…', htmlOk: (ko, f) => `HTML file downloaded (${ko} KB)` + (f ? ', font included: works offline.' : '.'),
+    htmlKo: 'HTML export failed: ', htmlCredit: 'Parody. Made with', mo: 'MB', gifNet: 'gif.js not found (connection?)'
+  },
+  es: {
+    title: 'IA Wrapped 2026 · Apphéro 18/30', heroIA: 'Tu IA', heroP: 'Tu año con la IA, al estilo Wrapped. Un prompt para pegar en tu IA, su respuesta para pegar aquí, y tu vídeo está listo. En plan humor.',
+    h1: 'Copia el prompt', copy: 'Copiar el prompt', copied: 'Prompt copiado ✓', hint1: 'Pégalo en Claude (o ChatGPT, Gemini…), en una conversación donde te conozca bien. Te responde con tus estadísticas del año.',
+    voir: 'Ver el prompt', h2: 'Pega el resultado', hint2: 'Pega aquí toda la respuesta de tu IA. Tu Wrapped se crea solo.', pasteLbl: 'Respuesta de la IA',
+    read: 'Leer la respuesta', demo: 'Ejemplo', h3: 'Tu Wrapped', loading: 'Cargando…', shareH: 'Compártelo en redes', video: 'Vídeo', jpg: 'Imagen JPG', html: 'Página HTML',
+    tweet: 'Copiar un texto para publicar', parodie: 'Parodia, sin relación con Spotify ni con ninguna IA.', foot1: 'Parodia de fin de año, sin relación con Spotify ni con ninguna IA.',
+    foot2: 'App 18/30 del reto', foot3: 'reto «Un solo archivo»', code: 'el código', canvas: 'Vista previa animada de tu Wrapped IA',
+    vide: 'Pega primero la respuesta de tu IA.', rate: 'No encontré tus estadísticas en este texto. Comprueba que pegaste toda la respuesta (con las llaves { }).',
+    pret: ia => `¡Listo! Tu Wrapped ${ia || 'IA'} está preparado. Compártelo en vídeo o en imagen.`, exemple: 'Ejemplo cargado: el Wrapped de Simon, el autor de Apphéro.',
+    revenu: 'Tu último Wrapped ha vuelto (guardado en este dispositivo).', toastPrompt: 'Prompt copiado. Pégalo en tu IA.', copieBloquee: 'Copia bloqueada: selecciona el prompt a mano.',
+    texteCopie: 'Texto copiado, listo para publicar.', copieImpossible: 'No se puede copiar en este navegador.',
+    tw: { autoriser: n => `${n} clics en «Permitir» sin leer`, mot: (m, n) => `«${m}» escrito ${n} veces`, raison: n => `${n} «Tienes toda la razón»`, heures: (n, ia) => `${n} h con ${ia || 'mi IA'}`,
+      titre: ia => `Ya salió mi Wrapped ${ia || 'IA'} 2026 🎁`, fin: 'Haz el tuyo 👉' },
+    recap: { mon: 'Mi', mot: 'Palabra más usada', fois: 'veces', ordre: 'Orden estrella', phrase: 'Frase n.º 1', autoriser: '«Permitir» sin leer', genre: 'Género del año', humeur: 'Estado de ánimo',
+      perso: 'Personalidad', top: 'Top', session: 'Sesión más larga', revirement: 'Mayor cambio de opinión', raison: '«Tienes toda la razón»', heures: 'Horas juntos' },
+    partagee: 'Imagen compartida.', annule: 'Compartir cancelado.', jpgOk: ko => `Imagen JPG descargada (1080 × 1920, ${ko} KB).`, jpgKo: 'No se pudo exportar el JPG: ',
+    noRec: 'Este navegador no puede grabar vídeo. Prueba Chrome, Edge, Firefox o Safari recientes, o usa el GIF.', noFmt: 'Ningún formato de vídeo disponible en este navegador.',
+    rec: (ext, d) => `Grabando en ${ext}… deja esta pestaña abierta y visible (${d}).`, recOk: (ext, mo) => `Vídeo ${ext} descargado (${mo} MB).`, webm: ' Tu navegador no ofrece MP4: archivo WebM.',
+    recKo: 'No se pudo grabar: ', gifLoad: 'Cargando gif.js…', gifFrames: (a, b) => `Generando imágenes… ${a}/${b}`, gifEnc: 'Codificando el GIF…', gifPct: p => `Codificando el GIF… ${p}${NB}%`,
+    gifOk: mo => `GIF descargado: ${mo} MB.`, gifKo: 'No se pudo exportar el GIF: ', htmlPrep: 'Preparando el archivo HTML…', htmlOk: (ko, f) => `Archivo HTML descargado (${ko} KB)` + (f ? ', fuente incluida: funciona sin conexión.' : '.'),
+    htmlKo: 'No se pudo exportar el HTML: ', htmlCredit: 'Parodia. Hecho con', mo: 'MB', gifNet: 'gif.js no encontrado (¿conexión?)'
+  }
+};
+function ui(k) { return UI[langue()][k]; }
+function decimal(x) { return x.toFixed(1).replace('.', tr('dec')); }
+
 
 /* Données de démo : celles de la vidéo d'origine */
-const DEMO = {
+const DEMO_FR = {
   ia: 'Claude',
   pseudo: '@ZeroE24661',
   mot_le_plus_utilise: 'corrige', mot_nb: 4812,
@@ -1170,6 +1325,18 @@ const DEMO = {
   heures_ensemble: 1247,
   mot_de_fin: "Merci d'avoir été mon humain le plus stressé de 2026"
 };
+const DEMOS = {
+  fr: DEMO_FR,
+  en: { ...DEMO_FR, mot_le_plus_utilise: 'fix', top_ordre: 'FASTER', phrase_numero_1: "it doesn't work", genre_annee: 'Panic in prod',
+    humeur: 'why did you touch that??', personnalite: 'The Site Foreman', personnalite_desc: 'You give orders. You rarely read the answers.',
+    top_pourcent: '0.1% of people who type in ALL CAPS at 2 a.m.', session_la_plus_longue: '6 h to change one color',
+    plus_gros_revirement: 'actually put it back', mot_de_fin: 'Thanks for being my most stressed human of 2026' },
+  es: { ...DEMO_FR, mot_le_plus_utilise: 'corrige', top_ordre: 'MÁS RÁPIDO', phrase_numero_1: 'no funciona', genre_annee: 'Pánico en producción',
+    humeur: '¿¡por qué tocaste eso!?', personnalite: 'El Jefe de obra', personnalite_desc: 'Das órdenes. Casi nunca lees las respuestas.',
+    top_pourcent: '0,1 % de quienes escriben en MAYÚSCULAS a las 2 de la mañana', session_la_plus_longue: '6 h para cambiar un color',
+    plus_gros_revirement: 'mejor déjalo como estaba', mot_de_fin: 'Gracias por ser mi humano más estresado de 2026' }
+};
+
 
 /* [clé, libellé, slide, type] */
 const CHAMPS = [
@@ -1256,20 +1423,20 @@ function nomIA(v) {
 }
 function lire() {
   const raw = $('paste').value;
-  if (!raw.trim()) { flash("Colle d'abord la réponse de ton IA.", false); return; }
+  if (!raw.trim()) { flash(ui('vide'), false); return; }
   const o = extraire(raw);
   const res = {}; let n = 0;
   if (o) for (const [k, v] of Object.entries(o)) { const nk = normCle(k); if (CLES.includes(nk) && (typeof v !== 'object' || v === null)) { if (nk === 'ia') { res.ia = nomIA(v); continue; } res[nk] = v; n++; } }
-  if (!n) { flash("Je n'ai pas trouvé tes stats dans ce texte. Vérifie que tu as collé toute la réponse (avec les accolades { }).", false); return; }
+  if (!n) { flash(ui('rate'), false); return; }
   if (!res.ia) res.ia = '';
   remplir(res); demoActif = false; T = 0;
-  flash(`C'est bon, ton Wrapped ${res.ia || 'IA'} est prêt ! Partage-le en vidéo ou en image.`, true);
+  flash(ui('pret')(res.ia), true);
   $('paste').blur();
   if (window.matchMedia('(max-width:900px)').matches) setTimeout(() => $('step3').scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
 }
 $('read').onclick = lire;
 $('paste').addEventListener('paste', () => setTimeout(lire, 30));
-$('demo').onclick = () => { remplir(DEMO); demoActif = true; T = 0; flash("Exemple chargé : le Wrapped de Simon, l'auteur d'Apphéro.", true); };
+$('demo').onclick = () => { remplir(DEMOS[langue()]); demoActif = true; T = 0; flash(ui('exemple'), true); };
 
 /* --- Presse-papier --- */
 async function copier(t) {
@@ -1278,26 +1445,25 @@ async function copier(t) {
     document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove(); return ok;
   }
 }
-$('promptTxt').textContent = PROMPT;
 $('copyPrompt').onclick = async () => {
-  const ok = await copier(PROMPT); const b = $('copyPrompt');
-  if (ok) { b.textContent = 'Prompt copié ✓'; b.classList.add('ok'); toast('Prompt copié. Colle-le dans ton IA.'); setTimeout(() => { b.textContent = 'Copier le prompt'; b.classList.remove('ok'); }, 2600); }
-  else { document.querySelector('details').open = true; toast('Copie bloquée : sélectionne le prompt à la main.'); }
+  const ok = await copier(promptTexte()); const b = $('copyPrompt');
+  if (ok) { b.textContent = ui('copied'); b.classList.add('ok'); toast(ui('toastPrompt')); setTimeout(() => { b.textContent = ui('copy'); b.classList.remove('ok'); }, 2600); }
+  else { document.querySelector('details').open = true; toast(ui('copieBloquee')); }
 };
 
 /* --- Texte à poster : les 3 plus gros chiffres --- */
 function texteAPoster() {
   const ia = iaNom();
   const stats = [
-    [num('autoriser_sans_lire_nb'), n => `${fmt(n)} clics sur « Autoriser » sans lire`],
-    [num('mot_nb'), n => `« ${txt('mot_le_plus_utilise')} » écrit ${fmt(n)} fois`],
-    [num('vous_avez_raison_nb'), n => `${fmt(n)} « Vous avez tout à fait raison »`],
-    [num('heures_ensemble'), n => `${fmt(n)} h passées avec ${ia || 'mon IA'}`]
+    [num('autoriser_sans_lire_nb'), n => ui('tw').autoriser(fmt(n))],
+    [num('mot_nb'), n => ui('tw').mot(txt('mot_le_plus_utilise'), fmt(n))],
+    [num('vous_avez_raison_nb'), n => ui('tw').raison(fmt(n))],
+    [num('heures_ensemble'), n => ui('tw').heures(fmt(n), ia)]
   ].sort((a, b) => b[0] - a[0]).slice(0, 3);
   const med = ['🥇', '🥈', '🥉'];
-  return `Mon Wrapped ${ia || 'IA'} 2026 est tombé 🎁\n\n` + stats.map((s, i) => `${med[i]} ${s[1](s[0])}`).join('\n') + `\n\nFais le tien 👉 ${LIEN} #IAWrapped`;
+  return ui('tw').titre(ia) + '\n\n' + stats.map((s, i) => `${med[i]} ${s[1](s[0])}`).join('\n') + `\n\n${ui('tw').fin} ${LIEN} #IAWrapped`;
 }
-$('tweet').onclick = async () => { const ok = await copier(texteAPoster()); toast(ok ? 'Texte copié, prêt à poster.' : 'Copie impossible sur ce navigateur.'); };
+$('tweet').onclick = async () => { const ok = await copier(texteAPoster()); toast(ok ? ui('texteCopie') : ui('copieImpossible')); };
 
 /* --- Exports --- */
 const msg = $('msg'), progEl = $('prog'), progFill = progEl.querySelector('i');
@@ -1340,27 +1506,27 @@ function drawRecap(c) {
   c.save(); c.textBaseline = 'middle';
   bg(c, 1.7, 1, { bg: C.violet, blobs: [C.pink, C.blue, C.orange, C.pink], shapes: [C.yellow, C.green, C.pink, '#fff'], n: 8, shapeAlpha: 0.35 });
   confettiRain(c, 1.3, 11, 14);
-  const ia = iaNom() || 'IA';
+  const ia = iaNom() || tr('ia'), R = ui('recap');
   c.textAlign = 'center';
-  const t1 = 'Mon ' + ia; setFont(c, fit(c, t1, 420, 50)); c.fillStyle = 'rgba(0,0,0,.3)'; c.fillText(t1, 252, 82); c.fillStyle = '#fff'; c.fillText(t1, 250, 80);
+  const t1 = R.mon + ' ' + ia; setFont(c, fit(c, t1, 420, 50)); c.fillStyle = 'rgba(0,0,0,.3)'; c.fillText(t1, 252, 82); c.fillStyle = '#fff'; c.fillText(t1, 250, 80);
   const s2 = fit(c, 'Wrapped', 440, 104); setFont(c, s2); c.fillStyle = C.black; c.fillText('Wrapped', 256, 168); c.fillStyle = C.yellow; c.fillText('Wrapped', 250, 162);
   setFont(c, 62); c.fillStyle = C.black; c.fillText('2026', 254, 238); c.fillStyle = C.green; c.fillText('2026', 250, 234);
   mascot(c, 590, 155, 62, 1.2, 'happy', { spin: 0.4 });
   logoBadge(c, 668, 82, 30, 2, 0);
   const pc = pourcent(), se = session();
   const T = [
-    [C.green, C.black, 'Mot le plus utilisé', `« ${txt('mot_le_plus_utilise')} » ${fmt(num('mot_nb'))} fois`],
-    [C.red, '#fff', 'Top ordre', txt('top_ordre').toUpperCase()],
-    [C.pink, C.black, 'Phrase n°1', txt('phrase_numero_1')],
-    [C.blue, '#fff', '« Autoriser » sans lire', fmt(num('autoriser_sans_lire_nb'))],
-    [C.orange, C.black, "Genre de l'année", txt('genre_annee')],
-    [C.yellow, C.black, 'Humeur', txt('humeur')],
-    ['#FFFFFF', C.black, 'Personnalité', txt('personnalite')],
-    [C.black, C.yellow, 'Top ' + pc.big.replace(NB, ' '), pc.rest],
-    ['#1C22A8', '#fff', 'Session la plus longue', se.big + ' ' + se.rest],
-    [C.claude, C.black, 'Plus gros revirement', txt('plus_gros_revirement')],
-    [C.green, C.black, '« Vous avez raison »', fmt(num('vous_avez_raison_nb')) + ' fois'],
-    [C.pink, C.black, 'Heures ensemble', fmt(num('heures_ensemble')) + ' h']
+    [C.green, C.black, R.mot, `« ${txt('mot_le_plus_utilise')} » ${fmt(num('mot_nb'))} ${R.fois}`],
+    [C.red, '#fff', R.ordre, txt('top_ordre').toUpperCase()],
+    [C.pink, C.black, R.phrase, txt('phrase_numero_1')],
+    [C.blue, '#fff', R.autoriser, fmt(num('autoriser_sans_lire_nb'))],
+    [C.orange, C.black, R.genre, txt('genre_annee')],
+    [C.yellow, C.black, R.humeur, txt('humeur')],
+    ['#FFFFFF', C.black, R.perso, txt('personnalite')],
+    [C.black, C.yellow, R.top + ' ' + pc.big.replace(NB, ' '), pc.rest],
+    ['#1C22A8', '#fff', R.session, se.big + ' ' + se.rest],
+    [C.claude, C.black, R.revirement, txt('plus_gros_revirement')],
+    [C.green, C.black, R.raison, fmt(num('vous_avez_raison_nb')) + ' ' + R.fois],
+    [C.pink, C.black, R.heures, fmt(num('heures_ensemble')) + ' h']
   ];
   const x0 = 34, gap = 16, tw = (W - x0 * 2 - gap) / 2, top = 300, th = 114, rg = 12;
   T.forEach((t, i) => tuile(c, x0 + (i % 2) * (tw + gap), top + Math.floor(i / 2) * (th + rg), tw, th, t[0], t[1], t[2], t[3], ((hash(i * 3.7) - 0.5) * 0.025)));
@@ -1371,7 +1537,7 @@ function drawRecap(c) {
   L.lines.forEach((ln, i) => { const y = 1118 + (i - (L.lines.length - 1) / 2) * L.lh; c.fillStyle = C.black; c.fillText(ln, 362, y + 3); c.fillStyle = '#fff'; c.fillText(ln, 360, y); });
   const ps = txt('pseudo');
   if (ps) { const fs = fit(c, ps, 520, 30); setFont(c, fs, 900); const w = c.measureText(ps).width; c.fillStyle = '#fff'; rrect(c, 360 - w / 2 - 22, 1196 - 26, w + 44, 52, 26); c.fill(); c.fillStyle = C.black; c.fillText(ps, 360, 1197); }
-  c.globalAlpha = 0.75; setFont(c, 19, 800); c.fillStyle = '#fff'; c.fillText(DEFAUTS.signature, 360, 1258); c.globalAlpha = 1;
+  c.globalAlpha = 0.75; setFont(c, 19, 800); c.fillStyle = '#fff'; c.fillText(tr('signature'), 360, 1258); c.globalAlpha = 1;
   c.restore();
   grain(c, 0.3);
 }
@@ -1383,23 +1549,23 @@ async function exporterJpg() {
   const file = new File([blob], name, { type: 'image/jpeg' });
   const mobile = window.matchMedia('(pointer:coarse)').matches;
   if (mobile && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], text: texteAPoster() }); msg.textContent = 'Image partagée.'; return; }
-    catch (e) { if (e.name === 'AbortError') { msg.textContent = 'Partage annulé.'; return; } }
+    try { await navigator.share({ files: [file], text: texteAPoster() }); msg.textContent = ui('partagee'); return; }
+    catch (e) { if (e.name === 'AbortError') { msg.textContent = ui('annule'); return; } }
   }
   download(blob, name);
-  msg.textContent = `Image JPG téléchargée (1080 × 1920, ${Math.max(1, Math.round(blob.size / 1024))} Ko).`;
+  msg.textContent = ui('jpgOk')(Math.max(1, Math.round(blob.size / 1024)));
 }
-$('jpg').onclick = async () => { lock(true); try { await exporterJpg(); } catch (e) { msg.textContent = 'Export JPG impossible : ' + e.message; } lock(false); };
+$('jpg').onclick = async () => { lock(true); try { await exporterJpg(); } catch (e) { msg.textContent = ui('jpgKo') + e.message; } lock(false); };
 
 /* Vidéo : captureStream(30) + MediaRecorder, une boucle exacte */
 btnMp4.onclick = async () => {
-  if (!window.MediaRecorder || !canvas.captureStream) { msg.textContent = "Ce navigateur ne sait pas enregistrer la vidéo. Essaie Chrome, Edge, Firefox ou Safari récent, ou prends le GIF."; return; }
+  if (!window.MediaRecorder || !canvas.captureStream) { msg.textContent = ui('noRec'); return; }
   const types = ['video/mp4;codecs=avc1', 'video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
   const mime = types.find(m => MediaRecorder.isTypeSupported(m));
-  if (!mime) { msg.textContent = 'Aucun format vidéo disponible sur ce navigateur.'; return; }
+  if (!mime) { msg.textContent = ui('noFmt'); return; }
   busy = true; lock(true);
   const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
-  msg.textContent = `Enregistrement en ${ext.toUpperCase()}… garde cet onglet ouvert et visible (${fmtSec(TOTAL)}).`;
+  msg.textContent = ui('rec')(ext.toUpperCase(), fmtSec(TOTAL));
   try {
     drawFrame(0);
     const stream = canvas.captureStream(30);
@@ -1422,18 +1588,18 @@ btnMp4.onclick = async () => {
     rec.stop(); await stopped; stream.getTracks().forEach(tr => tr.stop());
     const blob = new Blob(chunks, { type: mime.split(';')[0] });
     download(blob, nomFichier(ext));
-    msg.textContent = `Vidéo ${ext.toUpperCase()} téléchargée (${(blob.size / 1048576).toFixed(1).replace('.', ',')} Mo).` + (ext === 'webm' ? ' Ton navigateur ne propose pas le MP4 : fichier WebM.' : '');
-  } catch (e) { msg.textContent = 'Enregistrement impossible : ' + e.message; }
+    msg.textContent = ui('recOk')(ext.toUpperCase(), decimal(blob.size / 1048576)) + (ext === 'webm' ? ui('webm') : '');
+  } catch (e) { msg.textContent = ui('recKo') + e.message; }
   setProgress(null); busy = false; lock(false); T = 0;
 };
-function fmtSec(s) { return String(Math.round(s * 10) / 10).replace('.', ',') + NB + 's'; }
+function fmtSec(s) { return String(Math.round(s * 10) / 10).replace('.', tr('dec')) + NB + 's'; }
 
 /* GIF : gif.js (CDN), worker chargé en Blob, 12 i/s, 405x720, sans tramage */
 const GIF_JS = 'https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.js';
 const GIF_WORKER = 'https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.worker.js';
 let gifWorkerURL = null;
 async function loadGif() {
-  if (!window.GIF) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = GIF_JS; s.onload = res; s.onerror = () => rej(new Error('gif.js introuvable (connexion ?)')); document.head.appendChild(s); });
+  if (!window.GIF) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = GIF_JS; s.onload = res; s.onerror = () => rej(new Error(ui('gifNet'))); document.head.appendChild(s); });
   if (!gifWorkerURL) { const txt = await (await fetch(GIF_WORKER)).text(); gifWorkerURL = URL.createObjectURL(new Blob([txt], { type: 'application/javascript' })); }
 }
 /* Postérisation légère : les dégradés gardent des aplats nets, le GIF reste léger sans tramage */
@@ -1450,7 +1616,7 @@ function posterize(c, w, h, step) {
 btnGif.onclick = async () => {
   busy = true; lock(true); setProgress(0);
   try {
-    msg.textContent = 'Chargement de gif.js…';
+    msg.textContent = ui('gifLoad');
     await loadGif();
     const GW = 405, GH = 720, FPS = 12, frames = Math.round(TOTAL * FPS);
     const big = document.createElement('canvas'); big.width = W; big.height = H; const bctx = big.getContext('2d');
@@ -1463,15 +1629,15 @@ btnGif.onclick = async () => {
       sctx.drawImage(big, 0, 0, GW, GH);
       posterize(sctx, GW, GH, POSTER);
       gif.addFrame(sctx, { copy: true, delay: delays[k % 3] });
-      if (k % 6 === 0) { msg.textContent = `Rendu des images… ${k + 1}/${frames}`; setProgress(0.35 * k / frames); drawFrame(k / FPS); updateBars(k / FPS); await new Promise(r => setTimeout(r, 0)); }
+      if (k % 6 === 0) { msg.textContent = ui('gifFrames')(k + 1, frames); setProgress(0.35 * k / frames); drawFrame(k / FPS); updateBars(k / FPS); await new Promise(r => setTimeout(r, 0)); }
     }
-    msg.textContent = 'Encodage du GIF…';
-    gif.on('progress', p => { setProgress(0.35 + 0.65 * p); msg.textContent = `Encodage du GIF… ${Math.round(p * 100)}${NB}%`; });
+    msg.textContent = ui('gifEnc');
+    gif.on('progress', p => { setProgress(0.35 + 0.65 * p); msg.textContent = ui('gifPct')(Math.round(p * 100)); });
     const blob = await new Promise(res => { gif.on('finished', res); gif.render(); });
     download(blob, nomFichier('gif'));
-    msg.textContent = `GIF téléchargé : ${(blob.size / 1048576).toFixed(1).replace('.', ',')} Mo.`;
+    msg.textContent = ui('gifOk')(decimal(blob.size / 1048576));
     setProgress(1); setTimeout(() => setProgress(null), 2500);
-  } catch (e) { msg.textContent = 'Export GIF impossible : ' + e.message; setProgress(null); }
+  } catch (e) { msg.textContent = ui('gifKo') + e.message; setProgress(null); }
   busy = false; lock(false);
 };
 
@@ -1507,15 +1673,15 @@ a{color:#ddd}`;
 const SC = 'scr' + 'ipt';
 const echapJS = s => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<(?=!--)/g, '\\x3C');
 btnHtml.onclick = async () => {
-  lock(true); msg.textContent = 'Préparation du fichier HTML…';
+  lock(true); msg.textContent = ui('htmlPrep');
   try {
     const police = await policeEmbarquee();
-    const propres = {}; for (const k of CLES) if (data[k] !== undefined && data[k] !== '') propres[k] = data[k];
+    const propres = { lang: langue() }; for (const k of CLES) if (data[k] !== undefined && data[k] !== '') propres[k] = data[k];
     const json = JSON.stringify(propres, null, 1).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, ch => '\\u' + ch.charCodeAt(0).toString(16));
-    const titre = `Wrapped ${iaNom() || 'IA'} 2026` + (txt('pseudo') ? ' · ' + txt('pseudo') : '');
+    const titre = `Wrapped ${iaNom() || tr('ia')} 2026` + (txt('pseudo') ? ' · ' + txt('pseudo') : '');
     const esc = s => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
     const html = `<!DOCTYPE html>
-<html lang="fr">
+<html lang="${langue()}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1527,10 +1693,10 @@ ${police ? '<style>' + police + '</style>' : '<link href="' + FONT_CSS + '" rel=
 <div class="stage">
   <canvas id="c" width="720" height="1280"></canvas>
   <div class="bars" id="bars"></div>
-  <div class="loading" id="loading">Chargement…</div>
+  <div class="loading" id="loading">${ui('loading')}</div>
 </div>
-<button id="play">Pause</button>
-<p>Parodie. Fait avec <a href="${LIEN}">IA Wrapped · Apphéro 18/30</a></p>
+<button id="play">${PLAY_TXT[langue()][0]}</button>
+<p>${ui('htmlCredit')} <a href="${LIEN}">IA Wrapped · Apphéro 18/30</a></p>
 <${SC}>
 const data = ${json};
 </${SC}>
@@ -1545,17 +1711,42 @@ ${echapJS($('player').textContent)}
 `;
     const blob = new Blob([html], { type: 'text/html' });
     download(blob, nomFichier('html'));
-    msg.textContent = `Fichier HTML téléchargé (${Math.max(1, Math.round(blob.size / 1024))} Ko)` + (police ? ', police comprise : il marche hors ligne.' : '.');
-  } catch (e) { msg.textContent = 'Export HTML impossible : ' + e.message; }
+    msg.textContent = ui('htmlOk')(Math.max(1, Math.round(blob.size / 1024)), !!police);
+  } catch (e) { msg.textContent = ui('htmlKo') + e.message; }
   lock(false);
 };
+
+/* --- Langue : ?lang=, sinon choix gardé, sinon langue du navigateur --- */
+const LANG_KEY = 'apphero-18-lang';
+function langueDepart() {
+  const q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2);
+  if (I18N[q]) return q;
+  try { const s = localStorage.getItem(LANG_KEY); if (I18N[s]) return s; } catch (e) {}
+  const n = (navigator.language || 'fr').slice(0, 2).toLowerCase();
+  return I18N[n] ? n : 'en';
+}
+function appliquerLangue(l, garder) {
+  const avant = langue();
+  data.lang = l;
+  document.documentElement.lang = l;
+  document.title = ui('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => { const v = ui(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
+  canvas.setAttribute('aria-label', ui('canvas'));
+  $('promptTxt').textContent = promptTexte();
+  document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  setPlaying(playing);
+  if (garder) { try { localStorage.setItem(LANG_KEY, l); } catch (e) {} }
+  if (demoActif && avant !== l) remplir(DEMOS[l]);
+}
+document.querySelectorAll('.langs button').forEach(b => b.onclick = () => { appliquerLangue(b.dataset.lang, true); $('flash').textContent = ''; });
+appliquerLangue(langueDepart(), false);
 
 /* --- Démarrage : dernier Wrapped de cet appareil, sinon l'exemple --- */
 (function init() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
-  if (saved && typeof saved === 'object') { remplir(saved); flash('Ton dernier Wrapped est revenu (gardé sur cet appareil seulement).', true); }
-  else { remplir(DEMO); demoActif = true; }
+  if (saved && typeof saved === 'object') { remplir(saved); flash(ui('revenu'), true); }
+  else { remplir(DEMOS[langue()]); demoActif = true; }
 })();
 </script>
 </body>
