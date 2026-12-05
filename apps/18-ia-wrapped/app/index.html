@@ -54,7 +54,7 @@
   .pink{background:var(--pink)} .green{background:var(--green)} .blue{background:var(--blue);color:#fff} .orange{background:var(--orange)}
   .small{font-size:14px;padding:10px 16px}
   .ais{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .ais span{display:inline-flex;align-items:center;gap:7px;font:800 13px Montserrat,system-ui,sans-serif;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.07);color:#cfcfdb}
+  .ais>span{display:inline-flex;align-items:center;gap:7px;font:800 13px Montserrat,system-ui,sans-serif;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.07);color:#cfcfdb}
   details{margin-top:14px}
   summary{cursor:pointer;font-weight:800;color:var(--mute);font-size:14px}
   pre{white-space:pre-wrap;word-break:break-word;background:#0E0E12;border:1px solid var(--line);border-radius:14px;padding:14px;
@@ -105,6 +105,20 @@
     padding:12px 20px;border-radius:999px;transition:.25s;z-index:20;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   .toast.on{opacity:1;transform:translate(-50%,0)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .ais a{display:inline-flex;align-items:center;gap:7px;font:800 13px Montserrat,system-ui,sans-serif;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.07);color:#cfcfdb;text-decoration:none;border:1px solid transparent}
+  .ais a:hover{border-color:rgba(255,255,255,.3);color:#fff}
+  .sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(5,5,8,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s}
+  .sheet.on{opacity:1;pointer-events:auto}
+  .sheet-in{width:min(440px,calc(100% - 24px));background:#17171d;border:1px solid var(--line);border-radius:26px;padding:22px 18px 18px;transform:translateY(20px);transition:transform .25s}
+  .sheet.on .sheet-in{transform:none}
+  .sheet h3{margin:0 0 4px;font-size:22px;font-weight:900;color:var(--green)}
+  .sheet p{margin:0 0 16px;color:#cfcfdb;font-weight:700;font-size:15px;line-height:1.4}
+  .openers{display:grid;gap:8px}
+  .openers a{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.07);color:#fff;text-decoration:none;font:800 17px Montserrat,system-ui,sans-serif;border:1px solid transparent}
+  .openers a:hover,.openers a:focus-visible{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.12)}
+  .openers a svg{flex:none}
+  .openers a::after{content:"↗";margin-left:auto;color:#8d8d9c}
+  .sheet .close{width:100%;margin-top:12px}
   @media (min-width:901px){ .stage{width:min(100%,380px,max(240px,calc((100vh - 250px)*9/16)))} }
   @media (max-width:900px){
     .grid{grid-template-columns:1fr}
@@ -112,7 +126,21 @@
     .stage{max-width:340px}
   }
   @media (max-width:560px){
-    .wrap{padding:16px 12px 50px}
+    .sheet{align-items:flex-end}
+    .sheet-in{width:100%;border-radius:26px 26px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
+    .hero{margin:10px 0 18px}
+    .hero h1{font-size:clamp(38px,12.5vw,60px)}
+    .hero p{font-size:15px;margin-top:10px}
+    .grid,.steps{gap:16px}
+    .step-h{margin-bottom:12px}
+    .step-h h2{font-size:21px}
+    .num{width:38px;height:38px;font-size:19px}
+    textarea{min-height:110px}
+    .row button{flex:1 1 auto;white-space:nowrap;padding:12px 14px;font-size:15px}
+    .stage{max-width:none;width:min(100%,calc((100svh - 40px)*9/16))}
+    .exports2 button{padding:16px 8px}
+    footer{margin-top:28px}
+    .wrap{padding:14px 12px calc(40px + env(safe-area-inset-bottom))}
     .card{padding:18px 14px;border-radius:20px}
     .form{grid-template-columns:1fr}
     .big{font-size:18px}
@@ -150,6 +178,7 @@
         <label class="sr" for="paste" data-i18n="pasteLbl">Réponse de l'IA</label>
         <textarea id="paste" placeholder="```json&#10;{ &quot;pseudo&quot;: &quot;…&quot;, &quot;mot_le_plus_utilise&quot;: &quot;…&quot; }&#10;```" spellcheck="false"></textarea>
         <div class="row">
+          <button class="pink" id="pasteBtn" type="button" hidden data-i18n="pasteBtn">Coller</button>
           <button class="pink" id="read" type="button" data-i18n="read">Lire la réponse</button>
           <button class="ghost small" id="demo" type="button" data-i18n="demo">Exemple</button>
         </div>
@@ -186,6 +215,14 @@
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetH">
+  <div class="sheet-in">
+    <h3 id="sheetH" data-i18n="sheetH">Prompt copié ✓</h3>
+    <p data-i18n="sheetP">Ouvre ton IA, colle le prompt et envoie. Puis reviens ici avec sa réponse.</p>
+    <div class="openers" id="openers"></div>
+    <button class="ghost close" id="sheetClose" type="button" data-i18n="sheetClose">Autre IA, je m'en occupe</button>
+  </div>
+</div>
 
 <script id="donnees">
 /* Les données du Wrapped : chaque slide lit ses textes et ses chiffres ici. */
@@ -1237,6 +1274,7 @@ const PROMPT_JSON = ia => `{
 function promptTexte() { const p = PROMPTS[langue()]; return p.intro + '\n' + PROMPT_JSON(p.ia) + '\n' + p.fin; }
 const UI = {
   fr: {
+    pasteBtn: 'Coller', sheetH: 'Prompt copié ✓', sheetP: 'Ouvre ton IA, colle le prompt et envoie. Puis reviens ici avec sa réponse.', sheetClose: "Autre IA, je m'en occupe", ouvrir: n => `Ouvrir ${n}`, retour: 'Re ! Copie toute la réponse de ton IA, puis touche « Coller ».', collerRate: 'Collage refusé : appuie longuement dans la case et choisis Coller.',
     title: 'IA Wrapped 2026 · Apphéro 18/30', heroIA: 'Ton IA', heroP: "Ton année avec l'IA, façon Wrapped. Un prompt à coller dans ton IA, sa réponse à coller ici, et ta vidéo est prête. En mode humour.",
     h1: 'Copie le prompt', copy: 'Copier le prompt', copied: 'Prompt copié ✓', hint1: "Colle-le dans Claude (ou ChatGPT, Gemini…), dans une conversation où il te connaît bien. Elle répond avec tes stats de l'année.",
     voir: 'Voir le prompt', h2: 'Colle le résultat', hint2: 'Colle toute la réponse de ton IA ici. Ton Wrapped se crée tout seul.', pasteLbl: "Réponse de l'IA",
@@ -1259,6 +1297,7 @@ const UI = {
     htmlKo: 'Export HTML impossible : ', htmlCredit: 'Parodie. Fait avec', mo: 'Mo', gifNet: 'gif.js introuvable (connexion ?)'
   },
   en: {
+    pasteBtn: 'Paste', sheetH: 'Prompt copied ✓', sheetP: 'Open your AI, paste the prompt and send it. Then come back here with its answer.', sheetClose: "Another AI, I've got it", ouvrir: n => `Open ${n}`, retour: 'Welcome back! Copy the whole answer from your AI, then tap “Paste”.', collerRate: 'Paste blocked: long-press in the box and choose Paste.',
     title: 'AI Wrapped 2026 · Apphéro 18/30', heroIA: 'Your AI', heroP: 'Your year with AI, Wrapped style. A prompt to paste into your AI, its answer to paste here, and your video is ready. Just for fun.',
     h1: 'Copy the prompt', copy: 'Copy the prompt', copied: 'Prompt copied ✓', hint1: 'Paste it into Claude (or ChatGPT, Gemini…), in a chat where it knows you well. It answers with your stats of the year.',
     voir: 'See the prompt', h2: 'Paste the result', hint2: "Paste your AI's whole answer here. Your Wrapped builds itself.", pasteLbl: "AI's answer",
@@ -1281,6 +1320,7 @@ const UI = {
     htmlKo: 'HTML export failed: ', htmlCredit: 'Parody. Made with', mo: 'MB', gifNet: 'gif.js not found (connection?)'
   },
   es: {
+    pasteBtn: 'Pegar', sheetH: 'Prompt copiado ✓', sheetP: 'Abre tu IA, pega el prompt y envíalo. Luego vuelve aquí con su respuesta.', sheetClose: 'Otra IA, yo me encargo', ouvrir: n => `Abrir ${n}`, retour: '¡Hola de nuevo! Copia toda la respuesta de tu IA y toca «Pegar».', collerRate: 'Pegado bloqueado: mantén pulsado en el cuadro y elige Pegar.',
     title: 'IA Wrapped 2026 · Apphéro 18/30', heroIA: 'Tu IA', heroP: 'Tu año con la IA, al estilo Wrapped. Un prompt para pegar en tu IA, su respuesta para pegar aquí, y tu vídeo está listo. En plan humor.',
     h1: 'Copia el prompt', copy: 'Copiar el prompt', copied: 'Prompt copiado ✓', hint1: 'Pégalo en Claude (o ChatGPT, Gemini…), en una conversación donde te conozca bien. Te responde con tus estadísticas del año.',
     voir: 'Ver el prompt', h2: 'Pega el resultado', hint2: 'Pega aquí toda la respuesta de tu IA. Tu Wrapped se crea solo.', pasteLbl: 'Respuesta de la IA',
@@ -1360,7 +1400,9 @@ const CHAMPS = [
 const IAS = Object.keys(LOGOS);
 const GEM = '<defs><linearGradient id="gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4796E3"/><stop offset=".5" stop-color="#9177C7"/><stop offset="1" stop-color="#CA6673"/></linearGradient></defs>';
 function logoSvg(n, s = 18) { const L = LOGOS[n]; return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${L.c.startsWith('url') ? GEM : ''}<path fill="${L.c}" d="${L.d}"/></svg>`; }
-document.getElementById('ais').innerHTML = IAS.map(n => `<span>${logoSvg(n)}${n}</span>`).join('') + '<span>…</span>';
+const URLS = { 'Claude': 'https://claude.ai/new', 'ChatGPT': 'https://chatgpt.com/', 'Gemini': 'https://gemini.google.com/app', 'Le Chat': 'https://chat.mistral.ai/chat', 'Perplexity': 'https://www.perplexity.ai/' };
+const lienIA = (n, s, txt) => `<a href="${URLS[n]}" target="_blank" rel="noopener" data-ia="${n}">${logoSvg(n, s)}<span>${txt}</span></a>`;
+document.getElementById('ais').innerHTML = IAS.map(n => lienIA(n, 18, n)).join('');
 const CLES = ['ia', ...CHAMPS.map(c => c[0])];
 const STORE = 'apphero-18-ia-wrapped';
 const LIEN = 'https://apphero.cloud/18';
@@ -1447,9 +1489,36 @@ async function copier(t) {
 }
 $('copyPrompt').onclick = async () => {
   const ok = await copier(promptTexte()); const b = $('copyPrompt');
-  if (ok) { b.textContent = ui('copied'); b.classList.add('ok'); toast(ui('toastPrompt')); setTimeout(() => { b.textContent = ui('copy'); b.classList.remove('ok'); }, 2600); }
+  if (ok) { b.textContent = ui('copied'); b.classList.add('ok'); ouvrirSheet(); setTimeout(() => { b.textContent = ui('copy'); b.classList.remove('ok'); }, 2600); }
   else { document.querySelector('details').open = true; toast(ui('copieBloquee')); }
 };
+/* --- Fenêtre « Ouvrir ton IA » après la copie --- */
+const sheet = $('sheet'); let parti = false, sheetFocus = null;
+function ouvrirSheet() {
+  $('openers').innerHTML = IAS.map(n => lienIA(n, 26, ui('ouvrir')(n))).join('');
+  sheetFocus = document.activeElement; sheet.classList.add('on'); setTimeout(() => $('openers').querySelector('a').focus({ preventScroll: true }), 60);
+}
+function fermerSheet() { sheet.classList.remove('on'); if (sheetFocus) sheetFocus.focus({ preventScroll: true }); }
+$('sheetClose').onclick = () => { fermerSheet(); parti = true; };
+sheet.addEventListener('click', e => { if (e.target === sheet) fermerSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) fermerSheet(); });
+$('openers').addEventListener('click', e => { if (e.target.closest('a')) { parti = true; setTimeout(fermerSheet, 300); } });
+/* Un logo touché dans l'étape 1 : copie le prompt puis ouvre l'IA */
+$('ais').addEventListener('click', e => { if (e.target.closest('a')) { copier(promptTexte()); parti = true; toast(ui('toastPrompt')); } });
+/* Retour sur la page : direction l'étape 2 */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !parti) return;
+  parti = false; flash(ui('retour'), true);
+  $('h2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+/* Bouton « Coller » (si le navigateur sait lire le presse-papier) */
+if (navigator.clipboard && navigator.clipboard.readText) {
+  $('pasteBtn').hidden = false; $('read').classList.replace('pink', 'ghost');
+  $('pasteBtn').onclick = async () => {
+    try { const t = await navigator.clipboard.readText(); if (!t.trim()) throw 0; $('paste').value = t; lire(); }
+    catch (e) { flash(ui('collerRate'), false); $('paste').focus(); }
+  };
+}
 
 /* --- Texte à poster : les 3 plus gros chiffres --- */
 function texteAPoster() {
