@@ -153,3 +153,24 @@ CREATE TABLE IF NOT EXISTS pile10_scores (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS pile10_scores_day ON pile10_scores (day, gap);
+
+-- IA Wrapped (app 18) : les Wrapped partagés par lien (gardés 120 jours, lisibles par qui a le lien).
+CREATE TABLE IF NOT EXISTS wrapped_partages (
+  id TEXT PRIMARY KEY,
+  data TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS wrapped_partages_date ON wrapped_partages (created_at);
+
+-- IA Wrapped : classement public anonyme. Seulement l'IA et le mot le plus utilisé de chaque Wrapped créé.
+-- ip_hash = empreinte salée du réseau (sert à compter les réseaux différents, jamais affichée).
+CREATE TABLE IF NOT EXISTS wrapped_stats (
+  id INTEGER PRIMARY KEY,
+  day TEXT NOT NULL,
+  ia TEXT NOT NULL,
+  mot TEXT NOT NULL,
+  ip_hash TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS wrapped_stats_ia ON wrapped_stats (ia);
+CREATE INDEX IF NOT EXISTS wrapped_stats_mot ON wrapped_stats (mot);

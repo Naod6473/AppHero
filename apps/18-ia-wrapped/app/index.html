@@ -134,6 +134,29 @@
   .openers a svg{flex:none}
   .openers a::after{content:"↗";margin-left:auto;color:#8d8d9c}
   .sheet .close{width:100%;margin-top:12px}
+  .violet{background:var(--violet);color:#fff}
+  .ami{background:linear-gradient(135deg,#7B2FF7,#FF4FD8);border-radius:24px;padding:18px 20px;margin:0 0 22px}
+  .ami p{margin:0;font-weight:900;font-size:clamp(18px,3vw,24px);line-height:1.25}
+  .ami .row{margin-top:12px}
+  .classement{margin-top:26px}
+  .num.live{background:#FF3355;color:#fff;font-size:16px;animation:clign 1.4s infinite}
+  @keyframes clign{50%{opacity:.45}}
+  .class-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .class-grid h3{margin:0 0 10px;font-size:16px;font-weight:900}
+  .barres,.mots{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .barres li{position:relative;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:800;font-size:15px;display:flex;justify-content:space-between;overflow:hidden}
+  .barres li i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,rgba(123,47,247,.7),rgba(255,79,216,.7));z-index:0}
+  .barres li span{position:relative;z-index:1}
+  .mots li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:800}
+  .mots li b{color:var(--yellow)}
+  .petit{font-size:13px;margin:14px 0 0}
+  .sheet-in.large{width:min(560px,calc(100% - 24px));max-height:92vh;overflow:auto}
+  .cartes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+  .cartes-grid button{padding:0;border-radius:14px;overflow:hidden;background:#000;display:block}
+  .cartes-grid img{width:100%;display:block;aspect-ratio:9/16;object-fit:cover}
+  .duel-img{width:min(100%,300px);display:block;margin:0 auto 12px;border-radius:16px}
+  #sheet2Body input{margin-bottom:10px}
+  #sheet2Body .row{margin-top:0}
   @media (min-width:901px){ .stage{width:min(100%,380px,max(240px,calc((100vh - 250px)*9/16)))} }
   @media (max-width:900px){
     .grid{grid-template-columns:1fr}
@@ -155,6 +178,7 @@
     .stage{max-width:none;width:min(100%,calc((100svh - 40px)*9/16))}
     .exports2 button{padding:16px 8px}
     .themes span{display:none}
+    .class-grid{grid-template-columns:1fr}
     .themes button{padding:8px 11px}
     footer{margin-top:28px}
     .wrap{padding:14px 12px calc(40px + env(safe-area-inset-bottom))}
@@ -178,6 +202,11 @@
     <h1><span data-i18n="heroIA">Ton IA</span> <span class="w">Wrapped</span> <span class="y">2026</span></h1>
     <p data-i18n="heroP">Ton année avec l'IA, façon Wrapped. Un prompt à coller dans ton IA, sa réponse à coller ici, et ta vidéo est prête. En mode humour.</p>
   </section>
+
+  <div class="ami" id="ami" hidden>
+    <p id="amiTxt"></p>
+    <div class="row"><button class="yellow" id="amiFais" type="button" data-i18n="amiFais">Faire le mien</button><button class="ghost" id="amiDuel" type="button" data-i18n="amiDuel">Le défier en duel</button></div>
+  </div>
 
   <div class="grid">
     <div class="steps">
@@ -225,9 +254,24 @@
         <button class="blue small" id="html" type="button" data-i18n="html">Page HTML</button>
       </div>
       <button class="orange post" id="tweet" type="button" data-i18n="tweet">Copier un texte à poster</button>
+      <button class="violet post" id="lien" type="button" data-i18n="lienBtn">Créer un lien à partager</button>
+      <div class="exports">
+        <button class="ghost small" id="cartes" type="button" data-i18n="cartesBtn">Cartes pour les stories</button>
+        <button class="ghost small" id="duel" type="button" data-i18n="duelBtn">Duel avec un ami</button>
+      </div>
       <div class="status"><div id="msg" data-i18n="parodie">Parodie, aucun lien avec Spotify ni avec une IA.</div><div class="progress" id="prog"><i></i></div></div>
     </section>
   </div>
+
+  <section class="card classement" id="classement" aria-labelledby="hc">
+    <div class="step-h"><span class="num live">●</span><h2 id="hc" data-i18n="classH">Le classement en direct</h2></div>
+    <p class="hint" id="classTotal"></p>
+    <div class="class-grid">
+      <div><h3 data-i18n="classIA">Les IA les plus utilisées</h3><ol id="classIA" class="barres"></ol></div>
+      <div><h3 data-i18n="classMot">Les mots les plus tapés</h3><ol id="classMot" class="mots"></ol></div>
+    </div>
+    <p class="hint petit" data-i18n="classNote">Compté sans rien d'autre que l'IA et ton mot n°1. Un mot apparaît quand au moins 3 personnes l'ont.</p>
+  </section>
 
   <footer>
     <span data-i18n="foot1">Parodie de fin d'année, aucun lien avec Spotify ni avec une IA.</span><br>
@@ -235,6 +279,14 @@
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sheet" id="sheet2" role="dialog" aria-modal="true" aria-labelledby="sheet2H">
+  <div class="sheet-in large">
+    <h3 id="sheet2H"></h3>
+    <p id="sheet2P"></p>
+    <div id="sheet2Body"></div>
+    <button class="ghost close" id="sheet2Close" type="button" data-i18n="fermer">Fermer</button>
+  </div>
+</div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetH">
   <div class="sheet-in">
     <h3 id="sheetH" data-i18n="sheetH">Prompt copié ✓</h3>
@@ -1301,7 +1353,7 @@ bufA.width = bufB.width = W; bufA.height = bufB.height = H;
 const ctxA = bufA.getContext('2d'), ctxB = bufB.getContext('2d');
 
 function renderSlide(c, i, lt) {
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  c.save(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   c.textBaseline = 'middle'; c.textAlign = 'left';
   SLIDES[i].draw(c, lt / SLOW);
   c.restore();
@@ -1493,6 +1545,15 @@ function promptTexte() { const p = PROMPTS[langue()]; return p.intro + '\n' + PR
 const UI = {
   fr: {
     musique: 'Musique', credits: "Musiques : « Do It », « Lemonade » et « Go Funk » par Infraction, lofi libre de droits. Bruitages générés par l'app.", synthe: 'Synthé', style: 'Template', themes: { pop: 'Pop', neon: 'Néon nuit', retro: 'Rétro papier' }, son: 'Son', gen: ['On compte tes « stp »…', 'On mesure ta mauvaise foi…', 'On emballe ton année…'],
+    lienBtn: '🔗 Créer un lien à partager', lienOk: 'Lien copié ! Colle-le où tu veux.', lienKo: 'Impossible de créer le lien : ', lienNote: 'Toute personne qui a le lien voit ton Wrapped.',
+    cartesBtn: '📸 Cartes pour les stories', cartesH: 'Tes cartes pour les stories', cartesP: 'Touche une carte pour la partager ou la télécharger.', toutPartager: 'Tout partager',
+    duelBtn: '⚔️ Duel avec un ami', duelH: 'Duel avec un ami', duelP: "Colle le lien du Wrapped d'un ami.", duelGo: 'Lancer le duel', duelLien: 'https://apphero.cloud/18/w/…',
+    duelSans: "Fais d'abord ton propre Wrapped (étape 2), puis lance le duel.", duelLienKo: "Ce lien n'est pas un Wrapped partagé.", duelImg: "Télécharger l'image du duel", partagerImg: "Partager l'image",
+    duelTitre: 'DUEL', moi: 'Moi', ami: 'Mon ami', egalite: 'Égalité parfaite.', gagne: n => `${n} gagne le duel !`,
+    duelStats: [['autoriser_sans_lire_nb', '« Autoriser » sans lire'], ['mot_nb', 'Mot n°1 tapé'], ['vous_avez_raison_nb', '« Vous avez raison »'], ['heures_ensemble', 'Heures avec son IA'], ['jour_intense_nb', 'Messages en un jour'], ['age_ia', 'Âge IA']],
+    amiVoir: (p, ia) => `Tu regardes le Wrapped ${ia || 'IA'} de ${p || 'ton ami'}.`, amiFais: 'Faire le mien', amiDuel: 'Le défier en duel', amiKo: "Ce Wrapped n'existe plus. Fais le tien !",
+    classH: 'Le classement en direct', classIA: 'Les IA les plus utilisées', classMot: 'Les mots les plus tapés', classTotal: n => `${n} Wrapped créés pour l'instant.`, classVide: 'Pas encore assez de monde.',
+    classNote: "Compté sans rien d'autre que l'IA et ton mot n°1. Un mot apparaît quand au moins 3 personnes l'ont.", fermer: 'Fermer', autre: 'Autre',
     pasteBtn: 'Coller', sheetH: 'Prompt copié ✓', sheetP: 'Ouvre ton IA, colle le prompt et envoie. Puis reviens ici avec sa réponse.', sheetClose: "Autre IA, je m'en occupe", ouvrir: n => `Ouvrir ${n}`, retour: 'Re ! Copie toute la réponse de ton IA, puis touche « Coller ».', collerRate: 'Collage refusé : appuie longuement dans la case et choisis Coller.',
     title: 'IA Wrapped 2026 · Apphéro 18/30', heroIA: 'Ton IA', heroP: "Ton année avec l'IA, façon Wrapped. Un prompt à coller dans ton IA, sa réponse à coller ici, et ta vidéo est prête. En mode humour.",
     h1: 'Copie le prompt', copy: 'Copier le prompt', copied: 'Prompt copié ✓', hint1: "Colle-le dans Claude (ou ChatGPT, Gemini…), dans une conversation où il te connaît bien. Elle répond avec tes stats de l'année.",
@@ -1517,6 +1578,15 @@ const UI = {
   },
   en: {
     musique: 'Music', credits: 'Music: "Do It", "Lemonade" and "Go Funk" by Infraction, royalty-free lofi. Sound effects generated by the app.', synthe: 'Synth', style: 'Template', themes: { pop: 'Pop', neon: 'Neon night', retro: 'Retro paper' }, son: 'Sound', gen: ['Counting your "pls"…', 'Measuring your bad faith…', 'Wrapping up your year…'],
+    lienBtn: '🔗 Create a link to share', lienOk: 'Link copied! Paste it anywhere.', lienKo: "Couldn't create the link: ", lienNote: 'Anyone with the link can see your Wrapped.',
+    cartesBtn: '📸 Story cards', cartesH: 'Your story cards', cartesP: 'Tap a card to share or download it.', toutPartager: 'Share all',
+    duelBtn: '⚔️ Duel a friend', duelH: 'Duel a friend', duelP: "Paste the link to a friend's Wrapped.", duelGo: 'Start the duel', duelLien: 'https://apphero.cloud/18/w/…',
+    duelSans: 'Make your own Wrapped first (step 2), then start the duel.', duelLienKo: "This link isn't a shared Wrapped.", duelImg: 'Download the duel image', partagerImg: 'Share the image',
+    duelTitre: 'DUEL', moi: 'Me', ami: 'My friend', egalite: 'Perfect tie.', gagne: n => `${n} wins the duel!`,
+    duelStats: [['autoriser_sans_lire_nb', '"Allow" without reading'], ['mot_nb', '#1 word typed'], ['vous_avez_raison_nb', '"You\'re absolutely right"'], ['heures_ensemble', 'Hours with their AI'], ['jour_intense_nb', 'Messages in one day'], ['age_ia', 'AI age']],
+    amiVoir: (p, ia) => `You're watching ${p || 'your friend'}'s ${ia || 'AI'} Wrapped.`, amiFais: 'Make mine', amiDuel: 'Challenge them', amiKo: "This Wrapped no longer exists. Make yours!",
+    classH: 'Live leaderboard', classIA: 'Most used AIs', classMot: 'Most typed words', classTotal: n => `${n} Wrapped made so far.`, classVide: 'Not enough people yet.',
+    classNote: 'We only count the AI and your #1 word. A word shows up once at least 3 people have it.', fermer: 'Close', autre: 'Other',
     pasteBtn: 'Paste', sheetH: 'Prompt copied ✓', sheetP: 'Open your AI, paste the prompt and send it. Then come back here with its answer.', sheetClose: "Another AI, I've got it", ouvrir: n => `Open ${n}`, retour: 'Welcome back! Copy the whole answer from your AI, then tap “Paste”.', collerRate: 'Paste blocked: long-press in the box and choose Paste.',
     title: 'AI Wrapped 2026 · Apphéro 18/30', heroIA: 'Your AI', heroP: 'Your year with AI, Wrapped style. A prompt to paste into your AI, its answer to paste here, and your video is ready. Just for fun.',
     h1: 'Copy the prompt', copy: 'Copy the prompt', copied: 'Prompt copied ✓', hint1: 'Paste it into Claude (or ChatGPT, Gemini…), in a chat where it knows you well. It answers with your stats of the year.',
@@ -1541,6 +1611,15 @@ const UI = {
   },
   es: {
     musique: 'Música', credits: 'Música: «Do It», «Lemonade» y «Go Funk» de Infraction, lofi libre de derechos. Efectos de sonido generados por la app.', synthe: 'Sintetizador', style: 'Plantilla', themes: { pop: 'Pop', neon: 'Neón noche', retro: 'Retro papel' }, son: 'Sonido', gen: ['Contando tus «porfa»…', 'Midiendo tu mala fe…', 'Envolviendo tu año…'],
+    lienBtn: '🔗 Crear un enlace para compartir', lienOk: '¡Enlace copiado! Pégalo donde quieras.', lienKo: 'No se pudo crear el enlace: ', lienNote: 'Cualquiera con el enlace puede ver tu Wrapped.',
+    cartesBtn: '📸 Tarjetas para stories', cartesH: 'Tus tarjetas para stories', cartesP: 'Toca una tarjeta para compartirla o descargarla.', toutPartager: 'Compartir todas',
+    duelBtn: '⚔️ Duelo con un amigo', duelH: 'Duelo con un amigo', duelP: 'Pega el enlace del Wrapped de un amigo.', duelGo: 'Empezar el duelo', duelLien: 'https://apphero.cloud/18/w/…',
+    duelSans: 'Haz primero tu propio Wrapped (paso 2) y luego empieza el duelo.', duelLienKo: 'Este enlace no es un Wrapped compartido.', duelImg: 'Descargar la imagen del duelo', partagerImg: 'Compartir la imagen',
+    duelTitre: 'DUELO', moi: 'Yo', ami: 'Mi amigo', egalite: 'Empate perfecto.', gagne: n => `¡${n} gana el duelo!`,
+    duelStats: [['autoriser_sans_lire_nb', '«Permitir» sin leer'], ['mot_nb', 'Palabra n.º 1'], ['vous_avez_raison_nb', '«Tienes toda la razón»'], ['heures_ensemble', 'Horas con su IA'], ['jour_intense_nb', 'Mensajes en un día'], ['age_ia', 'Edad IA']],
+    amiVoir: (p, ia) => `Estás viendo el Wrapped ${ia || 'IA'} de ${p || 'tu amigo'}.`, amiFais: 'Hacer el mío', amiDuel: 'Retarle a un duelo', amiKo: 'Este Wrapped ya no existe. ¡Haz el tuyo!',
+    classH: 'La clasificación en directo', classIA: 'Las IA más usadas', classMot: 'Las palabras más escritas', classTotal: n => `${n} Wrapped creados hasta ahora.`, classVide: 'Todavía no hay suficiente gente.',
+    classNote: 'Solo contamos la IA y tu palabra n.º 1. Una palabra aparece cuando la tienen al menos 3 personas.', fermer: 'Cerrar', autre: 'Otra',
     pasteBtn: 'Pegar', sheetH: 'Prompt copiado ✓', sheetP: 'Abre tu IA, pega el prompt y envíalo. Luego vuelve aquí con su respuesta.', sheetClose: 'Otra IA, yo me encargo', ouvrir: n => `Abrir ${n}`, retour: '¡Hola de nuevo! Copia toda la respuesta de tu IA y toca «Pegar».', collerRate: 'Pegado bloqueado: mantén pulsado en el cuadro y elige Pegar.',
     title: 'IA Wrapped 2026 · Apphéro 18/30', heroIA: 'Tu IA', heroP: 'Tu año con la IA, al estilo Wrapped. Un prompt para pegar en tu IA, su respuesta para pegar aquí, y tu vídeo está listo. En plan humor.',
     h1: 'Copia el prompt', copy: 'Copiar el prompt', copied: 'Prompt copiado ✓', hint1: 'Pégalo en Claude (o ChatGPT, Gemini…), en una conversación donde te conozca bien. Te responde con tus estadísticas del año.',
@@ -1660,7 +1739,8 @@ function remplir(src) {
   }
   sauver();
 }
-function sauver() { try { localStorage.setItem(STORE, JSON.stringify(data)); } catch (e) {} }
+let lectureSeule = false, lienPerso = '', amiData = null;
+function sauver() { if (lectureSeule) return; try { localStorage.setItem(STORE, JSON.stringify(data)); } catch (e) {} }
 
 /* --- Lecture tolérante de la réponse de l'IA --- */
 function normCle(k) { return String(k).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); }
@@ -1707,7 +1787,9 @@ function lire() {
   if (o) for (const [k, v] of Object.entries(o)) { const nk = normCle(k); if (CLES.includes(nk) && (typeof v !== 'object' || v === null || Array.isArray(v))) { if (nk === 'ia') { res.ia = nomIA(v); continue; } res[nk] = v; n++; } }
   if (!n) { flash(ui('rate'), false); return; }
   if (!res.ia) res.ia = '';
+  lectureSeule = false; $('ami').hidden = true; lienPerso = '';
   remplir(res); demoActif = false; T = 0;
+  compter(res);
   flash(ui('pret')(res.ia), true); generer();
   $('paste').blur();
   if (window.matchMedia('(max-width:900px)').matches) setTimeout(() => $('step3').scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
@@ -1738,7 +1820,7 @@ function majBoutonsTheme() {
   const t = themeCourant(), th = ui('themes');
   document.querySelectorAll('#themes button').forEach(b => { b.textContent = th[b.dataset.theme]; b.setAttribute('aria-pressed', String(b.dataset.theme === t)); });
 }
-document.querySelectorAll('#themes button').forEach(b => b.onclick = () => { data.theme = b.dataset.theme; sauver(); majBoutonsTheme(); if (!playing) drawFrame(T); });
+document.querySelectorAll('#themes button').forEach(b => b.onclick = () => { data.theme = b.dataset.theme; lienPerso = ''; sauver(); majBoutonsTheme(); if (!playing) drawFrame(T); });
 
 /* --- Son : musiques (Infraction, lofi) ou boucle maison + bruitages générés, aussi dans la vidéo --- */
 const PISTES = { doit: 'Do It', lemonade: 'Lemonade', gofunk: 'Go Funk', lofi: 'Lofi', synthe: 'Synthé' };
@@ -1859,7 +1941,7 @@ document.querySelectorAll('#pistes button').forEach(b => b.onclick = () => { Mus
 try { const pp = localStorage.getItem('apphero-18-piste'); if (PISTES[pp]) Musique.choisir(pp); } catch (e) {}
 majPistes();
 $('paste').addEventListener('paste', () => setTimeout(lire, 30));
-$('demo').onclick = () => { remplir(DEMOS[langue()]); demoActif = true; T = 0; flash(ui('exemple'), true); generer(); };
+$('demo').onclick = () => { lienPerso = ''; remplir(DEMOS[langue()]); demoActif = true; T = 0; flash(ui('exemple'), true); generer(); };
 
 /* --- Presse-papier --- */
 async function copier(t) {
@@ -1911,7 +1993,7 @@ function texteAPoster() {
     [num('heures_ensemble'), n => ui('tw').heures(fmt(n), ia)]
   ].sort((a, b) => b[0] - a[0]).slice(0, 3);
   const med = ['🥇', '🥈', '🥉'];
-  return ui('tw').titre(ia) + '\n\n' + stats.map((s, i) => `${med[i]} ${s[1](s[0])}`).join('\n') + `\n\n${ui('tw').fin} ${LIEN} #IAWrapped`;
+  return ui('tw').titre(ia) + '\n\n' + stats.map((s, i) => `${med[i]} ${s[1](s[0])}`).join('\n') + `\n\n${ui('tw').fin} ${lienPerso || LIEN} #IAWrapped`;
 }
 $('tweet').onclick = async () => { const ok = await copier(texteAPoster()); toast(ok ? ui('texteCopie') : ui('copieImpossible')); };
 
@@ -2192,6 +2274,8 @@ function appliquerLangue(l, garder) {
   $('promptTxt').textContent = promptTexte();
   document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
   setPlaying(playing); majBoutonsTheme(); majSon();
+  if (typeof amiData !== 'undefined' && amiData && lectureSeule) $('amiTxt').textContent = ui('amiVoir')(txt('pseudo'), iaNom());
+  if (typeof classement === 'function' && avant !== l) classement();
   if (garder) { try { localStorage.setItem(LANG_KEY, l); } catch (e) {} }
   if (demoActif && avant !== l) remplir(DEMOS[l]);
 }
@@ -2199,7 +2283,166 @@ document.querySelectorAll('.langs button').forEach(b => b.onclick = () => { appl
 appliquerLangue(langueDepart(), false);
 
 /* --- Démarrage : dernier Wrapped de cet appareil, sinon l'exemple --- */
+/* ================= Partage, cartes, duel, classement ================= */
+const API = '/api/wrapped/';
+const instantane = () => { const o = { lang: langue(), theme: themeCourant() }; for (const k of CLES) if (data[k] !== undefined && data[k] !== '') o[k] = data[k]; return o; };
+function monWrapped() {
+  if (!lectureSeule && !demoActif) return instantane();
+  try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s && typeof s === 'object') return s; } catch (e) {}
+  return null;
+}
+function compter(res) { try { fetch(API + 'vu', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ia: res.ia || '', mot: res.mot_le_plus_utilise || '' }), keepalive: true }).then(() => setTimeout(classement, 1500)); } catch (e) {} }
+
+/* Lien à partager */
+async function creerLien() {
+  if (lienPerso) return lienPerso;
+  const r = await fetch(API + 'partage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(instantane()) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.id) throw new Error(j.error || r.status);
+  lienPerso = location.origin.replace(/^http:\/\/localhost(:\d+)?/, 'https://apphero.cloud') + '/18/w/' + j.id;
+  return lienPerso;
+}
+$('lien').onclick = async () => {
+  const b = $('lien'); b.disabled = true;
+  try {
+    const url = await creerLien();
+    const mobile = window.matchMedia('(pointer:coarse)').matches;
+    if (mobile && navigator.share) { try { await navigator.share({ url, text: texteAPoster() }); } catch (e) {} }
+    else { await copier(url); toast(ui('lienOk')); }
+    msg.textContent = url + ' · ' + ui('lienNote');
+  } catch (e) { msg.textContent = ui('lienKo') + e.message; }
+  b.disabled = false;
+};
+
+/* Feuille réutilisable */
+const sheet2 = $('sheet2');
+function ouvrir2(titre, texte, html) { $('sheet2H').textContent = titre; $('sheet2P').textContent = texte; $('sheet2Body').innerHTML = html; sheet2.classList.add('on'); }
+function fermer2() { sheet2.classList.remove('on'); }
+$('sheet2Close').onclick = fermer2;
+sheet2.addEventListener('click', e => { if (e.target === sheet2) fermer2(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fermer2(); });
+async function partagerOuTelecharger(blobs, noms) {
+  const files = blobs.map((b, i) => new File([b], noms[i], { type: 'image/jpeg' }));
+  if (window.matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files })) {
+    try { await navigator.share({ files }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  blobs.forEach((b, i) => setTimeout(() => download(b, noms[i]), i * 350));
+}
+
+/* Cartes pour les stories : les slides les plus fortes, figées, en 1080 x 1920 */
+const CARTES = [16, 10, 7, 4, 9, 14];
+function carte(i) {
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const c = cv.getContext('2d');
+  c.scale(1.5, 1.5); majTheme();
+  const t = STARTS[i] + SLIDES[i].dur - 0.12;
+  renderSlide(c, i, t - STARTS[i]); themeFx(c); grain(c, 0.4);
+  c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; setFont(c, 22, 800); c.globalAlpha = 0.8; c.fillStyle = '#fff';
+  c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 6; c.fillText('IA Wrapped · apphero.cloud/18', 360, 1252); c.restore();
+  return cv;
+}
+const enBlob = cv => new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
+$('cartes').onclick = async () => {
+  if (busy) return;
+  const cvs = CARTES.map(carte);
+  const blobs = await Promise.all(cvs.map(enBlob));
+  const noms = CARTES.map((k, i) => nomFichier('jpg').replace(/\.jpg$/, `-carte-${i + 1}.jpg`));
+  const urls = blobs.map(b => URL.createObjectURL(b));
+  ouvrir2(ui('cartesH'), ui('cartesP'), `<div class="cartes-grid">${urls.map((u, i) => `<button type="button" data-k="${i}"><img src="${u}" alt=""></button>`).join('')}</div>
+    <button class="yellow post" id="toutes" type="button">${ui('toutPartager')}</button>`);
+  $('sheet2Body').querySelectorAll('[data-k]').forEach(b => b.onclick = () => partagerOuTelecharger([blobs[+b.dataset.k]], [noms[+b.dataset.k]]));
+  $('toutes').onclick = () => partagerOuTelecharger(blobs, noms);
+};
+
+/* Duel */
+function avec(d, fn) {
+  const save = { ...data };
+  for (const k of CLES) data[k] = d[k] !== undefined ? d[k] : '';
+  try { return fn(); } finally { for (const k of Object.keys(data)) delete data[k]; Object.assign(data, save); }
+}
+function nomDuel(d, def) { return avec(d, () => txt('pseudo') || (iaNom() ? def + ' · ' + iaNom() : def)); }
+function dessinerDuel(c, A, B) {
+  majTheme();
+  const nA = nomDuel(A, ui('moi')), nB = nomDuel(B, ui('ami'));
+  bg(c, 1.3, 21, { bg: C.black, blobs: [C.pink, C.blue, C.violet, C.orange], shapes: [C.yellow, C.green, C.pink, '#fff'], n: 8, shapeAlpha: 0.35 });
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  setFont(c, 150); c.fillStyle = C.pink; c.fillText(ui('duelTitre'), 364, 134); c.fillStyle = C.yellow; c.fillText(ui('duelTitre'), 360, 128);
+  const col = [C.green, C.pink];
+  [[nA, 190], [nB, 530]].forEach(([n, x], k) => {
+    c.fillStyle = col[k]; rrect(c, x - 160, 228, 320, 72, 36); c.fill();
+    setFont(c, fit(c, n, 290, 34)); c.fillStyle = C.black; c.fillText(n, x, 265);
+  });
+  setFont(c, 44); c.fillStyle = '#fff'; c.fillText('VS', 360, 265);
+  let sA = 0, sB = 0;
+  ui('duelStats').forEach(([k, lab], i) => {
+    const a = avec(A, () => num(k)), b = avec(B, () => num(k));
+    const y = 330 + i * 116;
+    c.fillStyle = 'rgba(255,255,255,.08)'; rrect(c, 30, y, 660, 104, 24); c.fill();
+    setFont(c, 24, 800); c.fillStyle = 'rgba(255,255,255,.75)'; c.fillText(lab, 360, y + 24);
+    const gA = a > b, gB = b > a; if (gA) sA++; if (gB) sB++;
+    [[a, 190, gA, 0], [b, 530, gB, 1]].forEach(([v, x, g, kk]) => {
+      setFont(c, fit(c, fmt(v), 280, 56)); c.fillStyle = g ? col[kk] : '#fff'; c.fillText(fmt(v), x, y + 68);
+      if (g) { setFont(c, 34); c.fillText('👑', x + (kk ? -150 : 150), y + 66); }
+    });
+  });
+  setFont(c, 110); c.fillStyle = C.green; c.fillText(String(sA), 190, 1160); c.fillStyle = C.pink; c.fillText(String(sB), 530, 1160);
+  setFont(c, 60); c.fillStyle = '#fff'; c.fillText('–', 360, 1160);
+  const v = sA === sB ? ui('egalite') : ui('gagne')(sA > sB ? nA : nB);
+  setFont(c, fit(c, v, 640, 40)); c.fillStyle = C.yellow; c.fillText(v, 360, 1072);
+  setFont(c, 20, 800); c.globalAlpha = 0.75; c.fillStyle = '#fff'; c.fillText(tr('signature'), 360, 1258); c.globalAlpha = 1;
+  themeFx(c); grain(c, 0.2);
+}
+function idDepuis(s) { const m = String(s || '').match(/(?:\/18\/w\/|[?&]w=)([A-Za-z0-9]{10})/) || String(s || '').trim().match(/^([A-Za-z0-9]{10})$/); return m ? m[1] : ''; }
+async function chargerAmi(id) {
+  const r = await fetch(API + 'partage/' + id); if (!r.ok) throw new Error('404');
+  return (await r.json()).data;
+}
+async function lancerDuel(B) {
+  const A = monWrapped(); if (!A) { ouvrir2(ui('duelH'), ui('duelSans'), ''); return; }
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const c = cv.getContext('2d'); c.scale(1.5, 1.5);
+  dessinerDuel(c, A, B);
+  const blob = await enBlob(cv), url = URL.createObjectURL(blob), nom = nomFichier('jpg').replace(/\.jpg$/, '-duel.jpg');
+  ouvrir2(ui('duelH'), '', `<img class="duel-img" src="${url}" alt=""><button class="yellow post" id="duelDl" type="button">${window.matchMedia('(pointer:coarse)').matches ? ui('partagerImg') : ui('duelImg')}</button>`);
+  $('duelDl').onclick = () => partagerOuTelecharger([blob], [nom]);
+}
+function formulaireDuel() {
+  ouvrir2(ui('duelH'), ui('duelP'), `<input id="duelUrl" type="url" placeholder="${ui('duelLien')}" autocomplete="off"><div class="flash" id="duelMsg"></div><button class="pink post" id="duelGo" type="button">${ui('duelGo')}</button>`);
+  $('duelGo').onclick = async () => {
+    const id = idDepuis($('duelUrl').value); if (!id) { $('duelMsg').textContent = ui('duelLienKo'); $('duelMsg').className = 'flash err'; return; }
+    try { await lancerDuel(await chargerAmi(id)); } catch (e) { $('duelMsg').textContent = ui('duelLienKo'); $('duelMsg').className = 'flash err'; }
+  };
+}
+$('duel').onclick = () => { if (amiData && monWrapped()) lancerDuel(amiData); else if (!monWrapped()) ouvrir2(ui('duelH'), ui('duelSans'), ''); else formulaireDuel(); };
+$('amiDuel').onclick = () => { if (monWrapped()) lancerDuel(amiData); else { ouvrir2(ui('duelH'), ui('duelSans'), ''); } };
+$('amiFais').onclick = () => { $('h1').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+
+/* Classement en direct */
+async function classement() {
+  try {
+    const r = await fetch(API + 'classement'); if (!r.ok) return; const j = await r.json();
+    $('classTotal').textContent = ui('classTotal')(fmt(j.total || 0));
+    const max = Math.max(1, ...(j.ias || []).map(x => x.n)), tot = (j.ias || []).reduce((a, x) => a + x.n, 0) || 1;
+    const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    $('classIA').innerHTML = (j.ias || []).length ? j.ias.map(x => `<li><i style="width:${(x.n / max * 100).toFixed(1)}%"></i><span>${LOGOS[x.ia] ? logoSvg(x.ia, 16) + ' ' : ''}${esc(x.ia === 'Autre' ? ui('autre') : x.ia)}</span><span>${Math.round(x.n / tot * 100)}${tr('pct')}</span></li>`).join('') : `<li><span>${ui('classVide')}</span></li>`;
+    $('classMot').innerHTML = (j.mots || []).length ? j.mots.map((x, i) => `<li><span>${i + 1}. « ${esc(x.mot)} »</span><b>${fmt(x.n)}</b></li>`).join('') : `<li><span>${ui('classVide')}</span></li>`;
+  } catch (e) {}
+}
+classement(); setInterval(() => { if (document.visibilityState === 'visible') classement(); }, 30000);
+
+/* Ouverture d'un Wrapped partagé (?w=…) */
+async function ouvrirPartage(id) {
+  try {
+    const d = await chargerAmi(id);
+    amiData = d; lectureSeule = true; demoActif = false;
+    remplir(d); if (THEMES[d.theme]) data.theme = d.theme; majBoutonsTheme(); T = 0;
+    $('amiTxt').textContent = ui('amiVoir')(txt('pseudo'), iaNom());
+    $('ami').hidden = false; flash('', true);
+    if (window.matchMedia('(max-width:900px)').matches) setTimeout(() => $('step3').scrollIntoView({ behavior: 'smooth', block: 'start' }), 500);
+  } catch (e) { flash(ui('amiKo'), false); }
+}
+
 (function init() {
+  const wId = idDepuis(location.search);
+  if (wId) { lectureSeule = true; remplir(DEMOS[langue()]); demoActif = true; ouvrirPartage(wId); return; }
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
   if (saved && typeof saved === 'object') { remplir(saved); if (THEMES[saved.theme]) data.theme = saved.theme; majBoutonsTheme(); flash(ui('revenu'), true); }
