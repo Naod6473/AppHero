@@ -85,8 +85,12 @@
   .bar{flex:1;height:4px;background:rgba(255,255,255,.38);border-radius:3px;overflow:hidden;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
   .bar i{display:block;height:100%;width:0;background:#fff}
   .loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;background:#0B0B0D;z-index:3}
-  .exports{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
-  .exports button{padding:12px 8px;font-size:15px}
+  .share-h{text-align:center;font-weight:900;font-size:15px;margin:16px 0 8px;color:#dcdce6}
+  .exports2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .exports2 button{padding:15px 8px;font-size:17px}
+  .yellow{background:var(--yellow)}
+  .exports{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .exports button{padding:10px 8px;font-size:14px}
   .post{width:100%;margin-top:8px}
   .status{text-align:center;font:700 13px Montserrat,system-ui,sans-serif;color:#bbb;min-height:38px;margin-top:10px;line-height:1.4}
   .progress{height:8px;background:#222;border-radius:9px;overflow:hidden;margin-top:6px;display:none}
@@ -160,10 +164,14 @@
         <div class="loading" id="loading">Chargement…</div>
       </div>
       <div class="playrow"><button class="ghost small" id="play" type="button">Pause</button></div>
+      <p class="share-h">Partage-le sur les réseaux</p>
+      <div class="exports2">
+        <button class="green" id="mp4" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Vidéo</button>
+        <button class="yellow" id="jpg" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Image JPG</button>
+      </div>
       <div class="exports">
-        <button class="green" id="mp4" type="button">Vidéo</button>
-        <button class="pink" id="gif" type="button">GIF</button>
-        <button class="blue" id="html" type="button">HTML</button>
+        <button class="pink small" id="gif" type="button">GIF</button>
+        <button class="blue small" id="html" type="button">Page HTML</button>
       </div>
       <button class="orange post" id="tweet" type="button">Copier un texte à poster</button>
       <div class="status"><div id="msg">Parodie, aucun lien avec Spotify ni avec une IA.</div><div class="progress" id="prog"><i></i></div></div>
@@ -1218,7 +1226,7 @@ $('tweet').onclick = async () => { const ok = await copier(texteAPoster()); toas
 const msg = $('msg'), progEl = $('prog'), progFill = progEl.querySelector('i');
 const btnMp4 = $('mp4'), btnGif = $('gif'), btnHtml = $('html');
 function setProgress(f) { progEl.style.display = f === null ? 'none' : 'block'; if (f !== null) progFill.style.width = (clamp(f) * 100).toFixed(1) + '%'; }
-function lock(b) { btnMp4.disabled = btnGif.disabled = btnHtml.disabled = b; if (btnPlay) btnPlay.disabled = b; }
+function lock(b) { btnMp4.disabled = btnGif.disabled = btnHtml.disabled = $('jpg').disabled = b; if (btnPlay) btnPlay.disabled = b; }
 function download(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
@@ -1227,6 +1235,83 @@ function nomFichier(ext) {
   const p = normCle(txt('pseudo') || '').replace(/_/g, '-').slice(0, 24);
   return `wrapped-ia-2026${p ? '-' + p : ''}.${ext}`;
 }
+
+/* Image récap JPG (1080 x 1920) : toutes les stats sur une carte */
+function lignesAjustees(c, text, maxW, maxH, size, weight = 900, lhf = 1.05) {
+  text = prep(text); let lines;
+  for (let k = 0; k < 40; k++) {
+    setFont(c, size, weight); lines = wrap(c, text, maxW);
+    const widest = Math.max(...lines.map(l => c.measureText(l).width));
+    if (widest <= maxW && lines.length * size * lhf <= maxH) break;
+    size *= 0.92;
+  }
+  return { lines, size, lh: size * lhf };
+}
+function tuile(c, x, y, w, h, fond, encre, label, valeur, rot) {
+  c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(rot || 0); c.translate(-w / 2, -h / 2);
+  c.fillStyle = C.black; rrect(c, 6, 7, w, h, 20); c.fill();
+  c.fillStyle = fond; rrect(c, 0, 0, w, h, 20); c.fill();
+  c.textAlign = 'left'; c.textBaseline = 'top'; setFont(c, 17, 800); c.fillStyle = encre; c.globalAlpha = 0.75;
+  c.fillText(label.toUpperCase(), 16, 14); c.globalAlpha = 1;
+  const L = lignesAjustees(c, valeur, w - 32, h - 52, 40);
+  setFont(c, L.size, 900); c.textBaseline = 'middle';
+  const y0 = 42 + (h - 52) / 2 - (L.lines.length - 1) * L.lh / 2;
+  L.lines.forEach((ln, i) => c.fillText(ln, 16, y0 + i * L.lh));
+  c.restore();
+}
+function drawRecap(c) {
+  c.save(); c.textBaseline = 'middle';
+  bg(c, 1.7, 1, { bg: C.violet, blobs: [C.pink, C.blue, C.orange, C.pink], shapes: [C.yellow, C.green, C.pink, '#fff'], n: 8, shapeAlpha: 0.35 });
+  confettiRain(c, 1.3, 11, 14);
+  const ia = iaNom() || 'IA';
+  c.textAlign = 'center';
+  const t1 = 'Mon ' + ia; setFont(c, fit(c, t1, 420, 50)); c.fillStyle = 'rgba(0,0,0,.3)'; c.fillText(t1, 252, 82); c.fillStyle = '#fff'; c.fillText(t1, 250, 80);
+  const s2 = fit(c, 'Wrapped', 440, 104); setFont(c, s2); c.fillStyle = C.black; c.fillText('Wrapped', 256, 168); c.fillStyle = C.yellow; c.fillText('Wrapped', 250, 162);
+  setFont(c, 62); c.fillStyle = C.black; c.fillText('2026', 254, 238); c.fillStyle = C.green; c.fillText('2026', 250, 234);
+  mascot(c, 590, 155, 62, 1.2, 'happy', { spin: 0.4 });
+  const pc = pourcent(), se = session();
+  const T = [
+    [C.green, C.black, 'Mot le plus utilisé', `« ${txt('mot_le_plus_utilise')} » ${fmt(num('mot_nb'))} fois`],
+    [C.red, '#fff', 'Top ordre', txt('top_ordre').toUpperCase()],
+    [C.pink, C.black, 'Phrase n°1', txt('phrase_numero_1')],
+    [C.blue, '#fff', '« Autoriser » sans lire', fmt(num('autoriser_sans_lire_nb'))],
+    [C.orange, C.black, "Genre de l'année", txt('genre_annee')],
+    [C.yellow, C.black, 'Humeur', txt('humeur')],
+    ['#FFFFFF', C.black, 'Personnalité', txt('personnalite')],
+    [C.black, C.yellow, 'Top ' + pc.big.replace(NB, ' '), pc.rest],
+    ['#1C22A8', '#fff', 'Session la plus longue', se.big + ' ' + se.rest],
+    [C.claude, C.black, 'Plus gros revirement', txt('plus_gros_revirement')],
+    [C.green, C.black, '« Vous avez raison »', fmt(num('vous_avez_raison_nb')) + ' fois'],
+    [C.pink, C.black, 'Heures ensemble', fmt(num('heures_ensemble')) + ' h']
+  ];
+  const x0 = 34, gap = 16, tw = (W - x0 * 2 - gap) / 2, top = 300, th = 114, rg = 12;
+  T.forEach((t, i) => tuile(c, x0 + (i % 2) * (tw + gap), top + Math.floor(i / 2) * (th + rg), tw, th, t[0], t[1], t[2], t[3], ((hash(i * 3.7) - 0.5) * 0.025)));
+  const fin = txt('mot_de_fin');
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  const L = lignesAjustees(c, fin, 640, 76, 36, 900, 1.08);
+  setFont(c, L.size, 900);
+  L.lines.forEach((ln, i) => { const y = 1118 + (i - (L.lines.length - 1) / 2) * L.lh; c.fillStyle = C.black; c.fillText(ln, 362, y + 3); c.fillStyle = '#fff'; c.fillText(ln, 360, y); });
+  const ps = txt('pseudo');
+  if (ps) { const fs = fit(c, ps, 520, 30); setFont(c, fs, 900); const w = c.measureText(ps).width; c.fillStyle = '#fff'; rrect(c, 360 - w / 2 - 22, 1196 - 26, w + 44, 52, 26); c.fill(); c.fillStyle = C.black; c.fillText(ps, 360, 1197); }
+  c.globalAlpha = 0.75; setFont(c, 19, 800); c.fillStyle = '#fff'; c.fillText(DEFAUTS.signature, 360, 1258); c.globalAlpha = 1;
+  c.restore();
+  grain(c, 0.3);
+}
+async function exporterJpg() {
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
+  const c = cv.getContext('2d'); c.scale(1.5, 1.5); drawRecap(c);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92));
+  const name = nomFichier('jpg');
+  const file = new File([blob], name, { type: 'image/jpeg' });
+  const mobile = window.matchMedia('(pointer:coarse)').matches;
+  if (mobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], text: texteAPoster() }); msg.textContent = 'Image partagée.'; return; }
+    catch (e) { if (e.name === 'AbortError') { msg.textContent = 'Partage annulé.'; return; } }
+  }
+  download(blob, name);
+  msg.textContent = `Image JPG téléchargée (1080 × 1920, ${Math.max(1, Math.round(blob.size / 1024))} Ko).`;
+}
+$('jpg').onclick = async () => { lock(true); try { await exporterJpg(); } catch (e) { msg.textContent = 'Export JPG impossible : ' + e.message; } lock(false); };
 
 /* Vidéo : captureStream(30) + MediaRecorder, une boucle exacte */
 btnMp4.onclick = async () => {
