@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <clipPath id="c"><rect width="100" height="100" rx="24"/></clipPath>
+    <radialGradient id="a" cx="20%" cy="15%" r="70%"><stop offset="0" stop-color="#FF4FD8"/><stop offset="1" stop-color="#FF4FD8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b" cx="90%" cy="90%" r="70%"><stop offset="0" stop-color="#4B5BFF"/><stop offset="1" stop-color="#4B5BFF" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="100" height="100" fill="#7B2FF7"/>
+    <rect width="100" height="100" fill="url(#a)"/>
+    <rect width="100" height="100" fill="url(#b)"/>
+    <g fill="#D97757" stroke="#D97757" stroke-width="3" stroke-linejoin="round" transform="translate(50 46)">
+      <path d="M0-34 5-21H-5z"/><path d="M0-34 5-21H-5z" transform="rotate(30)"/><path d="M0-34 5-21H-5z" transform="rotate(60)"/>
+      <path d="M0-34 5-21H-5z" transform="rotate(90)"/><path d="M0-34 5-21H-5z" transform="rotate(120)"/><path d="M0-34 5-21H-5z" transform="rotate(150)"/>
+      <path d="M0-34 5-21H-5z" transform="rotate(180)"/><path d="M0-34 5-21H-5z" transform="rotate(210)"/><path d="M0-34 5-21H-5z" transform="rotate(240)"/>
+      <path d="M0-34 5-21H-5z" transform="rotate(270)"/><path d="M0-34 5-21H-5z" transform="rotate(300)"/><path d="M0-34 5-21H-5z" transform="rotate(330)"/>
+      <circle r="21"/>
+    </g>
+    <ellipse cx="38" cy="50" rx="3.4" ry="2" fill="#FF4FD8" opacity=".55"/><ellipse cx="62" cy="50" rx="3.4" ry="2" fill="#FF4FD8" opacity=".55"/>
+    <path d="M40 43a3 3 0 0 1 6 0M54 43a3 3 0 0 1 6 0" fill="none" stroke="#2A160E" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M43 49a7 7 0 0 0 14 0z" fill="#2A160E"/>
+    <text x="50" y="92" text-anchor="middle" font-family="Montserrat,'Arial Black',Arial,sans-serif" font-weight="900" font-size="19" fill="#F7E733" stroke="#0B0B0D" stroke-width="1" paint-order="stroke">2026</text>
+  </g>
+</svg>
