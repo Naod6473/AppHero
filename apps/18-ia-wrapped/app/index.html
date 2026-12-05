@@ -83,7 +83,7 @@
   .s3{position:sticky;top:16px}
   .stage{position:relative;width:100%;max-width:380px;margin:0 auto;aspect-ratio:9/16;border-radius:22px;overflow:hidden;
     box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);background:#0B0B0D}
-  canvas#c{width:100%;height:100%;display:block;cursor:pointer}
+  canvas#c{width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .bars{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px;z-index:2}
   .bar{flex:1;height:4px;background:rgba(255,255,255,.38);border-radius:3px;overflow:hidden;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
   .bar i{display:block;height:100%;width:0;background:#fff}
@@ -99,6 +99,21 @@
   .progress{height:8px;background:#222;border-radius:9px;overflow:hidden;margin-top:6px;display:none}
   .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1ED760,#F7E733,#FF4FD8)}
   .playrow{display:flex;justify-content:center;gap:8px;margin-top:12px}
+  .themes{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px;font:800 13px Montserrat,system-ui,sans-serif;color:var(--mute)}
+  .themes span{margin-right:4px}
+  .themes button{font-size:13px;padding:8px 13px;background:rgba(255,255,255,.08);color:#fff;border:2px solid transparent}
+  .themes button[aria-pressed="true"]{background:#fff;color:var(--bg)}
+  .gen{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;
+    background:radial-gradient(60% 40% at 20% 15%,rgba(255,79,216,.75),transparent 70%),radial-gradient(60% 45% at 85% 85%,rgba(75,91,255,.8),transparent 70%),#7B2FF7;
+    opacity:0;pointer-events:none;transition:opacity .2s}
+  .gen.on{opacity:1;pointer-events:auto}
+  .gen-t{font:900 clamp(20px,6.5vw,28px)/1.15 Montserrat,system-ui,sans-serif;color:#fff;text-align:center;text-shadow:3px 3px 0 #0B0B0D;min-height:2.4em;display:flex;align-items:center}
+  .gen-bar{width:82%;height:30px;border-radius:999px;background:#fff;border:4px solid #0B0B0D;box-shadow:5px 5px 0 #0B0B0D;overflow:hidden}
+  .gen-bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,#F7E733 0 14px,#FF4FD8 14px 28px);background-size:40px 40px;animation:raye .5s linear infinite;border-right:4px solid #0B0B0D}
+  @keyframes raye{to{background-position:40px 0}}
+  .gen-p{font:900 46px Montserrat,system-ui,sans-serif;color:#F7E733;text-shadow:4px 4px 0 #0B0B0D}
+  .stage.pop{animation:stagepop .5s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes stagepop{0%{transform:scale(.92)}100%{transform:scale(1)}}
   footer{margin-top:40px;color:#7d7d8c;font-weight:700;font-size:13px;line-height:1.6;text-align:center}
   footer a{color:#cfcfdb}
   .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff;color:var(--bg);font-weight:900;
@@ -139,6 +154,8 @@
     .row button{flex:1 1 auto;white-space:nowrap;padding:12px 14px;font-size:15px}
     .stage{max-width:none;width:min(100%,calc((100svh - 40px)*9/16))}
     .exports2 button{padding:16px 8px}
+    .themes span{display:none}
+    .themes button{padding:8px 11px}
     footer{margin-top:28px}
     .wrap{padding:14px 12px calc(40px + env(safe-area-inset-bottom))}
     .card{padding:18px 14px;border-radius:20px}
@@ -193,8 +210,10 @@
         <canvas id="c" width="720" height="1280" aria-label="Aperçu animé de ton Wrapped IA"></canvas>
         <div class="bars" id="bars"></div>
         <div class="loading" id="loading" data-i18n="loading">Chargement…</div>
+        <div class="gen" id="gen" aria-hidden="true"><div class="gen-t" id="genT"></div><div class="gen-bar"><i id="genFill"></i></div><div class="gen-p" id="genP">0 %</div></div>
       </div>
-      <div class="playrow"><button class="ghost small" id="play" type="button">Pause</button></div>
+      <div class="playrow"><button class="ghost small" id="play" type="button">Pause</button><button class="ghost small" id="son" type="button" aria-pressed="false"></button></div>
+      <div class="themes" id="themes" role="group" aria-labelledby="styleLbl"><span id="styleLbl" data-i18n="style">Template</span><button type="button" data-theme="pop"></button><button type="button" data-theme="neon"></button><button type="button" data-theme="retro"></button></div>
       <p class="share-h" data-i18n="shareH">Partage-le sur les réseaux</p>
       <div class="exports2">
         <button class="green" id="mp4" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span data-i18n="video">Vidéo</span></button>
@@ -240,6 +259,45 @@ const C = {
   violet:'#7B2FF7', red:'#FF0033', black:'#0B0B0D', claude:'#D97757', white:'#FFFFFF'
 };
 const CONF = [C.green, C.pink, C.blue, C.yellow, C.orange, C.violet, C.red, '#FFFFFF'];
+const CONF_BASE = CONF.slice();
+/* Templates : même vidéo, autre palette + effet final */
+const C0 = { ...C };
+const THEMES = {
+  pop: {},
+  neon: { green: '#00FFA3', pink: '#FF2E88', blue: '#3D2BFF', yellow: '#E6FF3A', orange: '#FF5E3A', violet: '#2A0E6B', red: '#FF2E63', black: '#05030F' },
+  retro: { green: '#3FA672', pink: '#E5739A', blue: '#2F5DB8', yellow: '#F2C14E', orange: '#E27B3E', violet: '#6B4C9A', red: '#C9393F', black: '#221C18' }
+};
+let themeActif = 'pop';
+function themeCourant() { const t = typeof data !== 'undefined' && data.theme; return THEMES[t] ? t : 'pop'; }
+function majTheme() {
+  const t = themeCourant(); if (t === themeActif) return; themeActif = t;
+  const map = {};
+  for (const k in C0) { const v = THEMES[t][k] || C0[k]; map[C0[k]] = v; C[k] = v; }
+  CONF_BASE.forEach((v, i) => { CONF[i] = map[v] || v; });
+  if (typeof SLIDES !== 'undefined') SLIDES.forEach(sl => { if (!sl.accent0) sl.accent0 = sl.accent; sl.accent = map[sl.accent0] || sl.accent0; });
+}
+function themeFx(c) {
+  const t = themeActif; if (t === 'pop') return;
+  c.save(); c.globalAlpha = 1;
+  if (t === 'neon') {
+    c.globalCompositeOperation = 'multiply'; c.fillStyle = '#B3A2EC'; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'screen';
+    const n1 = c.createRadialGradient(W * 0.15, H * 0.1, 0, W * 0.15, H * 0.1, W * 0.9); n1.addColorStop(0, 'rgba(255,46,136,.35)'); n1.addColorStop(1, 'rgba(255,46,136,0)');
+    c.fillStyle = n1; c.fillRect(0, 0, W, H);
+    const n2 = c.createRadialGradient(W * 0.9, H * 0.95, 0, W * 0.9, H * 0.95, W * 0.9); n2.addColorStop(0, 'rgba(0,229,255,.32)'); n2.addColorStop(1, 'rgba(0,229,255,0)');
+    c.fillStyle = n2; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'source-over';
+    const g = c.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.75);
+    g.addColorStop(0, 'rgba(5,3,15,0)'); g.addColorStop(1, 'rgba(5,3,15,.6)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    scanlines(c);
+  } else {
+    c.globalCompositeOperation = 'multiply'; c.fillStyle = '#F2E2C0'; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'source-over';
+    const g = c.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.78);
+    g.addColorStop(0, 'rgba(70,40,10,0)'); g.addColorStop(1, 'rgba(70,40,10,.42)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  }
+  c.restore();
+}
 const FONT = 'Montserrat, "Arial Black", "Helvetica Neue", Arial, system-ui, sans-serif';
 const TAU = Math.PI * 2;
 
@@ -700,6 +758,8 @@ const I18N = {
     aDit: s => s + ' t\'a dit "Vous avez tout à fait raison"', ecoute: s => s + " t'a écouté", heures: 'heures', annee: 'cette année.',
     jamaisNon: connu => (connu ? 'Il' : 'Elle') + " ne t'a jamais dit non (dommage).", signature: 'Fait avec Apphéro 18/30 · apphero.cloud',
     unites: { h: 'h', min: 'min', j: 'j', s: 's', mois: 'mois', an: 'ans', sem: 'sem.' },
+    pointe: 'Ton heure de pointe', heure: h => h + NB + 'h', jour: 'Ton jour le plus intense', messages: 'messages', aPropos: s => 'Sujet : ' + s,
+    ageQ: "D'après ta façon d'écrire, tu as", ans: 'ans', phases: 'Ton année en 3 phases', moments: ['JANVIER', 'ÉTÉ', 'DÉCEMBRE'], top5: "Ton top 5 de l'année",
     def: {}
   },
   en: {
@@ -711,7 +771,12 @@ const I18N = {
     aDit: s => s + ' told you "You\'re absolutely right!"', ecoute: s => s + ' listened to you for', heures: 'hours', annee: 'this year.',
     jamaisNon: () => 'Never said no to you (sadly).', signature: 'Made with Apphéro 18/30 · apphero.cloud',
     unites: { h: 'h', min: 'min', j: 'd', s: 's', mois: 'mo', an: 'yrs', sem: 'wk' },
+    pointe: 'Your peak hour', heure: h => ((h % 12) || 12) + NB + (h < 12 ? 'AM' : 'PM'), jour: 'Your busiest day', messages: 'messages', aPropos: s => 'Topic: ' + s,
+    ageQ: 'Judging by how you type, you are', ans: 'years old', phases: 'Your year in 3 phases', moments: ['JANUARY', 'SUMMER', 'DECEMBER'], top5: 'Your top 5 of the year',
     def: {
+      top_5: 'Bugs | Recipes | Annoying emails | Code | Excuses', phase_1: 'The Polite Apprentice', phase_2: 'The Site Foreman', phase_3: 'The Exhausted Negotiator',
+      age_ia_pourquoi: 'You still sign off "Best regards"', jour_intense: 'March 14', jour_intense_sujet: 'one misplaced comma', heure_de_pointe: '11 PM',
+      comparaison: 'You say "thanks" more than 94% of people',
       mot_le_plus_utilise: 'please', top_ordre: 'just do it', phrase_numero_1: 'can you redo it?',
       genre_annee: 'Copy-paste without reading', humeur: 'why is it broken again??',
       personnalite: 'The Eternal Intern', personnalite_desc: 'You ask everything. You remember nothing.',
@@ -731,7 +796,12 @@ const I18N = {
     aDit: s => s + ' te dijo "Tienes toda la razón"', ecoute: s => s + ' te escuchó', heures: 'horas', annee: 'este año.',
     jamaisNon: () => 'Nunca te dijo que no (qué pena).', signature: 'Hecho con Apphéro 18/30 · apphero.cloud',
     unites: { h: 'h', min: 'min', j: 'd', s: 's', mois: 'meses', an: 'años', sem: 'sem.' },
+    pointe: 'Tu hora punta', heure: h => h + NB + 'h', jour: 'Tu día más intenso', messages: 'mensajes', aPropos: s => 'Tema: ' + s,
+    ageQ: 'Por tu forma de escribir, tienes', ans: 'años', phases: 'Tu año en 3 fases', moments: ['ENERO', 'VERANO', 'DICIEMBRE'], top5: 'Tu top 5 del año',
     def: {
+      top_5: 'Bugs | Recetas | Correos pesados | Código | Excusas', phase_1: 'El aprendiz educado', phase_2: 'El jefe de obra', phase_3: 'El negociador agotado',
+      age_ia_pourquoi: 'Aún firmas con «saludos cordiales»', jour_intense: '14 de marzo', jour_intense_sujet: 'una coma mal puesta', heure_de_pointe: '23 h',
+      comparaison: 'Dices «gracias» más que el 94 % de la gente',
       mot_le_plus_utilise: 'porfa', top_ordre: 'hazlo ya', phrase_numero_1: '¿puedes rehacerlo?',
       genre_annee: 'Copiar y pegar sin leer', humeur: '¿¡por qué falla otra vez!?',
       personnalite: 'El Becario eterno', personnalite_desc: 'Lo preguntas todo. No recuerdas nada.',
@@ -761,6 +831,12 @@ const DEFAUTS = {
   plus_gros_revirement: 'non, la première version',
   vous_avez_raison_nb: 2026,
   heures_ensemble: 1312,
+  heure_de_pointe: '23 h',
+  jour_intense: '14 mars', jour_intense_nb: 212, jour_intense_sujet: 'une virgule mal placée',
+  age_ia: 67, age_ia_pourquoi: 'Tu dis encore « cordialement »',
+  phase_1: "L'apprenti poli", phase_2: 'Le chef de chantier', phase_3: 'Le négociateur épuisé',
+  top_5: 'Bugs | Recettes | Mails pénibles | Code | Excuses',
+  comparaison: 'Tu dis « merci » plus que 94 % des gens',
   mot_de_fin: "Merci d'avoir été mon humain préféré de 2026",
   /* textes fixes des slides (non demandés à l'IA) */
   sous_phrase: '(sans préciser quoi)',
@@ -817,6 +893,28 @@ function session() {
   const m = s.match(/^\s*(\d+(?:[.,]\d+)?)\s*(heures?|hours?|horas?|hrs?|h|minutes?|minutos?|mins?|jours?|days?|d[ií]as?|j|d|secondes?|seconds?|segundos?|secs?|s|mois|months?|meses|mes|ans?|years?|yrs?|a[ñn]os?|semaines?|weeks?|semanas?|wks?)(?![a-zà-ÿ])\.?\s*(.*)$/i);
   if (m) return { big: m[1].replace(/[.,]/, tr('dec')) + NB + tr('unites')[familleUnite(m[2])], rest: m[3].trim() || defaut('sous_session') };
   return { big: '24' + NB + 'h', rest: s };
+}
+/* Nouvelles stats façon Spotify / YouTube */
+function top5() {
+  const coupe = v => String(v || '').split(/\s*[|\n;]\s*/).map(x => x.replace(/^\s*#?\d+\s*[.):\-]?\s+/, '').trim()).filter(Boolean);
+  let l = coupe(data.top_5); if (l.length === 1 && l[0].includes(',')) l = l[0].split(/\s*,\s*/).filter(Boolean);
+  const d = coupe(defaut('top_5'));
+  for (let i = l.length; i < 5; i++) l.push(d[i]);
+  return l.slice(0, 5).map(x => [...x].length > 34 ? [...x].slice(0, 33).join('') + '…' : x);
+}
+function heurePointe() {
+  const m = String(data.heure_de_pointe || defaut('heure_de_pointe')).match(/(\d{1,2})\s*(?:[:h.]\s*\d{0,2})?\s*(a\.?\s?m\.?|p\.?\s?m\.?)?/i);
+  if (!m) return 23; let h = +m[1];
+  if (m[2] && /p/i.test(m[2]) && h < 12) h += 12; if (m[2] && /a/i.test(m[2]) && h === 12) h = 0;
+  return h > 23 ? 23 : h;
+}
+function datePage() {
+  const s = txt('jour_intense');
+  let m = s.match(/^\D*?(\d{1,2})(?:er|st|nd|rd|th|º)?\s*(?:de\s+)?(.*)$/i);
+  if (m && m[2]) return { n: m[1], mois: m[2].replace(/\s*de\s*/i, ' ').trim().toUpperCase() };
+  m = s.match(/^(.*?)\s*(\d{1,2})(?:st|nd|rd|th)?\b/i);
+  if (m && m[1]) return { n: m[2], mois: m[1].replace(/,/g, '').trim().toUpperCase() };
+  return { n: '!', mois: s.toUpperCase() };
 }
 function dernierMot(s) { const w = s.split(' ').map(x => x.replace(/[.,!?;:«»"'()]/g, '')).filter(Boolean); return w[w.length - 1] || ''; }
 
@@ -1015,6 +1113,48 @@ const SLIDES = [
     kBlock(c, txt('humeur'), { cy: 560, size: 98, color: C.black, lt, delay: 0.2, stagger: 0.03, anim: 'drop', shadow: C.pink, maxW: 620, lh: 1.02, maxH: 480 });
     mascot(c, 360, 1030, 66, lt, 'eyeroll', { pop: 0.45 });
   } },
+  { dur: 3.2, trans: 'glitch', accent: C.blue, draw(c, lt) {
+    bg(c, lt, 14, { bg: '#0E1240', blobs: [C.blue, C.violet, C.pink], shapes: [C.yellow, '#fff'], n: 5, blobAlpha: 0.55, shapeAlpha: 0.35 });
+    stars(c, lt);
+    label(c, tr('pointe'), lt, 215, '#fff', 50);
+    const h = heurePointe(), hs = tr('heure')(h);
+    kText(c, hs, { x: 360, y: 400, size: fit(c, hs, 600, 180), color: C.yellow, lt, delay: 0.2, stagger: 0.07, anim: 'pop', shadow: C.pink });
+    const x0 = 60, bw = 600 / 24, base = 850;
+    for (let k = 0; k < 24; k++) {
+      const d0 = Math.abs(k - h), d = Math.min(d0, 24 - d0);
+      const v = 0.1 + 0.9 * Math.exp(-d * d / 7) + 0.1 * hash(k + 3);
+      const g = easeOutBack(prog(lt, 0.4 + k * 0.025, 0.5), 1.6); if (g <= 0) continue;
+      const hh = 300 * Math.min(1, v) * g * (1 + 0.04 * Math.sin(lt * 6 + k));
+      c.fillStyle = k === h ? C.pink : 'rgba(255,255,255,.3)';
+      rrect(c, x0 + k * bw + 3, base - hh, bw - 6, hh, 6); c.fill();
+      if (k === h) { c.fillStyle = C.yellow; c.beginPath(); const ty = base - hh - 18 + Math.sin(lt * 8) * 5; c.moveTo(x0 + k * bw + bw / 2, ty + 12); c.lineTo(x0 + k * bw + bw / 2 - 11, ty - 6); c.lineTo(x0 + k * bw + bw / 2 + 11, ty - 6); c.closePath(); c.fill(); }
+    }
+    c.globalAlpha = clamp((lt - 0.5) * 3); setFont(c, 24, 800); c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.6)';
+    [0, 6, 12, 18].forEach(k => c.fillText(tr('heure')(k), x0 + k * bw + bw / 2, base + 30)); c.globalAlpha = 1; c.textAlign = 'left';
+    kBlock(c, txt('comparaison'), { y: 975, size: 44, color: '#fff', lt, delay: 1.0, stagger: 0.012, anim: 'rise', maxW: 600, weight: 800, lh: 1.15, maxH: 140, hl: { word: motFort(txt('comparaison')), color: C.green } });
+    mascot(c, 360, 1160, 46, lt, 'tired', { pop: 0.5 });
+  } },
+  { dur: 3.2, trans: 'stripes', accent: C.yellow, draw(c, lt) {
+    bg(c, lt, 15, { bg: C.red, blobs: [C.orange, C.pink, '#B80024'], shapes: [C.yellow, '#fff', C.black], n: 8 });
+    label(c, tr('jour'), lt, 190, '#fff', 50);
+    const p = easeOutBack(prog(lt, 0.15, 0.55), 1.8);
+    if (p > 0) {
+      const dp = datePage();
+      c.save(); c.translate(360, 470); c.rotate(-0.06 + Math.sin(lt * 6) * 0.04 * (1 - prog(lt, 0.3, 1.4))); c.scale(p, p);
+      c.fillStyle = 'rgba(0,0,0,.35)'; rrect(c, -188, -156, 400, 340, 34); c.fill();
+      c.fillStyle = '#fff'; rrect(c, -200, -170, 400, 340, 34); c.fill();
+      c.save(); rrect(c, -200, -170, 400, 340, 34); c.clip(); c.fillStyle = C.black; c.fillRect(-200, -170, 400, 92); c.restore();
+      c.fillStyle = C.yellow; [-110, 110].forEach(x => { c.beginPath(); c.arc(x, -170, 15, 0, TAU); c.fill(); });
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      setFont(c, fit(c, dp.mois, 340, 50)); c.fillStyle = '#fff'; c.fillText(dp.mois, 0, -122);
+      setFont(c, fit(c, dp.n, 340, 190)); c.fillStyle = C.red; c.fillText(dp.n, 0, 50);
+      c.restore();
+    }
+    counter(c, lt, 0.6, 0.9, num('jour_intense_nb'), { x: 360, y: 790, size: 140, color: C.yellow, shadow: C.black });
+    kText(c, tr('messages'), { x: 360, y: 895, size: 60, color: '#fff', lt, delay: 0.9, stagger: 0.03, anim: 'pop' });
+    kBlock(c, tr('aPropos')(txt('jour_intense_sujet')), { y: 1010, size: 44, color: C.black, lt, delay: 1.1, stagger: 0.012, anim: 'rise', weight: 800, maxW: 600, lh: 1.15, maxH: 130 });
+    mascot(c, 360, 1170, 46, lt, 'sweat', { pop: 0.6, shake: 0.5 });
+  } },
   { dur: 3.2, trans: 'zoom', accent: C.yellow, draw(c, lt) {
     bg(c, lt, 8, { bg: C.blue, blobs: [C.violet, '#7F8BFF', C.pink], shapes: [C.yellow, '#fff', C.green], n: 8 });
     hazardTape(c, lt, 1190, -0.06);
@@ -1022,6 +1162,15 @@ const SLIDES = [
     badge(c, lt, 360, 465);
     kBlock(c, txt('personnalite'), { cy: 790, size: 104, color: C.yellow, lt, delay: 0.4, stagger: 0.03, anim: 'pop', shadow: C.black, maxW: 620, lh: 1.0, maxH: 260 });
     kBlock(c, txt('personnalite_desc'), { y: 980, size: 42, color: '#fff', lt, delay: 1.0, stagger: 0.01, anim: 'rise', weight: 800, maxW: 600, lh: 1.2, maxH: 160 });
+  } },
+  { dur: 3.2, trans: 'circle', accent: C.pink, draw(c, lt) {
+    bg(c, lt, 16, { bg: C.yellow, blobs: [C.orange, '#FFFFFF', C.green], shapes: [C.black, C.pink, C.blue], n: 7, blobAlpha: 0.55 });
+    textPattern(c, lt, String(Math.round(num('age_ia'))), C.black, 0.07, 120, -0.1, 140);
+    label(c, tr('ageQ'), lt, 250, C.black, 48);
+    counter(c, lt, 0.3, 1.0, num('age_ia'), { x: 360, y: 545, size: 300, color: C.pink, shadow: C.black });
+    kText(c, tr('ans'), { x: 360, y: 745, size: fit(c, tr('ans'), 600, 84), color: C.black, lt, delay: 0.9, stagger: 0.04, anim: 'pop' });
+    kBlock(c, txt('age_ia_pourquoi'), { y: 885, size: 48, color: C.black, lt, delay: 1.1, stagger: 0.012, anim: 'rise', weight: 800, maxW: 600, lh: 1.15, maxH: 160 });
+    mascot(c, 360, 1130, 62, lt, 'tired', { pop: 0.4 });
   } },
   { dur: 3.2, trans: 'stripes', accent: C.violet, draw(c, lt) {
     bg(c, lt, 9, { bg: C.black, blobs: [C.violet, C.blue, '#3A137A'], shapes: [C.yellow, '#fff'], n: 5, blobAlpha: 0.65, shapeAlpha: 0.3 });
@@ -1058,6 +1207,27 @@ const SLIDES = [
     mascot(c, 360, 1010, 66, lt, 'eyeroll', { pop: 0.3, spin: -4 });
     vhs(c, lt);
   } },
+  { dur: 3.6, trans: 'diag', accent: C.green, draw(c, lt) {
+    bg(c, lt, 17, { bg: C.violet, blobs: [C.pink, C.blue, '#A66BFF'], shapes: [C.yellow, C.green, '#fff'], n: 7 });
+    label(c, tr('phases'), lt, 175, '#fff', 52);
+    const cols = [C.yellow, C.pink, C.green];
+    for (let k = 0; k < 3; k++) {
+      const y = 390 + k * 265, a = 0.3 + k * 0.6, p = easeOutBack(prog(lt, a, 0.5), 1.5);
+      if (p <= 0) continue;
+      const dir = k % 2 ? 1 : -1, txtP = txt('phase_' + (k + 1));
+      c.save(); c.translate(360 + dir * (1 - clamp(p)) * 760, y); c.rotate(dir * 0.025 + Math.sin(lt * 3 + k) * 0.012);
+      c.fillStyle = 'rgba(0,0,0,.35)'; rrect(c, -280, -90, 580, 200, 30); c.fill();
+      c.fillStyle = cols[k]; rrect(c, -290, -100, 580, 200, 30); c.fill();
+      c.textAlign = 'left'; c.textBaseline = 'middle';
+      setFont(c, 28, 900); c.fillStyle = 'rgba(0,0,0,.55)'; c.fillText(tr('moments')[k], -250, -58);
+      let fs = 64; setFont(c, fs); let L = wrap(c, txtP, 510);
+      while ((L.length > 2 || Math.max(...L.map(l => c.measureText(l).width)) > 510) && fs > 26) { fs -= 3; setFont(c, fs); L = wrap(c, txtP, 510); }
+      c.fillStyle = C.black; L.forEach((ln, i) => c.fillText(ln, -250, 18 + (i - (L.length - 1) / 2) * fs * 1.05));
+      c.restore();
+      if (k < 2 && lt > a + 0.35) { c.save(); c.translate(360, y + 133 + Math.sin(lt * 7) * 5); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-22, -12); c.lineTo(22, -12); c.lineTo(0, 14); c.closePath(); c.fill(); c.restore(); }
+    }
+    mascot(c, 600, 1185, 44, lt, 'dizzy', { pop: 1.6, spin: 1 });
+  } },
   { dur: 3.2, trans: 'circle', accent: C.green, draw(c, lt) {
     bg(c, lt, 12, { bg: C.violet, blobs: [C.pink, C.blue, '#A66BFF'], shapes: [C.green, C.yellow, '#fff'], n: 7 });
     textPattern(c, lt, tr('raison'), '#fff', 0.07, 56, 0.12, 120);
@@ -1066,6 +1236,25 @@ const SLIDES = [
     kText(c, tr('fois'), { x: 360, y: 610, size: 74, color: '#fff', lt, delay: 0.8, anim: 'pop' });
     kBlock(c, defaut('sous_raison'), { y: 770, size: 56, color: C.yellow, lt, delay: 1.0, stagger: 0.014, anim: 'rise', maxW: 600, lh: 1.12 });
     mascot(c, 360, 1070, 84, lt, 'nod', { pop: 0.25 });
+  } },
+  { dur: 4.4, trans: 'zoom', accent: C.yellow, draw(c, lt) {
+    bg(c, lt, 18, { bg: C.black, blobs: [C.green, C.blue, C.violet], shapes: [C.green, C.yellow, '#fff'], n: 6, blobAlpha: 0.5, shapeAlpha: 0.4 });
+    label(c, tr('top5'), lt, 165, '#fff', 54);
+    const L = top5(), cols = [C.yellow, C.pink, C.green, C.blue, C.orange];
+    for (let r = 5; r >= 1; r--) {
+      const y = 330 + (r - 1) * 160, a = 0.35 + (5 - r) * 0.42, p = easeOutBack(prog(lt, a, 0.45), 1.7);
+      if (p <= 0) continue;
+      const un = r === 1, sc = un ? 1 + 0.04 * Math.sin(lt * 6) : 1;
+      c.save(); c.translate(360 + (1 - clamp(p)) * 520, y); c.scale(sc, sc);
+      c.fillStyle = un ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.08)'; rrect(c, -310, -66, 620, 132, 30); c.fill();
+      if (un) { c.strokeStyle = C.yellow; c.lineWidth = 5; c.stroke(); }
+      c.fillStyle = cols[r - 1]; c.beginPath(); c.arc(-245, 0, 48, 0, TAU); c.fill();
+      c.textAlign = 'center'; c.textBaseline = 'middle'; setFont(c, 58); c.fillStyle = C.black; c.fillText(String(r), -245, 3);
+      c.textAlign = 'left'; setFont(c, fit(c, L[r - 1], 470, un ? 60 : 48)); c.fillStyle = un ? C.yellow : '#fff'; c.fillText(L[r - 1], -175, 3);
+      c.restore();
+    }
+    confettiBurst(c, lt, 2.1, 181, 360, 330, 120, 1400);
+    mascot(c, 360, 1170, 50, lt, 'happy', { pop: 2.2, spin: 1 });
   } },
   { dur: 5.6, trans: 'stripes', accent: C.red, draw(c, lt) {
     bg(c, lt, 13, { bg: C.black, blobs: [C.red, C.pink, C.violet, C.orange], shapes: [C.red, C.yellow, C.green, C.pink], n: 9, blobAlpha: 0.55, shapeAlpha: 0.7 });
@@ -1103,7 +1292,7 @@ const TR = 0.5;        // transition (s réelles)
 const SLOW = 1.25;     // ralenti : les animations internes tournent 1,25x moins vite
 const STARTS = []; let TOTAL = 0;
 SLIDES.forEach(s => { STARTS.push(TOTAL); TOTAL += s.dur; });
-TOTAL = Math.round(TOTAL * 1000) / 1000; // 43,8 s
+TOTAL = Math.round(TOTAL * 1000) / 1000;
 
 /* ---------- Transitions ---------- */
 const bufA = document.createElement('canvas'), bufB = document.createElement('canvas');
@@ -1178,6 +1367,7 @@ function grain(c, t) {
 /* ---------- drawFrame(t) : l'image exacte à l'instant t ---------- */
 function slideAt(t) { let i = N - 1; for (let k = 0; k < N; k++) if (t < STARTS[k] + SLIDES[k].dur) { i = k; break; } return i; }
 function drawFrame(t, c = mainCtx, opts = {}) {
+  majTheme();
   t = ((t % TOTAL) + TOTAL) % TOTAL;
   const i = slideAt(t); const lt = t - STARTS[i];
   if (lt < TR) {
@@ -1188,6 +1378,7 @@ function drawFrame(t, c = mainCtx, opts = {}) {
     composite(c, bufA, bufB, lt / TR, SLIDES[i].trans, SLIDES[i].accent);
     c.restore();
   } else renderSlide(c, i, lt);
+  themeFx(c);
   if (opts.grain !== false) grain(c, t);
 }
 </script>
@@ -1219,7 +1410,24 @@ const btnPlay = document.getElementById('play');
 const PLAY_TXT = { fr: ['Pause', 'Lecture'], en: ['Pause', 'Play'], es: ['Pausa', 'Reproducir'] };
 function setPlaying(p) { playing = p; if (btnPlay) btnPlay.textContent = PLAY_TXT[langue()][p ? 0 : 1]; }
 if (btnPlay) btnPlay.onclick = () => { if (!busy) setPlaying(!playing); };
-canvas.addEventListener('click', () => { if (!busy) setPlaying(!playing); });
+/* Comme des stories : toucher à gauche = retour, à droite = suivant, appui long = pause */
+let appui = 0, tenu = false, jouait = true;
+canvas.addEventListener('pointerdown', e => {
+  if (busy) return; tenu = false; clearTimeout(appui);
+  appui = setTimeout(() => { tenu = true; jouait = playing; setPlaying(false); }, 280);
+});
+function relache(e, tap) {
+  clearTimeout(appui); if (busy) return;
+  if (tenu) { tenu = false; setPlaying(jouait); return; }
+  if (!tap) return;
+  const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+  const tt = ((T % TOTAL) + TOTAL) % TOTAL, i = slideAt(tt);
+  if (x < 0.33) jump(tt - STARTS[i] > 1.2 ? i : (i - 1 + N) % N); else jump((i + 1) % N);
+}
+canvas.addEventListener('pointerup', e => relache(e, true));
+canvas.addEventListener('pointerleave', e => relache(e, false));
+canvas.addEventListener('pointercancel', e => relache(e, false));
+canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 /* Démarrage après chargement des polices */
 (async () => {
@@ -1244,15 +1452,18 @@ const PROMPTS = {
   fr: { intro: `Fais mon « Wrapped IA 2026 » façon Spotify Wrapped, en mode humour. Base-toi sur nos conversations passées et sur ce que tu sais de moi (mémoire, historique si tu y as accès).
 Les CHIFFRES doivent être au plus proche de la réalité : compte ou estime à partir de ce que tu vois vraiment (nombre de conversations, longueur des échanges, mots et demandes qui reviennent). Si tu n'as pas l'info, donne ta meilleure estimation réaliste, sans exagérer et sans te justifier.
 Les TEXTES, eux, sont drôles et piquants, mais tirés de mes vraies habitudes. Réponds UNIQUEMENT avec ce JSON rempli, en français, dans un bloc de code json :`,
-    ia: 'ton nom (Claude, ChatGPT, Gemini, Le Chat…)', fin: 'Les textes font 6 mots max.' },
+    ia: 'ton nom (Claude, ChatGPT, Gemini, Le Chat…)', fin: `Les textes font 6 mots max.
+top_5 = mes 5 sujets ou projets de l'année, du n°1 au n°5. phase_1, phase_2, phase_3 = mon année en 3 phases (janvier, été, décembre), chacune comme un surnom. age_ia = l'âge que je semble avoir d'après ma façon de t'écrire. jour_intense = la date de notre journée la plus chargée (ex. 14 mars), avec son nombre de messages et son sujet. heure_de_pointe = l'heure où je t'écris le plus (ex. 23 h). comparaison = une comparaison drôle mais crédible avec les autres utilisateurs (ex. « Tu dis merci plus que 94 % des gens »).` },
   en: { intro: `Make my "AI Wrapped 2026", Spotify Wrapped style, in a funny way. Use our past conversations and what you know about me (memory, chat history if you have access).
 The NUMBERS must be as close to reality as possible: count or estimate from what you actually see (number of chats, length of exchanges, recurring words and requests). If you don't have the info, give your best realistic estimate, without exaggerating and without explaining.
 The TEXTS should be funny and sharp, but based on my real habits. Reply ONLY with this filled-in JSON, in English, in a json code block:`,
-    ia: 'your name (Claude, ChatGPT, Gemini, Le Chat…)', fin: 'Texts are 6 words max.' },
+    ia: 'your name (Claude, ChatGPT, Gemini, Le Chat…)', fin: `Texts are 6 words max.
+top_5 = my 5 topics or projects of the year, from #1 to #5. phase_1, phase_2, phase_3 = my year in 3 phases (January, summer, December), each as a nickname. age_ia = how old I seem based on the way I write to you. jour_intense = the date of our busiest day (e.g. March 14), with its number of messages and its topic. heure_de_pointe = the hour I write to you the most (e.g. 11 PM). comparaison = a funny but believable comparison with other users (e.g. "You say thanks more than 94% of people").` },
   es: { intro: `Haz mi «Wrapped IA 2026» al estilo Spotify Wrapped, con humor. Básate en nuestras conversaciones pasadas y en lo que sabes de mí (memoria, historial si tienes acceso).
 Las CIFRAS deben ser lo más cercanas posible a la realidad: cuenta o estima a partir de lo que ves de verdad (número de conversaciones, duración de los intercambios, palabras y peticiones que se repiten). Si no tienes el dato, da tu mejor estimación realista, sin exagerar y sin justificarte.
 Los TEXTOS, en cambio, son divertidos y mordaces, pero sacados de mis hábitos reales. Responde ÚNICAMENTE con este JSON relleno, en español, en un bloque de código json:`,
-    ia: 'tu nombre (Claude, ChatGPT, Gemini, Le Chat…)', fin: 'Los textos tienen 6 palabras como máximo.' }
+    ia: 'tu nombre (Claude, ChatGPT, Gemini, Le Chat…)', fin: `Los textos tienen 6 palabras como máximo.
+top_5 = mis 5 temas o proyectos del año, del n.º 1 al n.º 5. phase_1, phase_2, phase_3 = mi año en 3 fases (enero, verano, diciembre), cada una como un apodo. age_ia = la edad que parezco tener por mi forma de escribirte. jour_intense = la fecha de nuestro día más intenso (ej. 14 de marzo), con su número de mensajes y su tema. heure_de_pointe = la hora en la que más te escribo (ej. 23 h). comparaison = una comparación divertida pero creíble con los demás usuarios (ej. «Dices gracias más que el 94 % de la gente»).` }
 };
 const PROMPT_JSON = ia => `{
  "ia": "${ia}",
@@ -1267,6 +1478,12 @@ const PROMPT_JSON = ia => `{
  "top_pourcent": "",
  "session_la_plus_longue": "",
  "plus_gros_revirement": "",
+ "heure_de_pointe": "",
+ "jour_intense": "", "jour_intense_nb": 0, "jour_intense_sujet": "",
+ "age_ia": 0, "age_ia_pourquoi": "",
+ "phase_1": "", "phase_2": "", "phase_3": "",
+ "top_5": ["", "", "", "", ""],
+ "comparaison": "",
  "vous_avez_raison_nb": 0,
  "heures_ensemble": 0,
  "mot_de_fin": ""
@@ -1274,6 +1491,7 @@ const PROMPT_JSON = ia => `{
 function promptTexte() { const p = PROMPTS[langue()]; return p.intro + '\n' + PROMPT_JSON(p.ia) + '\n' + p.fin; }
 const UI = {
   fr: {
+    style: 'Template', themes: { pop: 'Pop', neon: 'Néon nuit', retro: 'Rétro papier' }, son: 'Son', gen: ['On compte tes « stp »…', 'On mesure ta mauvaise foi…', 'On emballe ton année…'],
     pasteBtn: 'Coller', sheetH: 'Prompt copié ✓', sheetP: 'Ouvre ton IA, colle le prompt et envoie. Puis reviens ici avec sa réponse.', sheetClose: "Autre IA, je m'en occupe", ouvrir: n => `Ouvrir ${n}`, retour: 'Re ! Copie toute la réponse de ton IA, puis touche « Coller ».', collerRate: 'Collage refusé : appuie longuement dans la case et choisis Coller.',
     title: 'IA Wrapped 2026 · Apphéro 18/30', heroIA: 'Ton IA', heroP: "Ton année avec l'IA, façon Wrapped. Un prompt à coller dans ton IA, sa réponse à coller ici, et ta vidéo est prête. En mode humour.",
     h1: 'Copie le prompt', copy: 'Copier le prompt', copied: 'Prompt copié ✓', hint1: "Colle-le dans Claude (ou ChatGPT, Gemini…), dans une conversation où il te connaît bien. Elle répond avec tes stats de l'année.",
@@ -1288,7 +1506,7 @@ const UI = {
     tw: { autoriser: n => `${n} clics sur « Autoriser » sans lire`, mot: (m, n) => `« ${m} » écrit ${n} fois`, raison: n => `${n} « Vous avez tout à fait raison »`, heures: (n, ia) => `${n} h passées avec ${ia || 'mon IA'}`,
       titre: ia => `Mon Wrapped ${ia || 'IA'} 2026 est tombé 🎁`, fin: 'Fais le tien 👉' },
     recap: { mon: 'Mon', mot: 'Mot le plus utilisé', fois: 'fois', ordre: 'Top ordre', phrase: 'Phrase n°1', autoriser: '« Autoriser » sans lire', genre: "Genre de l'année", humeur: 'Humeur',
-      perso: 'Personnalité', top: 'Top', session: 'Session la plus longue', revirement: 'Plus gros revirement', raison: '« Vous avez raison »', heures: 'Heures ensemble' },
+      perso: 'Personnalité', top: 'Top', session: 'Session la plus longue', revirement: 'Plus gros revirement', top1: "N°1 de l'année", age: 'Âge IA', raison: '« Vous avez raison »', heures: 'Heures ensemble' },
     partagee: 'Image partagée.', annule: 'Partage annulé.', jpgOk: ko => `Image JPG téléchargée (1080 × 1920, ${ko} Ko).`, jpgKo: 'Export JPG impossible : ',
     noRec: 'Ce navigateur ne sait pas enregistrer la vidéo. Essaie Chrome, Edge, Firefox ou Safari récent, ou prends le GIF.', noFmt: 'Aucun format vidéo disponible sur ce navigateur.',
     rec: (ext, d) => `Enregistrement en ${ext}… garde cet onglet ouvert et visible (${d}).`, recOk: (ext, mo) => `Vidéo ${ext} téléchargée (${mo} Mo).`, webm: ' Ton navigateur ne propose pas le MP4 : fichier WebM.',
@@ -1297,6 +1515,7 @@ const UI = {
     htmlKo: 'Export HTML impossible : ', htmlCredit: 'Parodie. Fait avec', mo: 'Mo', gifNet: 'gif.js introuvable (connexion ?)'
   },
   en: {
+    style: 'Template', themes: { pop: 'Pop', neon: 'Neon night', retro: 'Retro paper' }, son: 'Sound', gen: ['Counting your "pls"…', 'Measuring your bad faith…', 'Wrapping up your year…'],
     pasteBtn: 'Paste', sheetH: 'Prompt copied ✓', sheetP: 'Open your AI, paste the prompt and send it. Then come back here with its answer.', sheetClose: "Another AI, I've got it", ouvrir: n => `Open ${n}`, retour: 'Welcome back! Copy the whole answer from your AI, then tap “Paste”.', collerRate: 'Paste blocked: long-press in the box and choose Paste.',
     title: 'AI Wrapped 2026 · Apphéro 18/30', heroIA: 'Your AI', heroP: 'Your year with AI, Wrapped style. A prompt to paste into your AI, its answer to paste here, and your video is ready. Just for fun.',
     h1: 'Copy the prompt', copy: 'Copy the prompt', copied: 'Prompt copied ✓', hint1: 'Paste it into Claude (or ChatGPT, Gemini…), in a chat where it knows you well. It answers with your stats of the year.',
@@ -1311,7 +1530,7 @@ const UI = {
     tw: { autoriser: n => `${n} clicks on "Allow" without reading`, mot: (m, n) => `"${m}" typed ${n} times`, raison: n => `${n} "You're absolutely right!"`, heures: (n, ia) => `${n} hours with ${ia || 'my AI'}`,
       titre: ia => `My ${ia || 'AI'} Wrapped 2026 is here 🎁`, fin: 'Make yours 👉' },
     recap: { mon: 'My', mot: 'Most used word', fois: 'times', ordre: 'Top command', phrase: '#1 phrase', autoriser: '"Allow" without reading', genre: 'Genre of the year', humeur: 'Mood',
-      perso: 'Personality', top: 'Top', session: 'Longest session', revirement: 'Biggest U-turn', raison: '"You\'re absolutely right"', heures: 'Hours together' },
+      perso: 'Personality', top: 'Top', session: 'Longest session', revirement: 'Biggest U-turn', top1: '#1 of the year', age: 'AI age', raison: '"You\'re absolutely right"', heures: 'Hours together' },
     partagee: 'Image shared.', annule: 'Sharing cancelled.', jpgOk: ko => `JPG image downloaded (1080 × 1920, ${ko} KB).`, jpgKo: 'JPG export failed: ',
     noRec: "This browser can't record video. Try a recent Chrome, Edge, Firefox or Safari, or use the GIF.", noFmt: 'No video format available in this browser.',
     rec: (ext, d) => `Recording ${ext}… keep this tab open and visible (${d}).`, recOk: (ext, mo) => `${ext} video downloaded (${mo} MB).`, webm: " Your browser doesn't offer MP4: WebM file.",
@@ -1320,6 +1539,7 @@ const UI = {
     htmlKo: 'HTML export failed: ', htmlCredit: 'Parody. Made with', mo: 'MB', gifNet: 'gif.js not found (connection?)'
   },
   es: {
+    style: 'Plantilla', themes: { pop: 'Pop', neon: 'Neón noche', retro: 'Retro papel' }, son: 'Sonido', gen: ['Contando tus «porfa»…', 'Midiendo tu mala fe…', 'Envolviendo tu año…'],
     pasteBtn: 'Pegar', sheetH: 'Prompt copiado ✓', sheetP: 'Abre tu IA, pega el prompt y envíalo. Luego vuelve aquí con su respuesta.', sheetClose: 'Otra IA, yo me encargo', ouvrir: n => `Abrir ${n}`, retour: '¡Hola de nuevo! Copia toda la respuesta de tu IA y toca «Pegar».', collerRate: 'Pegado bloqueado: mantén pulsado en el cuadro y elige Pegar.',
     title: 'IA Wrapped 2026 · Apphéro 18/30', heroIA: 'Tu IA', heroP: 'Tu año con la IA, al estilo Wrapped. Un prompt para pegar en tu IA, su respuesta para pegar aquí, y tu vídeo está listo. En plan humor.',
     h1: 'Copia el prompt', copy: 'Copiar el prompt', copied: 'Prompt copiado ✓', hint1: 'Pégalo en Claude (o ChatGPT, Gemini…), en una conversación donde te conozca bien. Te responde con tus estadísticas del año.',
@@ -1334,7 +1554,7 @@ const UI = {
     tw: { autoriser: n => `${n} clics en «Permitir» sin leer`, mot: (m, n) => `«${m}» escrito ${n} veces`, raison: n => `${n} «Tienes toda la razón»`, heures: (n, ia) => `${n} h con ${ia || 'mi IA'}`,
       titre: ia => `Ya salió mi Wrapped ${ia || 'IA'} 2026 🎁`, fin: 'Haz el tuyo 👉' },
     recap: { mon: 'Mi', mot: 'Palabra más usada', fois: 'veces', ordre: 'Orden estrella', phrase: 'Frase n.º 1', autoriser: '«Permitir» sin leer', genre: 'Género del año', humeur: 'Estado de ánimo',
-      perso: 'Personalidad', top: 'Top', session: 'Sesión más larga', revirement: 'Mayor cambio de opinión', raison: '«Tienes toda la razón»', heures: 'Horas juntos' },
+      perso: 'Personalidad', top: 'Top', session: 'Sesión más larga', revirement: 'Mayor cambio de opinión', top1: 'N.º 1 del año', age: 'Edad IA', raison: '«Tienes toda la razón»', heures: 'Horas juntos' },
     partagee: 'Imagen compartida.', annule: 'Compartir cancelado.', jpgOk: ko => `Imagen JPG descargada (1080 × 1920, ${ko} KB).`, jpgKo: 'No se pudo exportar el JPG: ',
     noRec: 'Este navegador no puede grabar vídeo. Prueba Chrome, Edge, Firefox o Safari recientes, o usa el GIF.', noFmt: 'Ningún formato de vídeo disponible en este navegador.',
     rec: (ext, d) => `Grabando en ${ext}… deja esta pestaña abierta y visible (${d}).`, recOk: (ext, mo) => `Vídeo ${ext} descargado (${mo} MB).`, webm: ' Tu navegador no ofrece MP4: archivo WebM.',
@@ -1363,18 +1583,29 @@ const DEMO_FR = {
   plus_gros_revirement: 'en fait remets comme avant',
   vous_avez_raison_nb: 3291,
   heures_ensemble: 1247,
-  mot_de_fin: "Merci d'avoir été mon humain le plus stressé de 2026"
+  mot_de_fin: "Merci d'avoir été mon humain le plus stressé de 2026",
+  heure_de_pointe: '23 h', jour_intense: '16 novembre', jour_intense_nb: 386, jour_intense_sujet: 'la mise en ligne du site',
+  age_ia: 52, age_ia_pourquoi: 'Tu écris « stp » mais en MAJUSCULES',
+  phase_1: 'Le curieux poli', phase_2: 'Le chef de chantier', phase_3: "L'insomniaque à 30 apps",
+  top_5: 'Apphéro | Bugs en prod | Couleurs de boutons | Vidéos pour X | Mails à Cloudflare',
+  comparaison: 'Tu codes après minuit plus que 97 % des gens'
 };
 const DEMOS = {
   fr: DEMO_FR,
   en: { ...DEMO_FR, mot_le_plus_utilise: 'fix', top_ordre: 'FASTER', phrase_numero_1: "it doesn't work", genre_annee: 'Panic in prod',
     humeur: 'why did you touch that??', personnalite: 'The Site Foreman', personnalite_desc: 'You give orders. You rarely read the answers.',
     top_pourcent: '0.1% of people who type in ALL CAPS at 2 a.m.', session_la_plus_longue: '6 h to change one color',
-    plus_gros_revirement: 'actually put it back', mot_de_fin: 'Thanks for being my most stressed human of 2026' },
+    plus_gros_revirement: 'actually put it back', mot_de_fin: 'Thanks for being my most stressed human of 2026',
+    heure_de_pointe: '11 PM', jour_intense: 'November 16', jour_intense_sujet: 'launching the website', age_ia_pourquoi: 'You type "pls" but in ALL CAPS',
+    phase_1: 'The Polite Newbie', phase_2: 'The Site Foreman', phase_3: 'The 30-App Insomniac',
+    top_5: 'Apphéro | Prod bugs | Button colors | Videos for X | Emails to Cloudflare', comparaison: 'You code after midnight more than 97% of people' },
   es: { ...DEMO_FR, mot_le_plus_utilise: 'corrige', top_ordre: 'MÁS RÁPIDO', phrase_numero_1: 'no funciona', genre_annee: 'Pánico en producción',
     humeur: '¿¡por qué tocaste eso!?', personnalite: 'El Jefe de obra', personnalite_desc: 'Das órdenes. Casi nunca lees las respuestas.',
     top_pourcent: '0,1 % de quienes escriben en MAYÚSCULAS a las 2 de la mañana', session_la_plus_longue: '6 h para cambiar un color',
-    plus_gros_revirement: 'mejor déjalo como estaba', mot_de_fin: 'Gracias por ser mi humano más estresado de 2026' }
+    plus_gros_revirement: 'mejor déjalo como estaba', mot_de_fin: 'Gracias por ser mi humano más estresado de 2026',
+    heure_de_pointe: '23 h', jour_intense: '16 de noviembre', jour_intense_sujet: 'el lanzamiento de la web', age_ia_pourquoi: 'Escribes «porfa» pero en MAYÚSCULAS',
+    phase_1: 'El curioso educado', phase_2: 'El jefe de obra', phase_3: 'El insomne de 30 apps',
+    top_5: 'Apphéro | Bugs en prod | Colores de botones | Vídeos para X | Correos a Cloudflare', comparaison: 'Programas después de medianoche más que el 97 % de la gente' }
 };
 
 
@@ -1395,7 +1626,10 @@ const CHAMPS = [
   ['plus_gros_revirement', 'Ton plus gros revirement', 10, 't'],
   ['vous_avez_raison_nb', '« Vous avez tout à fait raison »', 11, 'n'],
   ['heures_ensemble', 'Heures passées ensemble', 12, 'n'],
-  ['mot_de_fin', 'Le mot de la fin', 12, 't', 'full']
+  ['mot_de_fin', 'Le mot de la fin', 12, 't', 'full'],
+  ['heure_de_pointe', '', 0, 't'], ['jour_intense', '', 0, 't'], ['jour_intense_nb', '', 0, 'n'], ['jour_intense_sujet', '', 0, 't'],
+  ['age_ia', '', 0, 'n'], ['age_ia_pourquoi', '', 0, 't'], ['phase_1', '', 0, 't'], ['phase_2', '', 0, 't'], ['phase_3', '', 0, 't'],
+  ['top_5', '', 0, 'l'], ['comparaison', '', 0, 't']
 ];
 const IAS = Object.keys(LOGOS);
 const GEM = '<defs><linearGradient id="gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4796E3"/><stop offset=".5" stop-color="#9177C7"/><stop offset="1" stop-color="#CA6673"/></linearGradient></defs>';
@@ -1419,6 +1653,7 @@ function remplir(src) {
     let v = src[k]; if (v === undefined || v === null) v = '';
     const champ = CHAMPS.find(c => c[0] === k);
     if (champ && champ[3] === 'n') v = enChiffres(v);
+    else if (champ && champ[3] === 'l') v = (Array.isArray(v) ? v.map(x => x && typeof x === 'object' ? Object.values(x).join(' ') : String(x ?? '')).filter(x => x.trim()).join(' | ') : String(v)).replace(/\s+/g, ' ').trim().slice(0, 230);
     else v = String(v).replace(/\s+/g, ' ').trim().slice(0, k === 'ia' ? 30 : LIMITE);
     data[k] = v;
   }
@@ -1468,17 +1703,95 @@ function lire() {
   if (!raw.trim()) { flash(ui('vide'), false); return; }
   const o = extraire(raw);
   const res = {}; let n = 0;
-  if (o) for (const [k, v] of Object.entries(o)) { const nk = normCle(k); if (CLES.includes(nk) && (typeof v !== 'object' || v === null)) { if (nk === 'ia') { res.ia = nomIA(v); continue; } res[nk] = v; n++; } }
+  if (o) for (const [k, v] of Object.entries(o)) { const nk = normCle(k); if (CLES.includes(nk) && (typeof v !== 'object' || v === null || Array.isArray(v))) { if (nk === 'ia') { res.ia = nomIA(v); continue; } res[nk] = v; n++; } }
   if (!n) { flash(ui('rate'), false); return; }
   if (!res.ia) res.ia = '';
   remplir(res); demoActif = false; T = 0;
-  flash(ui('pret')(res.ia), true);
+  flash(ui('pret')(res.ia), true); generer();
   $('paste').blur();
   if (window.matchMedia('(max-width:900px)').matches) setTimeout(() => $('step3').scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
 }
 $('read').onclick = lire;
+
+/* --- Faux chargement façon Wrapped (≈ 1,5 s) --- */
+let genEnCours = 0;
+function generer() {
+  const g = $('gen'), fill = $('genFill'), pc = $('genP'), tx = $('genT'), msgs = ui('gen');
+  const id = ++genEnCours, dur = 1500, t0 = performance.now();
+  setPlaying(false); T = 0; g.classList.add('on'); fill.style.width = '0%';
+  const etape = now => {
+    if (id !== genEnCours) return;
+    const x = Math.min(1, (now - t0) / dur);
+    const p = x < 0.45 ? x / 0.45 * 0.62 : x < 0.6 ? 0.62 + (x - 0.45) / 0.15 * 0.06 : 0.68 + (1 - Math.pow(1 - (x - 0.6) / 0.4, 2)) * 0.32;
+    fill.style.width = (p * 100).toFixed(1) + '%'; pc.textContent = Math.round(p * 100) + (langue() === 'en' ? '%' : ' %');
+    tx.textContent = msgs[Math.min(2, Math.floor(x * 3))];
+    if (x < 1) requestAnimationFrame(etape);
+    else setTimeout(() => { if (id !== genEnCours) return; g.classList.remove('on'); T = 0; setPlaying(true);
+      const st = document.querySelector('.stage'); st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop'); }, 220);
+  };
+  requestAnimationFrame(etape);
+}
+
+/* --- Templates --- */
+function majBoutonsTheme() {
+  const t = themeCourant(), th = ui('themes');
+  document.querySelectorAll('#themes button').forEach(b => { b.textContent = th[b.dataset.theme]; b.setAttribute('aria-pressed', String(b.dataset.theme === t)); });
+}
+document.querySelectorAll('#themes button').forEach(b => b.onclick = () => { data.theme = b.dataset.theme; sauver(); majBoutonsTheme(); if (!playing) drawFrame(T); });
+
+/* --- Musique de fond : petite boucle pop jouée en direct (Web Audio), aussi dans la vidéo --- */
+const Musique = (() => {
+  let ac = null, comp, master, out, bruit, on = false, h0 = 0, pas = 0, dest = null, source = null, minuteur = 0;
+  const BPM = 118, P = 60 / BPM / 4;
+  const ACC = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], BASSE = [33, 29, 36, 31];
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  function init() {
+    if (ac) return true;
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
+    comp = ac.createDynamicsCompressor(); master = ac.createGain(); master.gain.value = 0.5; master.connect(comp);
+    out = ac.createGain(); out.gain.value = 0; comp.connect(out); out.connect(ac.destination);
+    bruit = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = bruit.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    minuteur = setInterval(planifier, 25); return true;
+  }
+  function env(t, g, a, d, v) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+  function osc(type, f, t, d, v, filtre) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+    let n = o; if (filtre) { const bq = ac.createBiquadFilter(); bq.type = 'lowpass'; bq.frequency.value = filtre; bq.Q.value = 3; o.connect(bq); n = bq; }
+    n.connect(g); g.connect(master); env(t, g, 0.005, d, v); o.start(t); o.stop(t + d + 0.05); return o;
+  }
+  function souffle(t, type, f, d, v) {
+    const s = ac.createBufferSource(), bq = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = bruit; bq.type = type; bq.frequency.value = f;
+    s.connect(bq); bq.connect(g); g.connect(master); env(t, g, 0.002, d, v); s.start(t); s.stop(t + d + 0.05);
+  }
+  function note(n, t) {
+    const bar = Math.floor(n / 16) % 4, st = n % 16, sec = Math.floor(n / 64) % 4;
+    if (st % 4 === 0) { const o = osc('sine', 150, t, 0.28, 0.9); o.frequency.exponentialRampToValueAtTime(42, t + 0.12); }
+    if (st === 4 || st === 12) { souffle(t, 'bandpass', 1800, 0.16, 0.5); osc('triangle', 190, t, 0.08, 0.25); }
+    if (st % 2 === 1 || st % 4 === 2) souffle(t, 'highpass', 8000, st % 4 === 2 ? 0.07 : 0.03, st % 4 === 2 ? 0.16 : 0.07);
+    if (st % 2 === 0) osc('sawtooth', mtof(BASSE[bar] + (st % 4 === 2 ? 12 : 0)), t, P * 1.5, 0.22, 700);
+    if (st % 4 === 2) ACC[bar].forEach(m => osc('square', mtof(m), t, 0.16, 0.045, 2400));
+    if (sec % 2 === 1 && st % 2 === 0) osc('triangle', mtof(ACC[bar][(st / 2) % 3] + 12 + (st >= 8 ? 12 : 0)), t, 0.14, 0.1);
+  }
+  function planifier() {
+    if (!ac) return;
+    const enreg = !!source, actif = enreg || (on && playing);
+    if (!actif) { h0 = -1; return; }
+    const tl = enreg ? source() : T, now = ac.currentTime;
+    if (h0 < 0 || Math.abs((now - h0) - tl) > 0.25) { h0 = now - tl; pas = Math.ceil(tl / P); }
+    master.gain.setTargetAtTime(tl > TOTAL - 1.2 ? 0.0001 : 0.5, now, 0.2);
+    while (h0 + pas * P < now + 0.12) { const t = h0 + pas * P; if (t >= now - 0.01) note(pas, t); pas++; }
+  }
+  return {
+    get on() { return on; },
+    basculer() { if (!init()) return false; ac.resume(); on = !on; out.gain.setTargetAtTime(on ? 1 : 0, ac.currentTime, 0.05); h0 = -1; return on; },
+    enregistrer(src) { if (!init()) return null; ac.resume(); dest = ac.createMediaStreamDestination(); comp.connect(dest); source = src; h0 = -1; return dest.stream.getAudioTracks()[0] || null; },
+    arreter() { if (dest) { try { comp.disconnect(dest); } catch (e) {} } dest = null; source = null; h0 = -1; }
+  };
+})();
+function majSon() { const b = $('son'); b.textContent = (Musique.on ? '🔊 ' : '🔇 ') + ui('son'); b.setAttribute('aria-pressed', String(Musique.on)); }
+$('son').onclick = () => { Musique.basculer(); majSon(); };
 $('paste').addEventListener('paste', () => setTimeout(lire, 30));
-$('demo').onclick = () => { remplir(DEMOS[langue()]); demoActif = true; T = 0; flash(ui('exemple'), true); };
+$('demo').onclick = () => { remplir(DEMOS[langue()]); demoActif = true; T = 0; flash(ui('exemple'), true); generer(); };
 
 /* --- Presse-papier --- */
 async function copier(t) {
@@ -1572,6 +1885,7 @@ function tuile(c, x, y, w, h, fond, encre, label, valeur, rot) {
   c.restore();
 }
 function drawRecap(c) {
+  majTheme();
   c.save(); c.textBaseline = 'middle';
   bg(c, 1.7, 1, { bg: C.violet, blobs: [C.pink, C.blue, C.orange, C.pink], shapes: [C.yellow, C.green, C.pink, '#fff'], n: 8, shapeAlpha: 0.35 });
   confettiRain(c, 1.3, 11, 14);
@@ -1589,11 +1903,11 @@ function drawRecap(c) {
     [C.pink, C.black, R.phrase, txt('phrase_numero_1')],
     [C.blue, '#fff', R.autoriser, fmt(num('autoriser_sans_lire_nb'))],
     [C.orange, C.black, R.genre, txt('genre_annee')],
-    [C.yellow, C.black, R.humeur, txt('humeur')],
+    [C.yellow, C.black, R.age, fmt(num('age_ia')) + ' ' + tr('ans')],
     ['#FFFFFF', C.black, R.perso, txt('personnalite')],
     [C.black, C.yellow, R.top + ' ' + pc.big.replace(NB, ' '), pc.rest],
     ['#1C22A8', '#fff', R.session, se.big + ' ' + se.rest],
-    [C.claude, C.black, R.revirement, txt('plus_gros_revirement')],
+    [C.claude, C.black, R.top1, top5()[0]],
     [C.green, C.black, R.raison, fmt(num('vous_avez_raison_nb')) + ' ' + R.fois],
     [C.pink, C.black, R.heures, fmt(num('heures_ensemble')) + ' h']
   ];
@@ -1608,6 +1922,7 @@ function drawRecap(c) {
   if (ps) { const fs = fit(c, ps, 520, 30); setFont(c, fs, 900); const w = c.measureText(ps).width; c.fillStyle = '#fff'; rrect(c, 360 - w / 2 - 22, 1196 - 26, w + 44, 52, 26); c.fill(); c.fillStyle = C.black; c.fillText(ps, 360, 1197); }
   c.globalAlpha = 0.75; setFont(c, 19, 800); c.fillStyle = '#fff'; c.fillText(tr('signature'), 360, 1258); c.globalAlpha = 1;
   c.restore();
+  themeFx(c);
   grain(c, 0.3);
 }
 async function exporterJpg() {
@@ -1638,7 +1953,12 @@ btnMp4.onclick = async () => {
   try {
     drawFrame(0);
     const stream = canvas.captureStream(30);
-    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 16000000 });
+    /* Son seulement en AAC (MP4) ou en WebM : l'Opus dans un MP4 est refusé par X et Instagram */
+    let el = 0, mimeA = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.640028,mp4a.40.2'].find(m => MediaRecorder.isTypeSupported(m))
+      || (mime.startsWith('video/webm') ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus'].find(m => MediaRecorder.isTypeSupported(m)) : null);
+    const piste = mimeA ? Musique.enregistrer(() => el) : null;
+    if (piste) stream.addTrack(piste); else mimeA = mime;
+    const rec = new MediaRecorder(stream, { mimeType: mimeA, videoBitsPerSecond: 16000000 });
     const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     const stopped = new Promise(r => rec.onstop = r);
     rec.start(250);
@@ -1646,7 +1966,7 @@ btnMp4.onclick = async () => {
       let t0 = 0;
       function step(now) {
         if (!t0) t0 = now;
-        const el = (now - t0) / 1000;
+        el = (now - t0) / 1000;
         if (el >= TOTAL) { drawFrame(0); res(); return; }
         drawFrame(el); updateBars(el); setProgress(el / TOTAL);
         requestAnimationFrame(step);
@@ -1654,11 +1974,11 @@ btnMp4.onclick = async () => {
       requestAnimationFrame(step);
     });
     await new Promise(r => setTimeout(r, 120));
-    rec.stop(); await stopped; stream.getTracks().forEach(tr => tr.stop());
+    rec.stop(); await stopped; stream.getTracks().forEach(tr => tr.stop()); Musique.arreter();
     const blob = new Blob(chunks, { type: mime.split(';')[0] });
     download(blob, nomFichier(ext));
     msg.textContent = ui('recOk')(ext.toUpperCase(), decimal(blob.size / 1048576)) + (ext === 'webm' ? ui('webm') : '');
-  } catch (e) { msg.textContent = ui('recKo') + e.message; }
+  } catch (e) { msg.textContent = ui('recKo') + e.message; Musique.arreter(); }
   setProgress(null); busy = false; lock(false); T = 0;
 };
 function fmtSec(s) { return String(Math.round(s * 10) / 10).replace('.', tr('dec')) + NB + 's'; }
@@ -1745,7 +2065,7 @@ btnHtml.onclick = async () => {
   lock(true); msg.textContent = ui('htmlPrep');
   try {
     const police = await policeEmbarquee();
-    const propres = { lang: langue() }; for (const k of CLES) if (data[k] !== undefined && data[k] !== '') propres[k] = data[k];
+    const propres = { lang: langue(), theme: themeCourant() }; for (const k of CLES) if (data[k] !== undefined && data[k] !== '') propres[k] = data[k];
     const json = JSON.stringify(propres, null, 1).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, ch => '\\u' + ch.charCodeAt(0).toString(16));
     const titre = `Wrapped ${iaNom() || tr('ia')} 2026` + (txt('pseudo') ? ' · ' + txt('pseudo') : '');
     const esc = s => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -1803,7 +2123,7 @@ function appliquerLangue(l, garder) {
   canvas.setAttribute('aria-label', ui('canvas'));
   $('promptTxt').textContent = promptTexte();
   document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
-  setPlaying(playing);
+  setPlaying(playing); majBoutonsTheme(); majSon();
   if (garder) { try { localStorage.setItem(LANG_KEY, l); } catch (e) {} }
   if (demoActif && avant !== l) remplir(DEMOS[l]);
 }
@@ -1814,7 +2134,7 @@ appliquerLangue(langueDepart(), false);
 (function init() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
-  if (saved && typeof saved === 'object') { remplir(saved); flash(ui('revenu'), true); }
+  if (saved && typeof saved === 'object') { remplir(saved); if (THEMES[saved.theme]) data.theme = saved.theme; majBoutonsTheme(); flash(ui('revenu'), true); }
   else { remplir(DEMOS[langue()]); demoActif = true; }
 })();
 </script>
