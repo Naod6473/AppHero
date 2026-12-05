@@ -16,6 +16,6 @@ Jour 18/30 du défi [Apphéro](https://apphero.cloud), sortie le samedi 5 décem
 - Tout est dessiné dans un canvas 720 × 1280 par `drawFrame(t)`, à partir de l'objet `data` : on peut rejouer n'importe quel instant.
 - La vidéo : `canvas.captureStream(30)` + `MediaRecorder`, une boucle exacte. Le GIF : gif.js, worker chargé en Blob, sans tramage.
 - L'export HTML réutilise le moteur de la page (le script `#engine`) avec tes données et la police embarquée : il marche hors ligne.
-- Rien n'est envoyé : ton dernier Wrapped reste dans ton navigateur (localStorage).
+- Ton dernier Wrapped est gardé sur ton appareil (localStorage) pour le retrouver.
 
 Parodie, aucun lien avec Spotify ni avec une IA.
