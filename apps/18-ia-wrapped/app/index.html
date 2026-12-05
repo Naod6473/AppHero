@@ -133,25 +133,22 @@
       <section class="card s1" aria-labelledby="h1">
         <div class="step-h"><span class="num">1</span><h2 id="h1">Copie le prompt</h2></div>
         <button class="big" id="copyPrompt" type="button">Copier le prompt</button>
-        <p class="hint" style="margin:14px 0 0">Colle-le dans Claude (ou ChatGPT, Gemini…), dans une conversation où il te connaît bien. Il répond avec tes stats, en JSON.</p>
+        <p class="hint" style="margin:14px 0 0">Colle-le dans Claude (ou ChatGPT, Gemini…), dans une conversation où il te connaît bien. Elle répond avec tes stats de l'année.</p>
         <div class="ais" id="ais" aria-hidden="true"></div>
         <details><summary>Voir le prompt</summary><pre id="promptTxt"></pre></details>
       </section>
 
       <section class="card s2" aria-labelledby="h2">
         <div class="step-h"><span class="num">2</span><h2 id="h2">Colle le résultat</h2></div>
-        <p class="hint">Colle toute la réponse de l'IA, même avec du texte autour : on trouve le JSON tout seul.</p>
+        <p class="hint">Colle toute la réponse de ton IA ici. Ton Wrapped se crée tout seul.</p>
         <label class="sr" for="paste">Réponse de l'IA</label>
         <textarea id="paste" placeholder="```json&#10;{ &quot;pseudo&quot;: &quot;…&quot;, &quot;mot_le_plus_utilise&quot;: &quot;…&quot; }&#10;```" spellcheck="false"></textarea>
         <div class="row">
           <button class="pink" id="read" type="button">Lire la réponse</button>
           <button class="ghost small" id="demo" type="button">Exemple</button>
-          <button class="ghost small" id="clear" type="button">Tout vider</button>
         </div>
         <div class="flash" id="flash" role="status" aria-live="polite"></div>
 
-        <div class="formtitle"><h3>Tes stats (modifiables)</h3><span class="hint" style="margin:0;font-size:13px">Vide = une valeur drôle par défaut.</span></div>
-        <div class="form" id="form"></div>
       </section>
     </div>
 
@@ -440,20 +437,8 @@ function mascot(c, x, y, s, lt, mood = 'happy', o = {}) {
   c.translate(0, by);
   c.rotate((o.tilt || 0) + Math.sin(lt * 3.1) * 0.07);
   c.scale(pin * (1 + 0.045 * Math.sin(lt * 10)), pin * (1 - 0.045 * Math.sin(lt * 10)));
-  // rayons : triangles arrondis (soleil)
-  const n = 12, spin = lt * (o.spin ?? 0.5);
-  c.fillStyle = C.claude; c.strokeStyle = C.claude; c.lineJoin = 'round'; c.lineWidth = s * 0.14;
-  for (let i = 0; i < n; i++) {
-    const a = spin + i * TAU / n; const len = s * ((i % 2 ? 1.32 : 1.6) + 0.1 * Math.sin(lt * 7 + i * 1.9));
-    const hw = (i % 2 ? 0.2 : 0.26);
-    c.beginPath();
-    c.moveTo(Math.cos(a - hw) * s * 0.85, Math.sin(a - hw) * s * 0.85);
-    c.lineTo(Math.cos(a) * len, Math.sin(a) * len);
-    c.lineTo(Math.cos(a + hw) * s * 0.85, Math.sin(a + hw) * s * 0.85);
-    c.closePath(); c.fill(); c.stroke();
-  }
-  c.fillStyle = 'rgba(0,0,0,0.18)'; c.beginPath(); c.arc(s * 0.06, s * 0.08, s, 0, TAU); c.fill();
-  c.fillStyle = C.claude; c.beginPath(); c.arc(0, 0, s, 0, TAU); c.fill();
+  const st = styleIA();
+  corps(c, s, lt, o, st);
   c.fillStyle = 'rgba(255,255,255,0.22)'; c.beginPath(); c.ellipse(-s * 0.36, -s * 0.48, s * 0.3, s * 0.16, -0.5, 0, TAU); c.fill();
   c.fillStyle = 'rgba(255,79,216,0.45)';
   c.beginPath(); c.ellipse(-s * 0.56, s * 0.24, s * 0.16, s * 0.1, 0, 0, TAU); c.fill();
@@ -475,7 +460,7 @@ function mascot(c, x, y, s, lt, mood = 'happy', o = {}) {
       c.lineWidth = s * 0.05; c.beginPath(); c.arc(cx, ey, s * 0.17, 0, TAU); c.stroke(); c.lineWidth = s * 0.09;
       const a = -Math.PI / 2 + Math.sin(lt * 3.2) * 1.1;
       c.fillStyle = ink; c.beginPath(); c.arc(cx + Math.cos(a) * s * 0.09, ey + Math.sin(a) * s * 0.09, s * 0.07, 0, TAU); c.fill();
-      c.fillStyle = C.claude; c.fillRect(cx - s * 0.2, ey + s * 0.06, s * 0.4, s * 0.14);
+      c.fillStyle = st.solid; c.fillRect(cx - s * 0.2, ey + s * 0.06, s * 0.4, s * 0.14);
       c.beginPath(); c.moveTo(cx - s * 0.18, ey + s * 0.07); c.lineTo(cx + s * 0.18, ey + s * 0.07); c.stroke();
     } else if (mood === 'tired') {
       c.beginPath(); c.ellipse(cx, ey + s * 0.02, s * 0.11, s * 0.08, 0, 0, Math.PI); c.fill();
@@ -727,6 +712,108 @@ function session() {
 }
 function dernierMot(s) { const w = s.split(' ').map(x => x.replace(/[.,!?;:«»"'()]/g, '')).filter(Boolean); return w[w.length - 1] || ''; }
 
+/* Logos officiels (tracés Simple Icons, CC0) */
+const LOGOS = {"Claude": {"c": "#D97757", "d": "m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"}, "ChatGPT": {"c": "#FFFFFF", "d": "M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"}, "Gemini": {"c": "url(#gem)", "d": "M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"}, "Le Chat": {"c": "#FA520F", "d": "M17.143 3.429v3.428h-3.429v3.429h-3.428V6.857H6.857V3.43H3.43v13.714H0v3.428h10.286v-3.428H6.857v-3.429h3.429v3.429h3.429v-3.429h3.428v3.429h-3.428v3.428H24v-3.428h-3.43V3.429z"}, "Perplexity": {"c": "#1FB8CD", "d": "M22.3977 7.0896h-2.3106V.0676l-7.5094 6.3542V.1577h-1.1554v6.1966L4.4904 0v7.0896H1.6023v10.3976h2.8882V24l6.932-6.3591v6.2005h1.1554v-6.0469l6.9318 6.1807v-6.4879h2.8882V7.0896zm-3.4657-4.531v4.531h-5.355l5.355-4.531zm-13.2862.0676 4.8691 4.4634H5.6458V2.6262zM2.7576 16.332V8.245h7.8476l-6.1149 6.1147v1.9723H2.7576zm2.8882 5.0404v-3.8852h.0001v-2.6488l5.7763-5.7764v7.0111l-5.7764 5.2993zm12.7086.0248-5.7766-5.1509V9.0618l5.7766 5.7766v6.5588zm2.8882-5.0652h-1.733v-1.9723L13.3948 8.245h7.8478v8.087z"}};
+
+/* Mascotte par IA : même animation, forme et couleurs de l'IA */
+const MISTRAL = ['#FFD800', '#FFAF00', '#FF8205', '#FA500F', '#E10500'];
+const STYLES = {
+  Claude: { k: 'sun', fill: C.claude, solid: C.claude },
+  ChatGPT: { k: 'knot', fill: '#10A37F', ray: '#0B7F62', solid: '#10A37F' },
+  Gemini: { k: 'sparkle', fill: 'gem', solid: '#7C83D6' },
+  'Le Chat': { k: 'cat', fill: '#FA520F', ray: '#FFAF00', solid: '#FA520F' },
+  Perplexity: { k: 'perp', fill: '#1FB8CD', ray: '#0E7F8F', solid: '#1FB8CD' },
+  Copilot: { k: 'knot', fill: '#2B88D8', ray: '#7E4FD6', solid: '#2B88D8' },
+  Grok: { k: 'perp', fill: '#2A2A2E', ray: '#FFFFFF', solid: '#2A2A2E' }
+};
+const STYLE_IA = { k: 'bot', fill: '#9B6BFF', ray: C.yellow, solid: '#9B6BFF' };
+function styleIA() { return STYLES[iaNom()] || STYLE_IA; }
+function remplissage(c, st, s) {
+  if (st.fill !== 'gem') return st.fill;
+  const g = c.createLinearGradient(-s * 1.6, -s * 1.6, s * 1.6, s * 1.6);
+  g.addColorStop(0, '#4796E3'); g.addColorStop(0.5, '#9177C7'); g.addColorStop(1, '#CA6673'); return g;
+}
+function corps(c, s, lt, o, st) {
+  const spin = lt * (o.spin ?? 0.5), f = remplissage(c, st, s);
+  c.lineJoin = 'round';
+  if (st.k === 'sun') {
+    const n = 12;
+    c.fillStyle = f; c.strokeStyle = f; c.lineWidth = s * 0.14;
+    for (let i = 0; i < n; i++) {
+      const a = spin + i * TAU / n; const len = s * ((i % 2 ? 1.32 : 1.6) + 0.1 * Math.sin(lt * 7 + i * 1.9));
+      const hw = (i % 2 ? 0.2 : 0.26);
+      c.beginPath();
+      c.moveTo(Math.cos(a - hw) * s * 0.85, Math.sin(a - hw) * s * 0.85);
+      c.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+      c.lineTo(Math.cos(a + hw) * s * 0.85, Math.sin(a + hw) * s * 0.85);
+      c.closePath(); c.fill(); c.stroke();
+    }
+  } else if (st.k === 'knot') {
+    c.fillStyle = st.ray;
+    for (let i = 0; i < 6; i++) {
+      const a = spin * 0.7 + i * TAU / 6, r = s * (0.62 + 0.07 * Math.sin(lt * 6 + i * 1.3));
+      c.save(); c.rotate(a); c.beginPath(); c.ellipse(r, 0, s * 0.72, s * 0.4, 0.5, 0, TAU); c.fill(); c.restore();
+    }
+  } else if (st.k === 'sparkle') {
+    const R = s * (2.3 + 0.14 * Math.sin(lt * 5));
+    c.save(); c.rotate(Math.sin(lt * 1.6) * 0.25 + spin * 0.15); c.fillStyle = f;
+    c.beginPath(); c.moveTo(0, -R);
+    for (let k = 1; k <= 4; k++) { const a = -Math.PI / 2 + k * TAU / 4; c.quadraticCurveTo(0, 0, Math.cos(a) * R, Math.sin(a) * R); }
+    c.fill(); c.restore();
+    for (let k = 0; k < 3; k++) {
+      const a = lt * 1.4 + k * TAU / 3, d = s * 1.55, tw = 0.5 + 0.5 * Math.sin(lt * 7 + k * 2);
+      c.save(); c.translate(Math.cos(a) * d, Math.sin(a) * d); c.scale(tw, tw); c.fillStyle = '#fff';
+      c.beginPath(); const r = s * 0.22; c.moveTo(0, -r);
+      for (let q = 1; q <= 4; q++) { const b = -Math.PI / 2 + q * TAU / 4; c.quadraticCurveTo(0, 0, Math.cos(b) * r, Math.sin(b) * r); }
+      c.fill(); c.restore();
+    }
+  } else if (st.k === 'cat') {
+    for (let i = 0; i < 10; i++) {
+      const a = spin + i * TAU / 10, d = s * (1.32 + 0.1 * Math.sin(lt * 6 + i)), q = s * 0.24;
+      c.save(); c.translate(Math.cos(a) * d, Math.sin(a) * d); c.rotate(Math.round(a / (Math.PI / 2)) * Math.PI / 2);
+      c.fillStyle = MISTRAL[i % 5]; c.fillRect(-q / 2, -q / 2, q, q); c.restore();
+    }
+    c.fillStyle = f; c.strokeStyle = f; c.lineWidth = s * 0.1;
+    for (const sd of [-1, 1]) {
+      const wig = Math.sin(lt * 9 + sd) * 0.08;
+      c.save(); c.rotate(sd * (0.62 + wig)); c.beginPath(); c.moveTo(-s * 0.32, -s * 0.8); c.lineTo(0, -s * 1.42); c.lineTo(s * 0.32, -s * 0.8); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#FFAF00'; c.beginPath(); c.moveTo(-s * 0.16, -s * 0.86); c.lineTo(0, -s * 1.2); c.lineTo(s * 0.16, -s * 0.86); c.closePath(); c.fill(); c.fillStyle = f; c.restore();
+    }
+  } else if (st.k === 'perp') {
+    c.strokeStyle = st.ray; c.lineCap = 'round'; c.lineWidth = s * 0.13;
+    for (let i = 0; i < 8; i++) {
+      const a = spin + i * TAU / 8, len = s * (1.5 + 0.12 * Math.sin(lt * 8 + i * 2));
+      c.beginPath(); c.moveTo(Math.cos(a) * s * 0.8, Math.sin(a) * s * 0.8); c.lineTo(Math.cos(a) * len, Math.sin(a) * len); c.stroke();
+      c.save(); c.translate(Math.cos(a) * len, Math.sin(a) * len); c.rotate(a + Math.PI / 4); c.fillStyle = st.ray; c.fillRect(-s * 0.1, -s * 0.1, s * 0.2, s * 0.2); c.restore();
+    }
+  } else {
+    c.strokeStyle = st.fill; c.lineWidth = s * 0.1; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(0, -s * 0.9); c.quadraticCurveTo(Math.sin(lt * 4) * s * 0.3, -s * 1.3, 0, -s * 1.5); c.stroke();
+    c.fillStyle = st.ray; c.beginPath(); c.arc(0, -s * 1.55, s * (0.17 + 0.04 * Math.sin(lt * 10)), 0, TAU); c.fill();
+    for (let i = 0; i < 6; i++) { const a = spin * 1.5 + i * TAU / 6, d = s * 1.45; c.fillStyle = i % 2 ? '#fff' : st.ray; c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d * 0.75 + s * 0.1, s * 0.11, 0, TAU); c.fill(); }
+  }
+  c.fillStyle = 'rgba(0,0,0,0.18)'; c.beginPath(); c.arc(s * 0.06, s * 0.08, s, 0, TAU); c.fill();
+  c.fillStyle = f; c.beginPath(); c.arc(0, 0, s, 0, TAU); c.fill();
+  if (st.k === 'cat') {
+    c.strokeStyle = 'rgba(42,22,14,.55)'; c.lineWidth = s * 0.045; c.lineCap = 'round';
+    for (const sd of [-1, 1]) for (const dy of [-0.06, 0.08]) { c.beginPath(); c.moveTo(sd * s * 0.62, s * (0.3 + dy)); c.lineTo(sd * s * 1.2, s * (0.24 + dy * 2)); c.stroke(); }
+  }
+}
+/* Petit badge avec le logo officiel de l'IA */
+const _p2d = {};
+function logoBadge(c, x, y, r, lt, at) {
+  const n = iaNom(), L = LOGOS[n]; if (!L) return;
+  const pin = easeOutBack(prog(lt, at, 0.5), 2.2); if (pin <= 0) return;
+  const p = _p2d[n] || (_p2d[n] = new Path2D(L.d));
+  c.save(); c.translate(x, y); c.rotate(Math.sin(lt * 3) * 0.08); c.scale(pin, pin);
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.arc(4, 5, r, 0, TAU); c.fill();
+  c.fillStyle = '#0B0B0D'; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = r * 0.1; c.stroke();
+  const k = r * 1.15 / 24; c.translate(-12 * k, -12 * k); c.scale(k, k);
+  c.fillStyle = L.c.startsWith('url') ? remplissage(c, { fill: 'gem' }, 8) : L.c; c.fill(p);
+  c.restore();
+}
+
 /* ---------- Les slides ---------- */
 const SLIDES = [
   { dur: 3.0, trans: 'circle', accent: C.yellow, draw(c, lt) {
@@ -734,6 +821,7 @@ const SLIDES = [
     confettiRain(c, lt, 11, 26);
     confettiBurst(c, lt, 0.12, 12, 360, 330, 90, 1300);
     mascot(c, 360, 320, 92, lt, 'happy', { pop: 0.02, spin: 0.9 });
+    logoBadge(c, 492, 196, 44, lt, 0.5);
     const t1 = 'Ton ' + (iaNom() || 'IA');
     kText(c, t1, { x: 360, y: 585, size: fit(c, t1, 620, 92), color: '#fff', lt, delay: 0.22, stagger: 0.04, anim: 'pop', shadow: 'rgba(0,0,0,.3)' });
     kText(c, 'Wrapped', { x: 360, y: 712, size: fit(c, 'Wrapped', 620, 160), color: C.yellow, lt, delay: 0.4, stagger: 0.05, anim: 'spin', shadow: C.black });
@@ -783,7 +871,7 @@ const SLIDES = [
       c.fillStyle = 'rgba(0,0,0,.4)'; rrect(c, -242, -140, 500, 300, 28); c.fill();
       c.fillStyle = '#17171F'; rrect(c, -250, -150, 500, 300, 28); c.fill();
       c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 3; c.stroke();
-      c.fillStyle = C.claude; c.beginPath(); c.arc(-205, -105, 16, 0, TAU); c.fill();
+      c.fillStyle = styleIA().solid; c.beginPath(); c.arc(-205, -105, 16, 0, TAU); c.fill();
       const r = rng(55);
       for (let k = 0; k < 4; k++) { const w0 = 160 + r() * 200; const w = (k ? w0 + 40 : w0 * 0.7) * (0.92 + 0.08 * Math.sin(lt * 5 + k)); c.fillStyle = `rgba(255,255,255,${k ? 0.16 : 0.32})`; rrect(c, k ? -205 : -175, -116 + k * 34 + (k ? 10 : 0), w, 14, 7); c.fill(); }
       c.save(); c.translate(0, 88); const bs = 1 - 0.08 * press; c.scale(bs, bs);
@@ -1102,8 +1190,6 @@ const CHAMPS = [
   ['heures_ensemble', 'Heures passées ensemble', 12, 'n'],
   ['mot_de_fin', 'Le mot de la fin', 12, 't', 'full']
 ];
-/* Logos officiels (tracés Simple Icons, CC0) */
-const LOGOS = {"Claude": {"c": "#D97757", "d": "m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"}, "ChatGPT": {"c": "#FFFFFF", "d": "M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"}, "Gemini": {"c": "url(#gem)", "d": "M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"}, "Le Chat": {"c": "#FA520F", "d": "M17.143 3.429v3.428h-3.429v3.429h-3.428V6.857H6.857V3.43H3.43v13.714H0v3.428h10.286v-3.428H6.857v-3.429h3.429v3.429h3.429v-3.429h3.428v3.429h-3.428v3.428H24v-3.428h-3.43V3.429z"}, "Perplexity": {"c": "#1FB8CD", "d": "M22.3977 7.0896h-2.3106V.0676l-7.5094 6.3542V.1577h-1.1554v6.1966L4.4904 0v7.0896H1.6023v10.3976h2.8882V24l6.932-6.3591v6.2005h1.1554v-6.0469l6.9318 6.1807v-6.4879h2.8882V7.0896zm-3.4657-4.531v4.531h-5.355l5.355-4.531zm-13.2862.0676 4.8691 4.4634H5.6458V2.6262zM2.7576 16.332V8.245h7.8476l-6.1149 6.1147v1.9723H2.7576zm2.8882 5.0404v-3.8852h.0001v-2.6488l5.7763-5.7764v7.0111l-5.7764 5.2993zm12.7086.0248-5.7766-5.1509V9.0618l5.7766 5.7766v6.5588zm2.8882-5.0652h-1.733v-1.9723L13.3948 8.245h7.8478v8.087z"}};
 const IAS = Object.keys(LOGOS);
 const GEM = '<defs><linearGradient id="gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4796E3"/><stop offset=".5" stop-color="#9177C7"/><stop offset="1" stop-color="#CA6673"/></linearGradient></defs>';
 function logoSvg(n, s = 18) { const L = LOGOS[n]; return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${L.c.startsWith('url') ? GEM : ''}<path fill="${L.c}" d="${L.d}"/></svg>`; }
@@ -1113,50 +1199,21 @@ const STORE = 'apphero-18-ia-wrapped';
 const LIEN = 'https://apphero.cloud/18';
 
 const $ = id => document.getElementById(id);
-const formEl = $('form');
-const inputs = {};
 let toastTimer = 0;
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 2200); }
 function flash(t, ok) { const el = $('flash'); el.textContent = t; el.className = 'flash ' + (ok ? 'ok' : 'err'); }
 const enChiffres = v => { const n = toNum(v); return n === null ? '' : fmt(n); };
 
-/* --- Formulaire --- */
-(function construire() {
-  const f = document.createElement('div'); f.className = 'f full';
-  f.innerHTML = '<label for="f_ia">Ton IA <i>(remplace « Claude » sur les slides)</i></label><div class="chips" id="chips"></div>';
-  const inp = document.createElement('input'); inp.id = 'f_ia'; inp.maxLength = 30; inp.placeholder = 'IA'; inp.autocomplete = 'off';
-  f.appendChild(inp); formEl.appendChild(f); inputs.ia = inp;
-  const chips = f.querySelector('#chips');
-  IAS.forEach(n => {
-    const b = document.createElement('button'); b.type = 'button'; b.innerHTML = logoSvg(n) + '<span>' + n + '</span>'; b.dataset.ia = n; b.setAttribute('aria-pressed', 'false');
-    b.onclick = () => { inp.value = inp.value === n ? '' : n; maj('ia', inp.value); jump(0); };
-    chips.appendChild(b);
-  });
-  inp.addEventListener('input', () => maj('ia', inp.value));
-  inp.addEventListener('focus', () => jump(0));
-  for (const [k, lab, slide, type, cls] of CHAMPS) {
-    const d = document.createElement('div'); d.className = 'f' + (cls ? ' ' + cls : '');
-    const l = document.createElement('label'); l.htmlFor = 'f_' + k; l.textContent = lab; d.appendChild(l);
-    const i = document.createElement('input'); i.id = 'f_' + k; i.autocomplete = 'off';
-    if (type === 'n') { i.inputMode = 'numeric'; i.maxLength = 20; i.placeholder = fmt(DEFAUTS[k]); }
-    else { i.maxLength = LIMITE; i.placeholder = DEFAUTS[k]; }
-    i.addEventListener('input', () => maj(k, i.value));
-    i.addEventListener('focus', () => jump(slide));
-    d.appendChild(i); formEl.appendChild(d); inputs[k] = i;
-  }
-})();
-function majChips() { document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ia === (data.ia || '').trim()))); }
 let demoActif = false;
-function maj(k, v) { data[k] = v; if (k === 'ia') demoActif = false; if (k === 'ia') majChips(); sauver(); }
 function remplir(src) {
   for (const k of CLES) {
     let v = src[k]; if (v === undefined || v === null) v = '';
     const champ = CHAMPS.find(c => c[0] === k);
     if (champ && champ[3] === 'n') v = enChiffres(v);
     else v = String(v).replace(/\s+/g, ' ').trim().slice(0, k === 'ia' ? 30 : LIMITE);
-    data[k] = v; inputs[k].value = v;
+    data[k] = v;
   }
-  majChips(); sauver();
+  sauver();
 }
 function sauver() { try { localStorage.setItem(STORE, JSON.stringify(data)); } catch (e) {} }
 
@@ -1204,15 +1261,15 @@ function lire() {
   const res = {}; let n = 0;
   if (o) for (const [k, v] of Object.entries(o)) { const nk = normCle(k); if (CLES.includes(nk) && (typeof v !== 'object' || v === null)) { if (nk === 'ia') { res.ia = nomIA(v); continue; } res[nk] = v; n++; } }
   if (!n) { flash("Je n'ai pas trouvé tes stats dans ce texte. Vérifie que tu as collé toute la réponse (avec les accolades { }).", false); return; }
-  if (!res.ia) res.ia = demoActif ? '' : (data.ia || '');
+  if (!res.ia) res.ia = '';
   remplir(res); demoActif = false; T = 0;
-  flash(`C'est bon : ${n} stat${n > 1 ? 's' : ''} sur ${CHAMPS.length} lue${n > 1 ? 's' : ''}. Corrige ce que tu veux, l'aperçu suit.`, true);
+  flash(`C'est bon, ton Wrapped ${res.ia || 'IA'} est prêt ! Partage-le en vidéo ou en image.`, true);
+  $('paste').blur();
   if (window.matchMedia('(max-width:900px)').matches) setTimeout(() => $('step3').scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
 }
 $('read').onclick = lire;
 $('paste').addEventListener('paste', () => setTimeout(lire, 30));
 $('demo').onclick = () => { remplir(DEMO); demoActif = true; T = 0; flash("Exemple chargé : le Wrapped de Simon, l'auteur d'Apphéro.", true); };
-$('clear').onclick = () => { remplir({}); $('paste').value = ''; T = 0; flash('Tout est vide : les slides affichent les valeurs par défaut.', true); };
 
 /* --- Presse-papier --- */
 async function copier(t) {
@@ -1289,6 +1346,7 @@ function drawRecap(c) {
   const s2 = fit(c, 'Wrapped', 440, 104); setFont(c, s2); c.fillStyle = C.black; c.fillText('Wrapped', 256, 168); c.fillStyle = C.yellow; c.fillText('Wrapped', 250, 162);
   setFont(c, 62); c.fillStyle = C.black; c.fillText('2026', 254, 238); c.fillStyle = C.green; c.fillText('2026', 250, 234);
   mascot(c, 590, 155, 62, 1.2, 'happy', { spin: 0.4 });
+  logoBadge(c, 668, 82, 30, 2, 0);
   const pc = pourcent(), se = session();
   const T = [
     [C.green, C.black, 'Mot le plus utilisé', `« ${txt('mot_le_plus_utilise')} » ${fmt(num('mot_nb'))} fois`],

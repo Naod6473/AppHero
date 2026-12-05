@@ -7,7 +7,7 @@ Jour 18/30 du défi [Apphéro](https://apphero.cloud), sortie le samedi 5 décem
 ## C'est quoi
 
 1. **Copie le prompt** et colle-le dans Claude, ChatGPT, Gemini… Ton IA répond avec tes stats de l'année, en JSON.
-2. **Colle sa réponse** : l'app retrouve le JSON même avec du texte autour, et remplit un formulaire que tu peux corriger.
+2. **Colle sa réponse** : l'app retrouve le JSON même avec du texte autour, reconnaît ton IA (nom, logo, mascotte) et crée ton Wrapped.
 3. **Ton Wrapped** : 13 slides animées (44 s) qui se mettent à jour en direct. À partager en vidéo (MP4 ou WebM) ou en image JPG récap (1080 × 1920, toutes les stats sur une carte), aussi en GIF (405 × 720, 12 i/s) ou en page HTML autonome, et un texte prêt à poster avec tes 3 plus gros chiffres.
 
 ## Comment c'est fait
