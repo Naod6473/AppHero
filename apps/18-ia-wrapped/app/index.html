@@ -1779,17 +1779,19 @@ function nomIA(v) {
   if (/grok/.test(k)) return 'Grok';
   return s.slice(0, 30);
 }
+/* Mesure d'audience Apphéro (page /stats/ de l'organisateur) : nom d'action + quelques détails, rien d'autre. */
+function trk(n, p) { try { window.ahTrack && window.ahTrack(n, p); } catch (e) {} }
 function lire() {
   const raw = $('paste').value;
   if (!raw.trim()) { flash(ui('vide'), false); return; }
   const o = extraire(raw);
   const res = {}; let n = 0;
   if (o) for (const [k, v] of Object.entries(o)) { const nk = normCle(k); if (CLES.includes(nk) && (typeof v !== 'object' || v === null || Array.isArray(v))) { if (nk === 'ia') { res.ia = nomIA(v); continue; } res[nk] = v; n++; } }
-  if (!n) { flash(ui('rate'), false); return; }
+  if (!n) { flash(ui('rate'), false); trk('w_colle_rate'); return; }
   if (!res.ia) res.ia = '';
   lectureSeule = false; $('ami').hidden = true; lienPerso = '';
   remplir(res); demoActif = false; T = 0;
-  compter(res);
+  compter(res); trk('w_genere', { ia: res.ia || '?', champs: n });
   flash(ui('pret')(res.ia), true); generer();
   $('paste').blur();
   if (window.matchMedia('(max-width:900px)').matches) setTimeout(() => $('step3').scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
@@ -1820,7 +1822,7 @@ function majBoutonsTheme() {
   const t = themeCourant(), th = ui('themes');
   document.querySelectorAll('#themes button').forEach(b => { b.textContent = th[b.dataset.theme]; b.setAttribute('aria-pressed', String(b.dataset.theme === t)); });
 }
-document.querySelectorAll('#themes button').forEach(b => b.onclick = () => { data.theme = b.dataset.theme; lienPerso = ''; sauver(); majBoutonsTheme(); if (!playing) drawFrame(T); });
+document.querySelectorAll('#themes button').forEach(b => b.onclick = () => { trk('w_theme', { t: b.dataset.theme }); data.theme = b.dataset.theme; lienPerso = ''; sauver(); majBoutonsTheme(); if (!playing) drawFrame(T); });
 
 /* --- Son : musiques (Infraction, lofi) ou boucle maison + bruitages générés, aussi dans la vidéo --- */
 const PISTES = { doit: 'Do It', lemonade: 'Lemonade', gofunk: 'Go Funk', lofi: 'Lofi', synthe: 'Synthé' };
@@ -1937,11 +1939,11 @@ const Musique = (() => {
 function majPistes() { document.querySelectorAll('#pistes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.piste === Musique.piste))); }
 function majSon() { const b = $('son'); b.textContent = (Musique.on ? '🔊 ' : '🔇 ') + ui('son'); b.setAttribute('aria-pressed', String(Musique.on)); }
 $('son').onclick = () => { Musique.basculer(); majSon(); };
-document.querySelectorAll('#pistes button').forEach(b => b.onclick = () => { Musique.choisir(b.dataset.piste); if (!Musique.on) Musique.basculer(); majSon(); majPistes(); try { localStorage.setItem('apphero-18-piste', b.dataset.piste); } catch (e) {} });
+document.querySelectorAll('#pistes button').forEach(b => b.onclick = () => { trk('w_son', { piste: b.dataset.piste }); Musique.choisir(b.dataset.piste); if (!Musique.on) Musique.basculer(); majSon(); majPistes(); try { localStorage.setItem('apphero-18-piste', b.dataset.piste); } catch (e) {} });
 try { const pp = localStorage.getItem('apphero-18-piste'); if (PISTES[pp]) Musique.choisir(pp); } catch (e) {}
 majPistes();
 $('paste').addEventListener('paste', () => setTimeout(lire, 30));
-$('demo').onclick = () => { lienPerso = ''; remplir(DEMOS[langue()]); demoActif = true; T = 0; flash(ui('exemple'), true); generer(); };
+$('demo').onclick = () => { trk('w_exemple'); lienPerso = ''; remplir(DEMOS[langue()]); demoActif = true; T = 0; flash(ui('exemple'), true); generer(); };
 
 /* --- Presse-papier --- */
 async function copier(t) {
@@ -1952,6 +1954,7 @@ async function copier(t) {
 }
 $('copyPrompt').onclick = async () => {
   const ok = await copier(promptTexte()); const b = $('copyPrompt');
+  trk('w_prompt', { ok });
   if (ok) { b.textContent = ui('copied'); b.classList.add('ok'); ouvrirSheet(); setTimeout(() => { b.textContent = ui('copy'); b.classList.remove('ok'); }, 2600); }
   else { document.querySelector('details').open = true; toast(ui('copieBloquee')); }
 };
@@ -1965,9 +1968,9 @@ function fermerSheet() { sheet.classList.remove('on'); if (sheetFocus) sheetFocu
 $('sheetClose').onclick = () => { fermerSheet(); parti = true; };
 sheet.addEventListener('click', e => { if (e.target === sheet) fermerSheet(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) fermerSheet(); });
-$('openers').addEventListener('click', e => { if (e.target.closest('a')) { parti = true; setTimeout(fermerSheet, 300); } });
+$('openers').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { trk('w_ouvre_ia', { ia: a.dataset.ia, ou: 'fenetre' }); parti = true; setTimeout(fermerSheet, 300); } });
 /* Un logo touché dans l'étape 1 : copie le prompt puis ouvre l'IA */
-$('ais').addEventListener('click', e => { if (e.target.closest('a')) { copier(promptTexte()); parti = true; toast(ui('toastPrompt')); } });
+$('ais').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { trk('w_ouvre_ia', { ia: a.dataset.ia, ou: 'logos' }); copier(promptTexte()); parti = true; toast(ui('toastPrompt')); } });
 /* Retour sur la page : direction l'étape 2 */
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible' || !parti) return;
@@ -1995,7 +1998,7 @@ function texteAPoster() {
   const med = ['🥇', '🥈', '🥉'];
   return ui('tw').titre(ia) + '\n\n' + stats.map((s, i) => `${med[i]} ${s[1](s[0])}`).join('\n') + `\n\n${ui('tw').fin} ${lienPerso || LIEN} #IAWrapped`;
 }
-$('tweet').onclick = async () => { const ok = await copier(texteAPoster()); toast(ok ? ui('texteCopie') : ui('copieImpossible')); };
+$('tweet').onclick = async () => { trk('w_texte'); const ok = await copier(texteAPoster()); toast(ok ? ui('texteCopie') : ui('copieImpossible')); };
 
 /* --- Exports --- */
 const msg = $('msg'), progEl = $('prog'), progFill = progEl.querySelector('i');
@@ -2089,7 +2092,7 @@ async function exporterJpg() {
   download(blob, name);
   msg.textContent = ui('jpgOk')(Math.max(1, Math.round(blob.size / 1024)));
 }
-$('jpg').onclick = async () => { lock(true); try { await exporterJpg(); } catch (e) { msg.textContent = ui('jpgKo') + e.message; } lock(false); };
+$('jpg').onclick = async () => { trk('w_export', { f: 'jpg' }); lock(true); try { await exporterJpg(); } catch (e) { msg.textContent = ui('jpgKo') + e.message; } lock(false); };
 
 /* Vidéo : captureStream(30) + MediaRecorder, une boucle exacte */
 btnMp4.onclick = async () => {
@@ -2097,6 +2100,7 @@ btnMp4.onclick = async () => {
   const types = ['video/mp4;codecs=avc1', 'video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
   const mime = types.find(m => MediaRecorder.isTypeSupported(m));
   if (!mime) { msg.textContent = ui('noFmt'); return; }
+  trk('w_export', { f: 'video', mime: mime.split(';')[0], son: !!Musique.on });
   busy = true; lock(true);
   const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
   msg.textContent = ui('rec')(ext.toUpperCase(), fmtSec(TOTAL));
@@ -2153,6 +2157,7 @@ function posterize(c, w, h, step) {
   c.putImageData(id, 0, 0);
 }
 btnGif.onclick = async () => {
+  trk('w_export', { f: 'gif' });
   busy = true; lock(true); setProgress(0);
   try {
     msg.textContent = ui('gifLoad');
@@ -2212,6 +2217,7 @@ a{color:#ddd}`;
 const SC = 'scr' + 'ipt';
 const echapJS = s => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<(?=!--)/g, '\\x3C');
 btnHtml.onclick = async () => {
+  trk('w_export', { f: 'html' });
   lock(true); msg.textContent = ui('htmlPrep');
   try {
     const police = await policeEmbarquee();
@@ -2279,7 +2285,7 @@ function appliquerLangue(l, garder) {
   if (garder) { try { localStorage.setItem(LANG_KEY, l); } catch (e) {} }
   if (demoActif && avant !== l) remplir(DEMOS[l]);
 }
-document.querySelectorAll('.langs button').forEach(b => b.onclick = () => { appliquerLangue(b.dataset.lang, true); $('flash').textContent = ''; });
+document.querySelectorAll('.langs button').forEach(b => b.onclick = () => { trk('w_langue', { l: b.dataset.lang }); appliquerLangue(b.dataset.lang, true); $('flash').textContent = ''; });
 appliquerLangue(langueDepart(), false);
 
 /* --- Démarrage : dernier Wrapped de cet appareil, sinon l'exemple --- */
@@ -2305,7 +2311,7 @@ async function creerLien() {
 $('lien').onclick = async () => {
   const b = $('lien'); b.disabled = true;
   try {
-    const url = await creerLien();
+    const url = await creerLien(); trk('w_lien');
     const mobile = window.matchMedia('(pointer:coarse)').matches;
     if (mobile && navigator.share) { try { await navigator.share({ url, text: texteAPoster() }); } catch (e) {} }
     else { await copier(url); toast(ui('lienOk')); }
@@ -2343,6 +2349,7 @@ function carte(i) {
 const enBlob = cv => new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
 $('cartes').onclick = async () => {
   if (busy) return;
+  trk('w_cartes');
   const cvs = CARTES.map(carte);
   const blobs = await Promise.all(cvs.map(enBlob));
   const noms = CARTES.map((k, i) => nomFichier('jpg').replace(/\.jpg$/, `-carte-${i + 1}.jpg`));
@@ -2398,6 +2405,7 @@ async function chargerAmi(id) {
 }
 async function lancerDuel(B) {
   const A = monWrapped(); if (!A) { ouvrir2(ui('duelH'), ui('duelSans'), ''); return; }
+  trk('w_duel');
   const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const c = cv.getContext('2d'); c.scale(1.5, 1.5);
   dessinerDuel(c, A, B);
   const blob = await enBlob(cv), url = URL.createObjectURL(blob), nom = nomFichier('jpg').replace(/\.jpg$/, '-duel.jpg');
@@ -2432,12 +2440,12 @@ classement(); setInterval(() => { if (document.visibilityState === 'visible') cl
 async function ouvrirPartage(id) {
   try {
     const d = await chargerAmi(id);
-    amiData = d; lectureSeule = true; demoActif = false;
+    amiData = d; lectureSeule = true; demoActif = false; trk('w_lien_ouvert', { ia: d.ia || '?' });
     remplir(d); if (THEMES[d.theme]) data.theme = d.theme; majBoutonsTheme(); T = 0;
     $('amiTxt').textContent = ui('amiVoir')(txt('pseudo'), iaNom());
     $('ami').hidden = false; flash('', true);
     if (window.matchMedia('(max-width:900px)').matches) setTimeout(() => $('step3').scrollIntoView({ behavior: 'smooth', block: 'start' }), 500);
-  } catch (e) { flash(ui('amiKo'), false); }
+  } catch (e) { flash(ui('amiKo'), false); trk('w_lien_mort'); }
 }
 
 (function init() {
