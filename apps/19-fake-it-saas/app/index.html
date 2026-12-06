@@ -478,7 +478,8 @@ canvas.chart { width: 100%; display: block; }
         <div class="cap-side">
           <div class="card"><h2>Réseau</h2><div class="chips" id="netPick"></div></div>
           <div class="card"><h2>Carte</h2><div class="chips" id="tplPick"></div></div>
-          <div class="card"><h2>Design</h2><div class="chips" id="capTheme"></div></div>
+          <div class="card"><h2>Stats de compte</h2><div class="chips" id="socPick"></div></div>
+          <div class="card" id="capThemeCard"><h2>Design</h2><div class="chips" id="capTheme"></div></div>
         </div>
         <div class="cap-view">
           <canvas id="capCanvas" width="1600" height="900" aria-label="Aperçu de la carte"></canvas>
@@ -1003,6 +1004,7 @@ const NETS = { x: ["X", 1600, 900], threads: ["Threads", 1080, 1350], insta: ["I
 const TPLS = { mobile: "Appli mobile", dash: "Tableau de bord", milestone: "Cap franchi", bip: "Build in public", month: "Stats du mois", week: "Ma semaine", phone: "Pluie de paiements", quote: "Citation inspirante" };
 $("#netPick").innerHTML = Object.entries(NETS).map(([k, v]) => `<button type="button" data-net="${k}">${v[0]}</button>`).join("");
 $("#tplPick").innerHTML = Object.entries(TPLS).map(([k, v]) => `<button type="button" data-tpl="${k}">${v}</button>`).join("");
+$("#socPick").innerHTML = [["sx", "Façon X"], ["sth", "Façon Threads"], ["sig", "Façon Insta"], ["sfb", "Façon Facebook"]].map(([k, v]) => `<button type="button" data-tpl="${k}">${v}</button>`).join("");
 const QUOTES_SAT = [
   "J'ai quitté la rat race. Maintenant je travaille 14 h par jour, mais pour moi.",
   "Mon CDI me volait mes rêves. Mon SaaS me vole mes nuits. C'est ça, la liberté.",
@@ -1081,6 +1083,7 @@ const labelC = (c) => (c.theme === "tableur" ? "#fff" : c.brut ? c.ink : c.muted
 
 function drawCap() {
   if (!D.length) return;
+  if (SOC[S.tpl]) { cap.width = 1080; cap.height = 1920; drawSocial(cap.getContext("2d"), 1080, 1920, SOC[S.tpl]); return; }
   const [, W, H] = NETS[S.net]; cap.width = W; cap.height = H;
   const ctx = cap.getContext("2d"), c = themeVars(), u = Math.min(W, H) / 100, portrait = H > W * 1.1, land = W > H * 1.2;
   const s = stats(), all = full(), ink = inkOn(c), pad = u * 6;
@@ -1187,6 +1190,128 @@ function drawCap() {
     fitFont(ctx, sig, boxW - u * 6, u * 3, c, "body", 700); ctx.fillText(sig, W / 2, y0 + blockH + u * 7);
   }
 }
+// ------------------------------------------------------------ Stats de compte (réseaux)
+const SOC = { sx: "x", sth: "threads", sig: "insta", sfb: "fb" };
+const kfmt = (v) => { v = Math.round(v); if (v >= 1e6) return `${nf1.format(v / 1e6)} M`; if (v >= 1e4) return `${nf1.format(v / 1e3)} k`; return nf0.format(v); };
+function socData(kind) {
+  const all = full(), last = all.slice(-28), r = rng(S.seed * 7 + kind.length * 131 + S.lie * 17);
+  const days = last.map((o) => o.date), base = last.map((o) => Math.max(40, o.visitors * 16));
+  const spike = Math.floor(last.length * (0.45 + r() * 0.4));
+  const imp = base.map((v, i) => v * (0.55 + r() * 0.9) * (i === spike ? 3.6 : i === spike + 1 ? 1.9 : 1));
+  const I = imp.reduce((a, b) => a + b, 0), grow = 60 + r() * 240, er = 2.2 + r() * 3.4, E = I * er / 100;
+  const newF = Math.round(I * (0.0016 + r() * 0.0012)), followers = Math.round(newF * (2.6 + r() * 3) + last[last.length - 1].C * 4);
+  const d = () => 40 + r() * 260;
+  return { days, imp, I, grow, er, E, likes: E * 0.56, replies: E * 0.055, reposts: E * 0.085, quotes: E * 0.012, saves: E * 0.07, shares: E * 0.024,
+    visits: I * 0.011, newF, followers, deltas: Array.from({ length: 12 }, d), fShare: 22 + r() * 18, reach: I * (0.38 + r() * 0.12), r,
+    handle: `@${(S.name || "startup").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "")}`,
+    range: `${days[0].getDate()} ${MONTHS[days[0].getMonth()]} – ${days[days.length - 1].getDate()} ${MONTHS[days[days.length - 1].getMonth()]}` };
+}
+function socPost() {
+  const s = stats();
+  return [`${displayName()} vient de passer ${eurShort(milestone(s.mrr) || s.mrr)} de MRR. Zéro levée, zéro pub. Juste du travail.`,
+    `Jour ${full().length} de build in public. ${eur(s.mrr)} de MRR, ${nf0.format(s.customers)} clients. On continue.`,
+    `Il y a ${full().length} jours j'étais encore dans la rat race. Aujourd'hui : ${eur(s.mrr)} de MRR.`][variant % 3];
+}
+function drawSocial(ctx, W, H, kind) {
+  const u = W / 100, k = socData(kind), SF = `-apple-system, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif`;
+  const F = (sz, w = 400) => (ctx.font = `${w} ${Math.round(sz)}px ${SF}`);
+  const T = (t, x, y, sz, w, col, al = "left", base = "alphabetic") => { F(sz, w); ctx.fillStyle = col; ctx.textAlign = al; ctx.textBaseline = base; ctx.fillText(t, x, y); };
+  const now = new Date(), clock = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const statusBar = (col) => {
+    T(clock, u * 7, u * 6, u * 3.4, 600, col);
+    ctx.fillStyle = col; [0, 1, 2, 3].forEach((i) => ctx.fillRect(W - u * 22 + i * u * 1.3, u * 5.6 - u * (0.8 + i * 0.6), u * 0.9, u * (0.8 + i * 0.6)));
+    rr(ctx, W - u * 14, u * 3.6, u * 6.4, u * 2.8, u * 0.8); ctx.lineWidth = u * 0.25; ctx.strokeStyle = col; ctx.stroke(); ctx.fillRect(W - u * 13.4, u * 4.2, u * 4.6, u * 1.6);
+  };
+  const avatar = (x, y, s) => { const g = ctx.createLinearGradient(x, y, x + s, y + s); g.addColorStop(0, "#7b5cff"); g.addColorStop(1, "#ff5fa2"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, s / 2, 0, 7); ctx.fill(); T(monogram(), x + s / 2, y + s / 2 + s * 0.02, s * 0.5, 800, "#fff", "center", "middle"); };
+  const wrapT = (t, x, y, maxW, sz, w, col, lh, maxL = 3) => { F(sz, w); const ls = wrap(ctx, t, maxW).slice(0, maxL); ls.forEach((l, i) => T(l, x, y + i * lh, sz, w, col)); return ls.length; };
+  const up = (v) => `↑ ${nf0.format(v)} %`;
+  const n = k.imp.length, labels = k.days.map((d) => `${d.getDate()} ${MONTHS[d.getMonth()]}`);
+  const lineChart = (x, y, w, h, data, col, grid, lab, opts = {}) => {
+    const max = Math.max(...data) * 1.1, X = (i) => x + (i / (data.length - 1)) * w, Y = (v) => y + h - (v / max) * h;
+    ctx.strokeStyle = grid; ctx.lineWidth = Math.max(1, u * 0.12); for (let g = 0; g <= 3; g++) { const yy = y + (h / 3) * g; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w, yy); ctx.stroke(); T(kfmt((max / 3) * (3 - g)), x + w, yy - u * 0.8, u * 2.2, 400, lab, "right"); }
+    if (opts.prev) { ctx.setLineDash([u, u * 0.8]); ctx.strokeStyle = opts.prev; ctx.lineWidth = u * 0.35; ctx.beginPath(); data.forEach((v, i) => { const pv = v / (1 + k.grow / 100) * (0.8 + Math.sin(i) * 0.15); i ? ctx.lineTo(X(i), Y(pv)) : ctx.moveTo(X(i), Y(pv)); }); ctx.stroke(); ctx.setLineDash([]); }
+    if (opts.fill) { ctx.beginPath(); data.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)))); ctx.lineTo(X(data.length - 1), y + h); ctx.lineTo(x, y + h); ctx.closePath(); const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, hexA(col, 0.25)); g.addColorStop(1, hexA(col, 0)); ctx.fillStyle = g; ctx.fill(); }
+    ctx.strokeStyle = col; ctx.lineWidth = u * (opts.lw || 0.45); ctx.lineJoin = "round"; ctx.beginPath(); data.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)))); ctx.stroke();
+    [0, Math.floor(data.length / 2), data.length - 1].forEach((i, j) => T(labels[i] || "", X(i), y + h + u * 4, u * 2.3, 400, lab, ["left", "center", "right"][j]));
+  };
+  if (kind === "x") {
+    const bg = "#000", ink = "#e7e9ea", mut = "#71767b", line = "#2f3336", blue = "#1d9bf0", green = "#00ba7c";
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); statusBar("#fff");
+    T("←", u * 5, u * 15.5, u * 5, 400, ink); T("Statistiques", u * 15, u * 14, u * 4.2, 800, ink); T(k.handle, u * 15, u * 18.2, u * 2.8, 400, mut);
+    ["7 J", "2 S", "4 S", "3 M", "1 A"].forEach((p, i) => { const x = u * 5 + i * u * 13, on = i === 2; rr(ctx, x, u * 22.5, u * 11, u * 5.6, u * 2.8); ctx.fillStyle = on ? ink : bg; ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = u * 0.2; if (!on) ctx.stroke(); T(p, x + u * 5.5, u * 25.3, u * 2.7, 700, on ? "#0f1419" : ink, "center", "middle"); });
+    T("Vue d'ensemble", u * 5, u * 36, u * 3.8, 800, ink); T(k.range, W - u * 5, u * 36, u * 2.6, 400, mut, "right");
+    const tiles = [["Impressions", kfmt(k.I), k.grow], ["Taux d'engagement", `${nf1.format(k.er)} %`, k.deltas[0] / 6], ["Engagements", kfmt(k.E), k.deltas[1]], ["Visites du profil", kfmt(k.visits), k.deltas[2]], ["Réponses", kfmt(k.replies), k.deltas[3]], ["J'aime", kfmt(k.likes), k.deltas[4]], ["Reposts", kfmt(k.reposts), k.deltas[5]], ["Nouveaux abonnés", kfmt(k.newF), k.deltas[6]]];
+    const tw = (W - u * 12) / 2, th = u * 15;
+    tiles.forEach(([l, v, d], i) => { const x = u * 5 + (i % 2) * (tw + u * 2), y = u * 39 + Math.floor(i / 2) * (th + u * 2); rr(ctx, x, y, tw, th, u * 2); ctx.strokeStyle = line; ctx.lineWidth = u * 0.2; ctx.stroke(); T(l, x + u * 3, y + u * 4.6, u * 2.6, 400, mut); T(v, x + u * 3, y + u * 10.2, u * 5, 800, ink); T(up(d), x + u * 3, y + u * 13.4, u * 2.4, 600, green); });
+    const cy = u * 108; rr(ctx, u * 5, cy, W - u * 10, u * 40, u * 2); ctx.strokeStyle = line; ctx.stroke();
+    T("Impressions", u * 9, cy + u * 6, u * 3.2, 800, ink); T(kfmt(k.I), W - u * 9, cy + u * 6, u * 3.2, 800, ink, "right");
+    const bx = u * 9, bw = W - u * 18, bh = u * 25, by = cy + u * 9, max = Math.max(...k.imp), g = u * 0.5, w1 = (bw - g * (n - 1)) / n;
+    ctx.strokeStyle = line; ctx.lineWidth = u * 0.12; [0, 0.5, 1].forEach((f) => { ctx.beginPath(); ctx.moveTo(bx, by + bh * f); ctx.lineTo(bx + bw, by + bh * f); ctx.stroke(); });
+    k.imp.forEach((v, i) => { const hh = (v / max) * bh; ctx.fillStyle = blue; rr(ctx, bx + i * (w1 + g), by + bh - hh, w1, hh, [u * 0.5, u * 0.5, 0, 0]); ctx.fill(); });
+    [0, Math.floor(n / 2), n - 1].forEach((i, j) => T(labels[i], bx + i * (w1 + g) + (j === 2 ? w1 : 0), by + bh + u * 4, u * 2.3, 400, mut, ["left", "center", "right"][j]));
+    const py = u * 154; T("Post le plus performant", u * 5, py, u * 3.2, 800, ink);
+    avatar(u * 5, py + u * 3, u * 9); T(displayName(), u * 16, py + u * 6.6, u * 3, 800, ink); F(u * 3, 800); T(`${k.handle} · ${Math.max(2, Math.round(k.r() * 20))} j`, u * 17 + ctx.measureText(displayName()).width, py + u * 6.6, u * 2.8, 400, mut);
+    const nl = wrapT(socPost(), u * 16, py + u * 10.6, W - u * 22, u * 2.9, 400, ink, u * 3.8, 3);
+    const sy = py + u * 11.8 + nl * u * 3.8, hot = k.imp[Math.floor(n * 0.6)] * 2.3;
+    [["◯", kfmt(hot * 0.0009)], ["⟲", kfmt(hot * 0.004)], ["♡", kfmt(hot * 0.021)], ["▮▮", kfmt(hot)]].forEach(([ic, v], i) => { const x = u * 16 + i * u * 19; T(ic, x, sy, u * 2.7, 400, mut); T(v, x + u * 4.4, sy, u * 2.7, 400, mut); });
+  } else if (kind === "threads") {
+    const bg = "#fff", ink = "#000", mut = "#999", line = "#e5e5e5";
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); statusBar("#000");
+    T("←", u * 5, u * 15, u * 5, 400, ink); T("Statistiques", W / 2, u * 14.5, u * 3.8, 700, ink, "center");
+    ["Vues", "Interactions", "Abonnés", "Audience"].forEach((t, i, a) => { F(u * 2.9, 600); const ws = a.slice(0, i).reduce((s, q) => s + ctx.measureText(q).width + u * 8, 0), x = u * 5 + ws, w = ctx.measureText(t).width + u * 6; rr(ctx, x, u * 20, w, u * 6.4, u * 1.8); if (i === 0) { ctx.fillStyle = ink; ctx.fill(); } else { ctx.strokeStyle = line; ctx.lineWidth = u * 0.22; ctx.stroke(); } T(t, x + w / 2, u * 23.3, u * 2.9, 600, i ? ink : "#fff", "center", "middle"); });
+    rr(ctx, W - u * 33, u * 31, u * 28, u * 6, u * 3); ctx.strokeStyle = line; ctx.stroke(); T("30 derniers jours ⌄", W - u * 19, u * 34.1, u * 2.6, 600, ink, "center", "middle");
+    T("Vues", u * 5, u * 35, u * 3, 600, ink); T(nf0.format(Math.round(k.I)), u * 5, u * 47, u * 10, 700, ink);
+    T(`↗ ${nf0.format(k.grow)} % par rapport aux 30 jours précédents`, u * 5, u * 52.5, u * 2.7, 400, "#4a4a4a");
+    lineChart(u * 5, u * 57, W - u * 10, u * 26, k.imp, "#000", "#f0f0f0", mut, { lw: 0.4 });
+    T("Interactions", u * 5, u * 96, u * 3.6, 700, ink); T(kfmt(k.E), W - u * 5, u * 96, u * 3.6, 700, ink, "right");
+    [["♡", "J'aime", k.likes], ["◯", "Réponses", k.replies], ["⟲", "Republications", k.reposts], ["❝", "Citations", k.quotes], ["➤", "Partages", k.shares]].forEach(([ic, l, v], i) => { const y = u * 99 + i * u * 8; T(ic, u * 6, y + u * 5, u * 3.4, 400, ink); T(l, u * 13, y + u * 5, u * 3, 400, ink); T(nf0.format(Math.round(v)), W - u * 5, y + u * 5, u * 3, 600, ink, "right"); ctx.fillStyle = line; ctx.fillRect(u * 13, y + u * 8, W - u * 18, u * 0.15); });
+    T("Abonnés", u * 5, u * 150, u * 3.6, 700, ink); T(nf0.format(k.followers), u * 5, u * 160, u * 7, 700, ink); T(`+${nf0.format(k.newF)} ces 30 derniers jours`, u * 5, u * 165.5, u * 2.7, 400, "#4a4a4a");
+    let acc = k.followers - k.newF; const fs = k.imp.map((v) => (acc += (v / k.I) * k.newF)); lineChart(W * 0.55, u * 148, W * 0.4, u * 12, fs, "#000", "#fff", "#fff", { lw: 0.4 });
+  } else if (kind === "insta") {
+    const bg = "#000", ink = "#f5f5f5", mut = "#a8a8a8", line = "#262626", green = "#58c322";
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); statusBar("#fff");
+    T("‹", u * 5, u * 15.5, u * 6.5, 300, ink); T("Statistiques", W / 2, u * 14.5, u * 3.6, 700, ink, "center");
+    rr(ctx, u * 5, u * 21, u * 30, u * 6, u * 1.6); ctx.fillStyle = "#262626"; ctx.fill(); T("30 derniers jours ⌄", u * 20, u * 24.1, u * 2.6, 600, ink, "center", "middle"); T(k.range, W - u * 5, u * 25, u * 2.6, 400, mut, "right");
+    T("Vue d'ensemble", u * 5, u * 37, u * 3.4, 700, ink);
+    [["Vues", k.I, k.grow], ["Comptes touchés", k.reach, k.deltas[7]], ["Interactions", k.E, k.deltas[8]], ["Nouveaux followers", k.newF, k.deltas[9]], ["Contenu partagé", 30 + Math.round(k.r() * 40), null]].forEach(([l, v, d], i) => { const y = u * 41 + i * u * 9; T(l, u * 5, y + u * 5.4, u * 3, 400, ink); T(nf0.format(Math.round(v)), W - u * (d == null ? 5 : 22), y + u * 5.4, u * 3, 600, ink, "right"); if (d != null) T(`+${nf0.format(d)} %`, W - u * 5, y + u * 5.4, u * 2.8, 600, green, "right"); });
+    ctx.fillStyle = line; ctx.fillRect(0, u * 89, W, u * 0.15);
+    T("Vues", u * 5, u * 97, u * 3.4, 700, ink);
+    const cx = W / 2, cyy = u * 116, R = u * 14, f = k.fShare / 100, g = ctx.createLinearGradient(cx - R, cyy - R, cx + R, cyy + R); g.addColorStop(0, "#feda75"); g.addColorStop(0.35, "#fa7e1e"); g.addColorStop(0.6, "#d62976"); g.addColorStop(1, "#962fbf");
+    ctx.lineWidth = u * 3; ctx.lineCap = "round"; ctx.strokeStyle = "#7c3aed"; ctx.beginPath(); ctx.arc(cx, cyy, R, -Math.PI / 2 + f * Math.PI * 2 + 0.12, Math.PI * 1.5 - 0.12); ctx.stroke();
+    ctx.strokeStyle = g; ctx.beginPath(); ctx.arc(cx, cyy, R, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); ctx.stroke(); ctx.lineCap = "butt";
+    T("Vues", cx, cyy - u * 2, u * 2.6, 400, mut, "center"); T(kfmt(k.I), cx, cyy + u * 3.4, u * 5, 700, ink, "center");
+    [["#d62976", "Followers", f * 100], ["#7c3aed", "Non-followers", 100 - f * 100]].forEach(([c, l, v], i) => { const y = u * 137 + i * u * 5.5; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(u * 7, y - u * 1, u * 1.1, 0, 7); ctx.fill(); T(l, u * 10, y, u * 2.8, 400, ink); T(`${nf1.format(v)} %`, W - u * 5, y, u * 2.8, 600, ink, "right"); });
+    T("Par type de contenu", u * 5, u * 152, u * 3, 700, ink);
+    [["Reels", 0.62], ["Publications", 0.27], ["Stories", 0.11]].forEach(([l, p], i) => { const y = u * 155.5 + i * u * 6; T(l, u * 5, y + u * 3, u * 2.6, 400, ink); rr(ctx, u * 30, y + u * 0.8, (W - u * 52) * p, u * 2.6, u * 1.3); ctx.fillStyle = g; ctx.fill(); T(kfmt(k.I * p), W - u * 5, y + u * 3, u * 2.6, 600, ink, "right"); });
+  } else {
+    const bg = "#f0f2f5", ink = "#050505", mut = "#65676b", blue = "#0866ff", green = "#31a24c";
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, u * 21); statusBar("#000");
+    T("←", u * 5, u * 15.5, u * 5, 400, ink); T("Statistiques", u * 15, u * 15, u * 3.8, 700, ink);
+    const card = (y, h) => { ctx.fillStyle = "#fff"; rr(ctx, u * 3, y, W - u * 6, h, u * 2); ctx.fill(); };
+    card(u * 23, u * 40); T("Vue d'ensemble", u * 7, u * 30, u * 3.4, 700, ink); T(`28 derniers jours · ${k.range}`, u * 7, u * 34.5, u * 2.5, 400, mut);
+    [["Vues", k.I, k.grow], ["Spectateurs", k.reach, k.deltas[10]], ["Interactions", k.E, k.deltas[11]], ["Followers", k.newF, k.deltas[3]]].forEach(([l, v, d], i) => { const x = u * 7 + (i % 2) * (W - u * 14) / 2, y = u * 38 + Math.floor(i / 2) * u * 12.5; T(l, x, y + u * 2, u * 2.6, 400, mut); T(i === 3 ? `+${kfmt(v)}` : kfmt(v), x, y + u * 7.6, u * 5, 700, ink); T(`↑ ${nf0.format(d)} %`, x, y + u * 11, u * 2.4, 600, green); });
+    card(u * 66, u * 53); T("Vues", u * 7, u * 72.5, u * 3.4, 700, ink); T(nf0.format(Math.round(k.I)), u * 7, u * 80.5, u * 5.4, 700, ink);
+    lineChart(u * 7, u * 85, W - u * 14, u * 23, k.imp, blue, "#e4e6eb", mut, { lw: 0.5, prev: "#bcc0c4", fill: true });
+    [[blue, "28 derniers jours"], ["#bcc0c4", "28 jours précédents"]].forEach(([c, l], i) => { const x = u * 7 + i * u * 36; ctx.fillStyle = c; ctx.fillRect(x, u * 114, u * 3, u * 0.7); T(l, x + u * 4.4, u * 115, u * 2.4, 400, mut); });
+    card(u * 122, u * 22); T("Origine des vues", u * 7, u * 128.5, u * 3.2, 700, ink);
+    [["Followers", k.fShare], ["Non-followers", 100 - k.fShare]].forEach(([l, p], i) => { const y = u * 132 + i * u * 5.5; T(l, u * 7, y + u * 3, u * 2.6, 400, ink); rr(ctx, u * 33, y + u * 0.8, W - u * 58, u * 2.6, u * 1.3); ctx.fillStyle = "#e4e6eb"; ctx.fill(); rr(ctx, u * 33, y + u * 0.8, (W - u * 58) * p / 100, u * 2.6, u * 1.3); ctx.fillStyle = i ? "#7fb2ff" : blue; ctx.fill(); T(`${nf1.format(p)} %`, W - u * 7, y + u * 3, u * 2.6, 600, ink, "right"); });
+    card(u * 147, u * 29); T("Meilleure publication", u * 7, u * 153.5, u * 3.2, 700, ink);
+    avatar(u * 7, u * 156.5, u * 8); T(displayName(), u * 17.5, u * 160, u * 2.8, 700, ink); T(`${Math.max(2, Math.round(k.r() * 20))} j · 🌐`, u * 17.5, u * 163.6, u * 2.4, 400, mut);
+    wrapT(socPost(), u * 7, u * 168.5, W - u * 14, u * 2.7, 400, ink, u * 3.6, 1);
+    const hot = k.imp[Math.floor(n * 0.6)] * 2.3; T(`${kfmt(hot)} vues · ${kfmt(hot * 0.03)} interactions`, u * 7, u * 173, u * 2.5, 600, mut);
+  }
+  F(u * 1.35, 400); ctx.globalAlpha = 0.45; ctx.fillStyle = kind === "x" || kind === "insta" ? "#71767b" : "#8a8d91"; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; ctx.fillText("Stats simulées · apphero.cloud/19", W - u * 1.6, H - u * 1.2); ctx.globalAlpha = 1;
+}
+function socText() {
+  const k = socData(SOC[S.tpl]), s = stats();
+  return {
+    x: [`Les stats de mon compte ce mois-ci 👀\n\n${kfmt(k.I)} impressions\n+${nf0.format(k.newF)} abonnés\n${nf1.format(k.er)} % d'engagement\n\nLe build in public, ça marche. Point.`, `+${nf0.format(Math.round(k.grow))} % d'impressions en 30 jours.\n\nJe n'ai rien changé. J'ai juste commencé à poster mon MRR.`],
+    threads: [`petit point stats du mois ☕️\n\n${kfmt(k.I)} vues, +${nf0.format(k.newF)} abonnés\n\nmerci d'être là, vraiment 🫶`, `il y a 30 jours personne me lisait\n\naujourd'hui ${kfmt(k.I)} vues\n\nconsistency > talent`],
+    insta: [`${kfmt(k.I)} vues en 30 jours 🤯\n\nLe secret ? Poster tous les jours. Lien en bio 👆\n\n#creator #saas #buildinpublic #entrepreneur`, `POV : tu ouvres tes stats un lundi matin ☀️📈\n\n+${nf0.format(Math.round(k.grow))} %\n\nCommente « STATS » et je t'envoie ma méthode 🔥`],
+    linkedin: [`Je n'ai pas l'habitude de partager mes statistiques.\n\nMais ${kfmt(k.I)} vues en 28 jours, c'est le signe que notre message résonne.\n\nMerci à cette communauté incroyable. 🙏\n\n#personalbranding #SaaS #growth`],
+  }[S.net === "story" ? "insta" : S.net][variant % ({ linkedin: 1 }[S.net] || 2)];
+}
+
 function drawMobile(ctx, W, H, u, s, all, land) {
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
   const F = (sz, w = 600) => (ctx.font = `${w} ${Math.round(sz)}px -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif`);
@@ -1245,12 +1370,13 @@ function drawMobile(ctx, W, H, u, s, all, land) {
   }
 }
 $$("#netPick button").forEach((b) => b.addEventListener("click", () => { S.net = b.dataset.net; save(); capUi(); drawCap(); renderText(); track(`fs_reseau_${S.net}`); }));
-$$("#tplPick button").forEach((b) => b.addEventListener("click", () => { S.tpl = b.dataset.tpl; save(); capUi(); drawCap(); renderText(); track(`fs_carte_${S.tpl}`); }));
+$$("#tplPick button, #socPick button").forEach((b) => b.addEventListener("click", () => { S.tpl = b.dataset.tpl; save(); capUi(); drawCap(); renderText(); track(`fs_carte_${S.tpl}`); }));
 $$("#capTheme button").forEach((b) => b.addEventListener("click", () => { S.theme = b.dataset.th; save(); brand(); drawCap(); }));
 function capUi() {
   $$("#netPick button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.net === S.net));
-  $$("#tplPick button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tpl === S.tpl));
-  $("#netHint").textContent = `${NETS[S.net][0]} · image ${NETS[S.net][1]} × ${NETS[S.net][2]}`;
+  $$("#tplPick button, #socPick button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tpl === S.tpl));
+  $("#netHint").textContent = SOC[S.tpl] ? `${NETS[S.net][0]} · capture téléphone 1080 × 1920` : `${NETS[S.net][0]} · image ${NETS[S.net][1]} × ${NETS[S.net][2]}`;
+  $("#capThemeCard").classList.toggle("hide", !!SOC[S.tpl]);
 }
 $("#capRedo").addEventListener("click", () => { variant++; quoteI++; if (S.tpl === "phone") payments.sort(() => Math.random() - .5); drawCap(); renderText(); });
 const capBlob = () => new Promise((res) => cap.toBlob(res, "image/png"));
@@ -1299,6 +1425,7 @@ $("#capCopy").addEventListener("click", async () => {
 function postText() {
   const s = stats(), n = displayName(), all = full(), ms = eurShort(milestone(s.mrr) || s.mrr), age = all.length, cl = nf0.format(s.customers);
   const churn = S.investor ? "0,0 %" : pct(s.churnM * 100, false);
+  if (SOC[S.tpl]) return socText();
   if (S.tpl === "quote") {
     const q = QUOTES_SAT[quoteI % QUOTES_SAT.length];
     return { x: `« ${q} »\n\nRelis-la.`, threads: `${q.charAt(0).toLowerCase() + q.slice(1)}\n\nvoilà c'est tout pour aujourd'hui 🫶`, insta: `${q} ✨\n\nDouble tap si tu es d'accord 🔥\n\n#mindset #motivation #entrepreneur #saas`, story: q, linkedin: `${q}\n\nJ'ai mis ${age} jours à le comprendre.\n\nAujourd'hui, ${n} fait ${ms} de MRR.\n\nAgree ?\n\n#leadership #mindset #SaaS` }[S.net];

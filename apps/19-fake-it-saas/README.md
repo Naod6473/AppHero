@@ -13,6 +13,7 @@ Jour 19/30 du défi [Apphéro](https://apphero.cloud), sortie le dimanche 6 déc
 - Niveau de mensonge (side project, indie qui décolle, startup, licorne), 4 scénarios de courbe, Lever des fonds, Pivoter vers l'IA, Un investisseur arrive.
 - « Rejouer depuis le lancement » : tout le parcours en 15 secondes, avec les caps franchis.
 - Cartes réseaux pour X, Threads, Instagram (carré et story) et LinkedIn : appli mobile, tableau de bord, cap franchi, build in public, stats du mois, ma semaine, pluie de paiements, citation inspirante (satire des influenceurs SaaS et IA). Chaque carte a son texte à poster et se partage directement (feuille de partage sur téléphone ; sur ordinateur, le réseau s'ouvre avec le texte, l'image est enregistrée), avec ou sans le lien apphero.cloud/19.
+- Stats de compte : captures téléphone 1080 × 1920 façon X, Threads, Instagram et Facebook (mise en page et ambiance, sans logo ni nom de réseau), impressions, vues, interactions, abonnés, courbes, meilleur post. Petite mention « Stats simulées » en bas à droite.
 - 13 designs pour les chiffres (le tableau de bord et les cartes ; le reste de l'app ne change pas) : Licorne violette, Appli mobile sombre, Bento pastel, Apphéro jaune / rose / nuit, Portfolio crème / vert / nuit, Épuré, Crypto nuit, Tableur 2003, Grand groupe.
 - Un site vitrine généré (faux logos clients, témoignages, tarifs).
 - Le chat du défi : il dirige la société, dans les conditions générales.
