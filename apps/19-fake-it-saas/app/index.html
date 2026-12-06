@@ -17,104 +17,104 @@
 @font-face { font-family: "Rubik"; src: url(/plateau/fonts/rubik-latin-800-normal.woff2) format("woff2"); font-weight: 800; font-display: swap; }
 
 /* ---------- Les designs ---------- */
-:root, body[data-theme="licorne"] {
+:root, [data-theme="licorne"] {
   --bg: #f5f3ff; --panel: #fff; --ink: #1d1640; --muted: #6b6590; --line: #e6e1fb;
   --accent: #6d4aff; --accent2: #ff4fa0; --good: #0ea371; --bad: #e0445a; --btn-ink: #fff;
   --top: #ffffffcc; --top-ink: #1d1640; --radius: 18px; --shadow: 0 12px 32px #6d4aff1c; --bw: 1px; --bc: var(--line);
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --head: var(--font); --hw: 800; --hs: normal; --kpi-font: var(--head);
   --hero: linear-gradient(135deg, #6d4aff, #ff4fa0);
 }
-body[data-theme="pastel"] {
+[data-theme="pastel"] {
   --bg: #fbf7f2; --panel: #fff; --ink: #2b2433; --muted: #857b8f; --line: #efe7df;
   --accent: #f08a5d; --accent2: #b983ff; --good: #2f9e74; --bad: #d9534f;
   --top: #fbf7f2ee; --top-ink: #2b2433; --radius: 26px; --shadow: 0 2px 0 #efe7df;
   --hero: linear-gradient(135deg, #f08a5d, #b983ff);
   --k1: #ffe3d3; --k2: #e8dcff; --k3: #d7f3e6; --k4: #fff1b8;
 }
-body[data-theme="apphero"], body[data-theme="apphero-nuit"], body[data-theme="apphero-rose"] {
+[data-theme="apphero"], [data-theme="apphero-nuit"], [data-theme="apphero-rose"] {
   --font: "Rubik", system-ui, sans-serif; --head: "Bagel", "Rubik", sans-serif; --hw: 400; --kpi-font: "Bagel", sans-serif;
   --radius: 18px; --bw: 3px; --ink: #15112b; --bc: #15112b; --btn-ink: #ffd83d;
 }
-body[data-theme="apphero"] {
+[data-theme="apphero"] {
   --bg: #ffd83d; --panel: #fff8e1; --muted: #4a4268; --line: #15112b33;
   --accent: #ff3d9a; --accent2: #25d0e8; --good: #0b8a52; --bad: #d61f5b;
   --top: #15112b; --top-ink: #ffd83d; --shadow: 6px 6px 0 #15112b;
   --hero: linear-gradient(135deg, #ff3d9a, #ffb13d);
   --k1: #fff8e1; --k2: #25d0e8; --k3: #ff3d9a; --k4: #7cf2b0;
 }
-body[data-theme="apphero-rose"] {
+[data-theme="apphero-rose"] {
   --bg: #ff7ab8; --panel: #fff8e1; --muted: #4a4268; --line: #15112b33;
   --accent: #15112b; --accent2: #ffd83d; --good: #0b8a52; --bad: #b0003a;
   --top: #15112b; --top-ink: #ff7ab8; --shadow: 6px 6px 0 #15112b;
   --hero: linear-gradient(135deg, #ff3d9a, #ffd83d);
   --k1: #ffd83d; --k2: #fff8e1; --k3: #b9a3ff; --k4: #25d0e8;
 }
-body[data-theme="apphero-nuit"] {
+[data-theme="apphero-nuit"] {
   --bg: #1d1740; --panel: #fff8e1; --muted: #4a4268; --line: #15112b33;
   --accent: #ff3d9a; --accent2: #ffd83d; --good: #0b8a52; --bad: #d61f5b;
   --top: #15112b; --top-ink: #ffd83d; --shadow: 6px 6px 0 #25d0e8;
   --hero: linear-gradient(135deg, #ff3d9a, #7a5cff);
   --k1: #ffd83d; --k2: #fff8e1; --k3: #25d0e8; --k4: #fff8e1; --page-ink: #fff8e1;
 }
-body[data-theme="simon"], body[data-theme="simon-vert"], body[data-theme="simon-nuit"] {
+[data-theme="simon"], [data-theme="simon-vert"], [data-theme="simon-nuit"] {
   --font: "Figtree", system-ui, sans-serif; --head: "Archivo", "Figtree", sans-serif; --hw: 900; --hs: italic; --kpi-font: "Archivo", sans-serif;
   --radius: 14px; --bw: 3px; --ink: #17141f; --bc: #17141f; --btn-ink: #ffd93d;
 }
-body[data-theme="simon"] {
+[data-theme="simon"] {
   --bg: #fdf3e3; --panel: #fff; --muted: #5d5868; --line: #17141f2a;
   --accent: #5cb8ff; --accent2: #ff4f9a; --good: #12804a; --bad: #d62b4b;
   --top: #fdf3e3; --top-ink: #17141f; --shadow: 6px 6px 0 #17141f;
   --hero: linear-gradient(135deg, #5cb8ff, #ff4f9a);
   --k1: #5cb8ff; --k2: #74e3a6; --k3: #ffa8d9; --k4: #ff9a52;
 }
-body[data-theme="simon-vert"] {
+[data-theme="simon-vert"] {
   --bg: #e9f7ee; --panel: #fff; --muted: #4c5e53; --line: #17141f2a;
   --accent: #12a35b; --accent2: #ffd93d; --good: #0f7a43; --bad: #d62b4b;
   --top: #17141f; --top-ink: #74e3a6; --shadow: 6px 6px 0 #17141f;
   --hero: linear-gradient(135deg, #12a35b, #ffd93d);
   --k1: #74e3a6; --k2: #ffd93d; --k3: #c9a2ff; --k4: #fff;
 }
-body[data-theme="simon-nuit"] {
+[data-theme="simon-nuit"] {
   --bg: #1c1736; --panel: #fdf3e3; --muted: #5d5868; --line: #17141f2a;
   --accent: #ff4f9a; --accent2: #ffd93d; --good: #12804a; --bad: #d62b4b;
   --top: #1c1736; --top-ink: #ffd93d; --shadow: 6px 6px 0 #ff4f9a;
   --hero: linear-gradient(135deg, #ff4f9a, #ffd93d);
   --k1: #ffd93d; --k2: #fdf3e3; --k3: #5cb8ff; --k4: #ffa8d9; --page-ink: #fff3c4;
 }
-body[data-theme="mobile"] {
+[data-theme="mobile"] {
   --bg: #000; --panel: #1c1c1e; --ink: #fff; --muted: #8e8e93; --line: #2c2c2e;
   --accent: #7b83f5; --accent2: #f5a25d; --good: #5fd38d; --bad: #ff6b6b; --btn-ink: #fff;
   --top: #000000ee; --top-ink: #fff; --radius: 16px; --shadow: none; --bw: 0px;
   --font: -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif; --head: var(--font); --kpi-font: var(--font); --hw: 600;
   --hero: linear-gradient(135deg, #7b83f5, #5fd38d);
 }
-body[data-theme="mobile"] .kpi h2 { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 600; }
-body[data-theme="mobile"] .kpi:nth-child(1) h2, body[data-theme="mobile"] .kpi:nth-child(3) h2 { color: #5fd38d; }
-body[data-theme="mobile"] .kpi:nth-child(2) h2, body[data-theme="mobile"] .kpi:nth-child(6) h2 { color: #f5a25d; }
-body[data-theme="mobile"] .kpi:nth-child(4) h2, body[data-theme="mobile"] .kpi:nth-child(5) h2 { color: #7b83f5; }
-body[data-theme="mobile"] .kpi .d { color: var(--muted); }
-body[data-theme="mobile"] .kpi .v { font-weight: 500; }
-body[data-theme="epure"] {
+[data-theme="mobile"] .kpi h2 { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 600; }
+[data-theme="mobile"] .kpi:nth-child(1) h2, [data-theme="mobile"] .kpi:nth-child(3) h2 { color: #5fd38d; }
+[data-theme="mobile"] .kpi:nth-child(2) h2, [data-theme="mobile"] .kpi:nth-child(6) h2 { color: #f5a25d; }
+[data-theme="mobile"] .kpi:nth-child(4) h2, [data-theme="mobile"] .kpi:nth-child(5) h2 { color: #7b83f5; }
+[data-theme="mobile"] .kpi .d { color: var(--muted); }
+[data-theme="mobile"] .kpi .v { font-weight: 500; }
+[data-theme="epure"] {
   --bg: #fbfaf7; --panel: #fff; --ink: #141414; --muted: #7a776f; --line: #e7e4dc;
   --accent: #141414; --accent2: #c9a227; --good: #127a3e; --bad: #b3261e;
   --top: #fbfaf7; --top-ink: #141414; --radius: 6px; --shadow: none;
   --head: Georgia, "Times New Roman", serif; --hw: 400; --kpi-font: Georgia, serif; --hero: linear-gradient(135deg, #141414, #3a3a3a);
 }
-body[data-theme="crypto"] {
+[data-theme="crypto"] {
   --bg: #07090d; --panel: #0e131b; --ink: #e6fff3; --muted: #6f8a80; --line: #1b2633;
   --accent: #19f28b; --accent2: #00c2ff; --good: #19f28b; --bad: #ff4d6d;
   --top: #07090dee; --top-ink: #e6fff3; --radius: 10px; --shadow: 0 0 0 1px #19f28b22, 0 0 28px #19f28b10;
   --font: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; --head: var(--font); --kpi-font: var(--font); --hw: 700; --btn-ink: #04140c;
   --hero: linear-gradient(135deg, #062a1a, #04202b);
 }
-body[data-theme="tableur"] {
+[data-theme="tableur"] {
   --bg: #ece9d8; --panel: #fff; --ink: #000; --muted: #555; --line: #aca899;
   --accent: #3366cc; --accent2: #ff9900; --good: #008000; --bad: #cc0000;
   --top: linear-gradient(#0a5fd8, #0349b5 60%, #0a3f9c); --top-ink: #fff; --radius: 0px; --shadow: 1px 1px 0 #716f64; --bc: #716f64;
   --font: Tahoma, Verdana, "DejaVu Sans", sans-serif; --head: var(--font); --kpi-font: var(--font); --hw: 700;
   --hero: linear-gradient(#0a5fd8, #0a3f9c);
 }
-body[data-theme="corporate"] {
+[data-theme="corporate"] {
   --bg: #eef2f7; --panel: #fff; --ink: #0b1f3a; --muted: #5b6b82; --line: #d5dde8;
   --accent: #0b4fb3; --accent2: #00a3e0; --good: #0f8a4a; --bad: #c62828;
   --top: #0a2a5e; --top-ink: #fff; --radius: 4px; --shadow: 0 1px 3px #0b1f3a1f;
@@ -125,11 +125,13 @@ body[data-theme="corporate"] {
 * { box-sizing: border-box; min-width: 0; }
 html { background: var(--bg); }
 body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--font); }
-body[data-theme="apphero"], body[data-theme="apphero-rose"] { background: repeating-conic-gradient(from 0deg at 50% 0%, var(--bg) 0deg 10deg, color-mix(in srgb, var(--bg) 85%, #fff) 10deg 20deg) fixed; }
-body[data-theme="apphero-nuit"] { background: repeating-conic-gradient(from 0deg at 50% 0%, #1d1740 0deg 10deg, #15112b 10deg 20deg) fixed; }
-body[data-theme^="simon"] { background: var(--bg) radial-gradient(#17141f1c 1.3px, transparent 1.6px) 0 0 / 18px 18px; }
-body[data-theme="simon-nuit"] { background: var(--bg) radial-gradient(#ffffff14 1.3px, transparent 1.6px) 0 0 / 18px 18px; }
-body[data-theme="tableur"] { font-size: 13px; }
+[data-theme="apphero"], [data-theme="apphero-rose"] { background: repeating-conic-gradient(from 0deg at 50% 0%, var(--bg) 0deg 10deg, color-mix(in srgb, var(--bg) 85%, #fff) 10deg 20deg) fixed; }
+[data-theme="apphero-nuit"] { background: repeating-conic-gradient(from 0deg at 50% 0%, #1d1740 0deg 10deg, #15112b 10deg 20deg) fixed; }
+[data-theme^="simon"] { background: var(--bg) radial-gradient(#17141f1c 1.3px, transparent 1.6px) 0 0 / 18px 18px; }
+[data-theme="simon-nuit"] { background: var(--bg) radial-gradient(#ffffff14 1.3px, transparent 1.6px) 0 0 / 18px 18px; }
+[data-theme="tableur"] { font-size: 13px; }
+.stage { background-color: var(--bg); color: var(--ink); font: 15px/1.45 var(--font); padding: 14px; border-radius: 22px; border: 1px solid var(--line); }
+#probe { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 h1, h2, h3 { font-family: var(--head); font-weight: var(--hw); font-style: var(--hs); margin: 0; letter-spacing: -.01em; }
@@ -140,12 +142,12 @@ h1, h2, h3 { font-family: var(--head); font-weight: var(--hw); font-style: var(-
 .btn:hover { transform: translateY(-1px); }
 .btn:active { transform: translateY(1px); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--btn-ink); }
-body[data-theme="licorne"] .btn.primary, body[data-theme="pastel"] .btn.primary { background: var(--hero); border-color: transparent; }
-body[data-theme^="apphero"] .btn, body[data-theme^="simon"] .btn { box-shadow: 3px 3px 0 var(--bc); }
-body[data-theme^="apphero"] .btn.primary, body[data-theme^="simon"] .btn.primary { background: #15112b; color: var(--btn-ink); border-color: #15112b; }
-body[data-theme^="simon"] .btn { font-family: Archivo, sans-serif; font-style: italic; font-weight: 900; text-transform: uppercase; font-size: 13px; }
+[data-theme="licorne"] .btn.primary, [data-theme="pastel"] .btn.primary { background: var(--hero); border-color: transparent; }
+[data-theme^="apphero"] .btn, [data-theme^="simon"] .btn { box-shadow: 3px 3px 0 var(--bc); }
+[data-theme^="apphero"] .btn.primary, [data-theme^="simon"] .btn.primary { background: #15112b; color: var(--btn-ink); border-color: #15112b; }
+[data-theme^="simon"] .btn { font-family: Archivo, sans-serif; font-style: italic; font-weight: 900; text-transform: uppercase; font-size: 13px; }
 .btn.on { outline: 3px solid var(--accent2); outline-offset: 1px; }
-body[data-theme="tableur"] .btn { background: linear-gradient(#fff, #ece9d8); border: 1px solid #003c74; border-radius: 3px; padding: 4px 10px; font-weight: 400; color: #000; }
+[data-theme="tableur"] .btn { background: linear-gradient(#fff, #ece9d8); border: 1px solid #003c74; border-radius: 3px; padding: 4px 10px; font-weight: 400; color: #000; }
 :focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
 
 .sw { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13px; background: none; border: 0; padding: 4px 0; color: var(--ink); }
@@ -170,31 +172,31 @@ body[data-theme="tableur"] .btn { background: linear-gradient(#fff, #ece9d8); bo
 .top-in { max-width: 1280px; margin: 0 auto; padding: 10px 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; font-family: var(--head); font-weight: var(--hw); font-style: var(--hs); font-size: 19px; }
 .mono { width: 34px; height: 34px; border-radius: calc(var(--radius) * .5 + 3px); background: var(--hero); color: #fff; display: grid; place-items: center; font: 800 16px var(--font); flex: none; font-style: normal; }
-body[data-theme="crypto"] .mono { background: var(--accent); color: #04140c; }
+[data-theme="crypto"] .mono { background: var(--accent); color: #04140c; }
 .live { font: 700 11px var(--font); letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; background: #0ea37122; color: var(--good); display: inline-flex; gap: 5px; align-items: center; font-style: normal; }
-body[data-theme="tableur"] .live, body[data-theme="corporate"] .live, body[data-theme^="apphero"] .live, body[data-theme="simon-vert"] .live, body[data-theme="simon-nuit"] .live { background: #ffffff22; color: #7cf2b0; }
+[data-theme="tableur"] .live, [data-theme="corporate"] .live, [data-theme^="apphero"] .live, [data-theme="simon-vert"] .live, [data-theme="simon-nuit"] .live { background: #ffffff22; color: #7cf2b0; }
 .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: blink 1.2s infinite; }
 @keyframes blink { 50% { opacity: .25; } }
 .tabs { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
 .tab { white-space: nowrap; border: 0; background: none; padding: 8px 12px; border-radius: 10px; font-weight: 800; color: inherit; opacity: .7; }
 .tab[aria-selected="true"] { opacity: 1; background: color-mix(in srgb, var(--accent) 16%, transparent); }
-body[data-theme="tableur"] .tab[aria-selected="true"], body[data-theme="corporate"] .tab[aria-selected="true"], body[data-theme^="apphero"] .tab[aria-selected="true"], body[data-theme="simon-vert"] .tab[aria-selected="true"], body[data-theme="simon-nuit"] .tab[aria-selected="true"] { background: #ffffff26; }
+[data-theme="tableur"] .tab[aria-selected="true"], [data-theme="corporate"] .tab[aria-selected="true"], [data-theme^="apphero"] .tab[aria-selected="true"], [data-theme="simon-vert"] .tab[aria-selected="true"], [data-theme="simon-nuit"] .tab[aria-selected="true"] { background: #ffffff26; }
 .design { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
 .design select { border: 1px solid var(--line); border-radius: 9px; padding: 6px 8px; background: var(--panel); color: var(--ink); max-width: 190px; }
 
 main { max-width: 1280px; margin: 0 auto; padding: 18px 18px 90px; }
 .card { background: var(--panel); border: var(--bw) solid var(--bc); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
 .card h2 { font-size: 13px; font-family: var(--font); font-weight: 800; font-style: normal; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-body[data-theme^="simon"] .card h2 { font: 900 italic 15px Archivo, sans-serif; color: var(--ink); letter-spacing: 0; }
-body[data-theme^="apphero"] .card h2 { font: 400 16px Bagel, sans-serif; color: var(--ink); text-transform: none; letter-spacing: 0; }
-body[data-theme="tableur"] .card { border: 1px solid #716f64; }
-body[data-theme="tableur"] .card h2 { background: linear-gradient(#0a5fd8, #0349b5); color: #fff; text-transform: none; letter-spacing: 0; margin: -16px -16px 12px; padding: 4px 8px; font-size: 13px; }
+[data-theme^="simon"] .card h2 { font: 900 italic 15px Archivo, sans-serif; color: var(--ink); letter-spacing: 0; }
+[data-theme^="apphero"] .card h2 { font: 400 16px Bagel, sans-serif; color: var(--ink); text-transform: none; letter-spacing: 0; }
+[data-theme="tableur"] .card { border: 1px solid #716f64; }
+[data-theme="tableur"] .card h2 { background: linear-gradient(#0a5fd8, #0349b5); color: #fff; text-transform: none; letter-spacing: 0; margin: -16px -16px 12px; padding: 4px 8px; font-size: 13px; }
 .card h2 small { text-transform: none; letter-spacing: 0; font: 600 12px var(--font); color: var(--muted); }
 
 .controls { display: grid; grid-template-columns: minmax(230px, 1.1fr) auto; gap: 12px 18px; align-items: center; margin-bottom: 14px; }
 .lie label { font-weight: 800; display: flex; justify-content: space-between; gap: 10px; }
 .lie b { color: var(--accent); }
-body[data-theme^="apphero"] .lie b, body[data-theme^="simon"] .lie b { color: var(--ink); background: var(--accent2); padding: 0 6px; border-radius: 6px; }
+[data-theme^="apphero"] .lie b, [data-theme^="simon"] .lie b { color: var(--ink); background: var(--accent2); padding: 0 6px; border-radius: 6px; }
 .lie input { width: 100%; accent-color: var(--accent); margin: 8px 0 2px; }
 .lie .ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); gap: 4px; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
@@ -204,18 +206,18 @@ body[data-theme^="apphero"] .lie b, body[data-theme^="simon"] .lie b { color: va
 .seg { display: inline-flex; border: var(--bw) solid var(--bc); border-radius: 10px; overflow: hidden; background: var(--panel); }
 .seg button { border: 0; background: none; padding: 6px 11px; font-weight: 800; font-size: 13px; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--btn-ink); }
-body[data-theme^="apphero"] .seg button[aria-pressed="true"], body[data-theme^="simon"] .seg button[aria-pressed="true"] { background: #15112b; color: var(--btn-ink); }
+[data-theme^="apphero"] .seg button[aria-pressed="true"], [data-theme^="simon"] .seg button[aria-pressed="true"] { background: #15112b; color: var(--btn-ink); }
 .spacer { flex: 1; }
 
 .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 12px; }
 .kpi { padding: 14px; }
 .kpi:nth-child(4n+1) { background: var(--k1, var(--panel)); } .kpi:nth-child(4n+2) { background: var(--k2, var(--panel)); } .kpi:nth-child(4n+3) { background: var(--k3, var(--panel)); } .kpi:nth-child(4n+4) { background: var(--k4, var(--panel)); }
 .kpi h2 { margin-bottom: 4px !important; }
-body[data-theme^="simon"] .kpi h2, body[data-theme^="apphero"] .kpi h2 { color: var(--ink) !important; }
+[data-theme^="simon"] .kpi h2, [data-theme^="apphero"] .kpi h2 { color: var(--ink) !important; }
 .kpi .v { font: var(--hw) clamp(21px, 2.3vw, 30px)/1.1 var(--kpi-font); font-style: var(--hs); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kpi .d { font-size: 12px; font-weight: 800; color: var(--good); margin-top: 4px; }
 .kpi .d.neg { color: var(--bad); }
-body[data-theme^="simon"] .kpi .d, body[data-theme^="apphero"] .kpi .d { color: var(--ink); opacity: .8; }
+[data-theme^="simon"] .kpi .d, [data-theme^="apphero"] .kpi .d { color: var(--ink); opacity: .8; }
 .kpi canvas.spark { display: block; width: 100%; height: 34px; margin-top: 8px; }
 .kpi.pulse .v { animation: pop .35s; }
 @keyframes pop { 40% { transform: scale(1.05); } }
@@ -288,7 +290,7 @@ canvas.chart { width: 100%; display: block; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { border: var(--bw) solid var(--bc); background: var(--panel); color: var(--ink); border-radius: 99px; padding: 6px 11px; font-weight: 800; font-size: 13px; }
 .chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--btn-ink); }
-body[data-theme^="apphero"] .chips button[aria-pressed="true"], body[data-theme^="simon"] .chips button[aria-pressed="true"] { background: #15112b; border-color: #15112b; }
+[data-theme^="apphero"] .chips button[aria-pressed="true"], [data-theme^="simon"] .chips button[aria-pressed="true"] { background: #15112b; border-color: #15112b; }
 .cap-view { display: grid; gap: 12px; justify-items: center; }
 #capCanvas { max-width: 100%; max-height: 72vh; width: auto; height: auto; border-radius: 10px; box-shadow: 0 18px 50px #0003; background: #fff; }
 .cap-text { width: 100%; }
@@ -301,8 +303,8 @@ body[data-theme^="apphero"] .chips button[aria-pressed="true"], body[data-theme^
 .pill { font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--line); color: var(--accent); font-style: normal; font-family: var(--font); }
 .hero h1 { font-size: clamp(32px, 5.4vw, 60px); line-height: 1.04; max-width: 880px; }
 .hero h1 em { font-style: inherit; color: var(--accent); }
-body[data-theme="licorne"] .hero h1 em, body[data-theme="pastel"] .hero h1 em { background: var(--hero); -webkit-background-clip: text; background-clip: text; color: transparent; }
-body[data-theme^="apphero"] .hero h1 em, body[data-theme^="simon"] .hero h1 em { color: var(--ink); background: var(--accent2); padding: 0 .15em; }
+[data-theme="licorne"] .hero h1 em, [data-theme="pastel"] .hero h1 em { background: var(--hero); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-theme^="apphero"] .hero h1 em, [data-theme^="simon"] .hero h1 em { color: var(--ink); background: var(--accent2); padding: 0 .15em; }
 .hero p { color: var(--muted); font-size: 18px; max-width: 640px; margin: 0; }
 .shot { width: min(900px, 100%); margin-top: 18px; border-radius: var(--radius); border: 1px solid var(--line); box-shadow: 0 30px 60px #0002; background: var(--bg); padding: 12px; }
 .shot canvas { width: 100%; height: 260px; display: block; }
@@ -313,7 +315,7 @@ body[data-theme^="apphero"] .hero h1 em, body[data-theme^="simon"] .hero h1 em {
 .stats b { display: block; font: var(--hw) 34px var(--head); font-style: var(--hs); }
 .feats, .quotes, .prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 0 24px 30px; }
 .feats div, .quotes figure, .prices div { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin: 0; background: var(--bg); color: var(--ink); }
-body[data-theme="apphero-nuit"] .feats div, body[data-theme="apphero-nuit"] .quotes figure, body[data-theme="apphero-nuit"] .prices div, body[data-theme="simon-nuit"] .feats div, body[data-theme="simon-nuit"] .quotes figure, body[data-theme="simon-nuit"] .prices div { background: var(--panel); }
+[data-theme="apphero-nuit"] .feats div, [data-theme="apphero-nuit"] .quotes figure, [data-theme="apphero-nuit"] .prices div, [data-theme="simon-nuit"] .feats div, [data-theme="simon-nuit"] .quotes figure, [data-theme="simon-nuit"] .prices div { background: var(--panel); }
 .feats h3 { font-size: 18px; margin: 6px 0; }
 .feats p, .quotes blockquote { margin: 0; color: var(--muted); }
 .quotes blockquote { color: var(--ink); font-size: 16px; }
@@ -326,7 +328,7 @@ body[data-theme="apphero-nuit"] .feats div, body[data-theme="apphero-nuit"] .quo
 .prices ul { margin: 0; padding-left: 18px; color: var(--muted); }
 .site-foot { padding: 18px 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
 .linkish { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; font-weight: 700; }
-body[data-theme^="apphero"] .linkish, body[data-theme^="simon"] .linkish { color: inherit; }
+[data-theme^="apphero"] .linkish, [data-theme^="simon"] .linkish { color: inherit; }
 
 .cgu { max-width: 820px; margin: 0 auto; }
 .cgu h1 { font-size: 30px; margin-bottom: 4px; }
@@ -362,7 +364,7 @@ body[data-theme^="apphero"] .linkish, body[data-theme^="simon"] .linkish { color
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
-<body data-theme="licorne">
+<body>
 
 <section id="boot" aria-labelledby="boot-title">
   <form class="boot-card" id="bootForm">
@@ -409,7 +411,7 @@ body[data-theme^="apphero"] .linkish, body[data-theme^="simon"] .linkish { color
         <button class="tab" role="tab" data-tab="site" aria-selected="false">Site vitrine</button>
         <button class="tab" role="tab" data-tab="cgu" aria-selected="false">CGU</button>
       </nav>
-      <label class="design">Design <select id="theme"></select></label>
+      <label class="design">Design des chiffres <select id="theme"></select></label>
     </div>
   </header>
 
@@ -451,6 +453,7 @@ body[data-theme^="apphero"] .linkish, body[data-theme^="simon"] .linkish { color
         </div>
       </div>
 
+      <div class="stage" id="stage">
       <div class="kpis" id="kpis"></div>
 
       <div class="grid">
@@ -467,7 +470,7 @@ body[data-theme^="apphero"] .linkish, body[data-theme^="simon"] .linkish { color
       </div>
 
       <div class="more" id="more"></div>
-      <p class="foot">Tous les chiffres sont faux. Les clients aussi. <button class="linkish" data-goto="cgu">Lire les CGU</button></p>
+      </div>
     </section>
 
     <section id="v-caps" role="tabpanel" class="hide">
@@ -481,13 +484,17 @@ body[data-theme^="apphero"] .linkish, body[data-theme^="simon"] .linkish { color
           <canvas id="capCanvas" width="1600" height="900" aria-label="Aperçu de la carte"></canvas>
           <div class="row" style="justify-content:center">
             <button class="btn primary" id="capDl">⬇️ Télécharger</button>
-            <button class="btn" id="capShare">Partager</button>
+            <button class="btn" data-share="x">Partager sur X</button>
+            <button class="btn" data-share="threads">Sur Threads</button>
+            <button class="btn" data-share="insta">Sur Instagram</button>
+            <button class="btn" data-share="linkedin">Sur LinkedIn</button>
             <button class="btn" id="capCopy">Copier l'image</button>
             <button class="btn" id="capRedo">🎲 Autre version</button>
           </div>
           <div class="card cap-text">
             <h2><span>Texte à poster</span><small id="netHint"></small></h2>
             <textarea id="postText" aria-label="Texte à poster"></textarea>
+            <label style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:13px;margin-top:8px"><input type="checkbox" id="withLink" checked> Ajouter le lien du site (apphero.cloud/19)</label>
             <div class="row" style="margin-top:10px"><button class="btn primary" id="copyText">Copier le texte</button><button class="btn" id="againText">Autre texte</button></div>
           </div>
         </div>
@@ -500,6 +507,7 @@ body[data-theme^="apphero"] .linkish, body[data-theme^="simon"] .linkish { color
 </div>
 
 <div id="toasts" aria-live="polite"></div>
+<div id="probe" aria-hidden="true"></div>
 <canvas id="confetti"></canvas>
 
 <script>
@@ -518,7 +526,7 @@ const THEMES = [
   ["epure", "Épuré"], ["crypto", "Crypto nuit"], ["tableur", "Tableur 2003"], ["corporate", "Grand groupe"],
 ];
 $("#theme").innerHTML = THEMES.map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
-$("#capTheme").innerHTML = THEMES.map(([v, n]) => `<button type="button" data-theme="${v}">${n}</button>`).join("");
+$("#capTheme").innerHTML = THEMES.map(([v, n]) => `<button type="button" data-th="${v}">${n}</button>`).join("");
 
 // ------------------------------------------------------------ Générateurs
 const NAME_A = ["Synerg", "Pivot", "Scal", "Nimb", "Quant", "Flux", "Hyper", "Lumi", "Vecto", "Clou", "Orbit", "Data", "Growth", "Nexa", "Zeni", "Kord"];
@@ -659,13 +667,12 @@ function kaching(kind) {
 const tvCache = {};
 function themeVars(theme = S.theme) {
   if (tvCache[theme]) return tvCache[theme];
-  const prev = document.body.dataset.theme; document.body.dataset.theme = theme;
-  const cs = getComputedStyle(document.body), g = (k) => cs.getPropertyValue(k).trim();
+  const probe = $("#probe"); probe.dataset.theme = theme;
+  const cs = getComputedStyle(probe), g = (k) => cs.getPropertyValue(k).trim();
   const head = g("--head").includes("var(") || !g("--head") ? g("--font") : g("--head");
   const o = { theme, bg: g("--bg"), panel: g("--panel"), ink: g("--ink"), muted: g("--muted"), line: g("--line"), accent: g("--accent"), accent2: g("--accent2"), good: g("--good"), bad: g("--bad"),
     font: g("--font"), head, hw: g("--hw"), hs: g("--hs"), k: [g("--k1"), g("--k2"), g("--k3"), g("--k4")].map((x) => (!x || x.startsWith("var(") ? g("--panel") : x)), pageInk: g("--page-ink") || g("--ink"),
     brut: /^(apphero|simon)/.test(theme), shadowC: (g("--shadow").match(/#[0-9a-f]{3,8}/i) || ["#000"])[0] };
-  document.body.dataset.theme = prev;
   return (tvCache[theme] = o);
 }
 const hexA = (hex, a) => { const m = /^#([0-9a-f]{6})/i.exec(hex); if (!m) return hex; return `#${m[1]}${Math.round(a * 255).toString(16).padStart(2, "0")}`; };
@@ -851,9 +858,9 @@ function brand() {
   $("#bInvest").textContent = S.investor ? "🕴️ L'investisseur est parti" : "🕴️ Un investisseur arrive";
   $("#swNotif").setAttribute("aria-checked", S.notif); $("#swSound").setAttribute("aria-checked", S.sound);
   document.body.classList.toggle("investor", S.investor);
-  $("#theme").value = S.theme; document.body.dataset.theme = S.theme;
-  $$("#capTheme button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.theme === S.theme));
-  $('meta[name="theme-color"]').content = themeVars().accent;
+  $("#theme").value = S.theme; $("#stage").dataset.theme = S.theme; $("#site").dataset.theme = S.theme;
+  $$("#capTheme button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.th === S.theme));
+  
 }
 
 // ------------------------------------------------------------ Le direct
@@ -1066,10 +1073,6 @@ function header(ctx, W, c, u, ink, right) {
   if (right) { font(ctx, u * 2.6, c, "body", 800); ctx.textAlign = "right"; ctx.fillStyle = ink; ctx.fillText(right, W - pad, pad + s / 2); }
   return pad + s + u * 4;
 }
-function watermark(ctx, W, H, c, u, ink) {
-  font(ctx, u * 1.9, c, "body", 600); ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; ctx.globalAlpha = 0.55; ctx.fillStyle = ink;
-  ctx.fillText("Chiffres imaginaires · Fake It SaaS · apphero.cloud/19", W - u * 3, H - u * 2.4); ctx.globalAlpha = 1;
-}
 function confettiStatic(ctx, W, H, c, u, seed) {
   const r = rng(seed); for (let i = 0; i < 60; i++) { ctx.fillStyle = [c.accent2, "#ffd93d", c.accent, c.good][i % 4]; ctx.globalAlpha = 0.75; ctx.save(); ctx.translate(r() * W, r() * H * 0.3); ctx.rotate(r() * 6); ctx.fillRect(-u, -u / 2, u * 2, u); ctx.restore(); } ctx.globalAlpha = 1;
 }
@@ -1103,7 +1106,6 @@ function drawCap() {
     panel(ctx, pad, cy, W - pad * 2, ch, c, u);
     font(ctx, u * 2.1, c, "body", 800); ctx.fillStyle = labelC(c); ctx.textAlign = "left"; ctx.fillText(`MRR · ${s.period === all.length ? "DEPUIS LE LANCEMENT" : `${s.period} DERNIERS JOURS`}`, pad + u * 2.4, cy + u * (c.theme === "tableur" ? 2.2 : 4.4));
     drawLine(ctx, pad + u * 1.6, cy + u * 6, W - pad * 2 - u * 3.2, ch - u * 7.5, s.v.map((o) => o.mrr), s.v.map((o) => dLabel(o.date)), c, { fs: u * 1.9, ticks: land ? 7 : 4 });
-    watermark(ctx, W, H, c, u, ink);
   } else if (tpl === "milestone") {
     confettiStatic(ctx, W, H, c, u, S.seed + variant);
     ctx.globalAlpha = 0.25; drawLine(ctx, 0, H * 0.6, W, H * 0.4, all.map((o) => o.mrr), [], { ...c, brut: false }, { noAxis: true, fs: u * 2.4 }); ctx.globalAlpha = 1;
@@ -1116,7 +1118,6 @@ function drawCap() {
     centerText(lines[1], midY, big, "head");
     centerText(lines[2], midY + u * 9, u * 6.5, "head");
     centerText(`Jour ${d} · ${nf0.format(s.customers)} clients${s.cac ? "" : " · 0 € de pub"}`, midY + u * 17, u * 3.4, "body", ink, 700);
-    watermark(ctx, W, H, c, u, ink);
   } else if (tpl === "bip") {
     const top = header(ctx, W, c, u, ink), age = all.length;
     centerText(`${age} jours de build in public`, top + u * 6, u * 6.5, "head");
@@ -1131,7 +1132,6 @@ function drawCap() {
     });
     const cy = land ? y0 + bh + gap : y0 + 2 * (bh + gap), ch = H - cy - u * 7;
     if (ch > u * 12) { panel(ctx, pad, cy, W - pad * 2, ch, c, u); drawLine(ctx, pad + u * 1.6, cy + u * 3, W - pad * 2 - u * 3.2, ch - u * 4, all.map((o) => o.mrr), all.map((o) => `J${o.day}`), c, { fs: u * 1.9, ticks: 6 }); }
-    watermark(ctx, W, H, c, u, ink);
   } else if (tpl === "month") {
     const top = header(ctx, W, c, u, ink), m = MONTHS_FULL[new Date().getMonth()], v30 = all.slice(-30);
     const n30 = sum(v30, "n"), vis30 = sum(v30, "visitors"), start = all[all.length - 31], g30 = start && start.mrr ? (s.mrr / start.mrr - 1) * 100 : null;
@@ -1144,7 +1144,6 @@ function drawCap() {
       ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; font(ctx, u * 2.4, c, "body", 800); ctx.fillStyle = labelC(c); ctx.fillText(it[0].toUpperCase(), x + kw / 2, y + (c.theme === "tableur" ? u * 2.3 : kh * 0.34));
       ctx.fillStyle = c.ink; fitFont(ctx, it[1], kw - u * 4, u * 8, c, "head"); ctx.fillText(it[1], x + kw / 2, y + kh * 0.74);
     });
-    watermark(ctx, W, H, c, u, ink);
   } else if (tpl === "week") {
     const top = header(ctx, W, c, u, ink), w7 = all.slice(-7), add = w7.map((o) => o.n * s.arpu);
     centerText("Ma semaine", top + u * 6, u * 7, "head");
@@ -1152,7 +1151,6 @@ function drawCap() {
     const y0 = top + u * 17, ch = H - y0 - u * 8;
     panel(ctx, pad, y0, W - pad * 2, ch, c, u);
     drawBars(ctx, pad + u * 4, y0 + u * 5, W - pad * 2 - u * 8, ch - u * 7, add, w7.map((o) => DAYS[o.date.getDay()]), c, { fs: u * 2.4, values: (v) => (v ? `+${eurShort(v)}` : "0 €") });
-    watermark(ctx, W, H, c, u, ink);
   } else if (tpl === "phone") {
     const d = new Date(), jours = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
     const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, c.theme === "crypto" ? "#06231a" : c.accent); g.addColorStop(1, c.theme === "crypto" ? "#021018" : c.accent2);
@@ -1172,7 +1170,6 @@ function drawCap() {
       ctx.textAlign = "left"; ctx.fillStyle = "#111"; fitFont(ctx, `Nouvel abonné : +${eur(p.plan)}/mois`, notifW - u * 15, u * 3.2, c, "body", 800); ctx.fillText(`Nouvel abonné : +${eur(p.plan)}/mois`, notifX + u * 12.8, y + u * 8.4);
       ctx.fillStyle = "#444"; font(ctx, u * 2.6, c, "body", 600); ctx.fillText(p.who.slice(0, 34), notifX + u * 12.8, y + u * 11.4);
     });
-    watermark(ctx, W, H, c, u, "#ffffff");
   } else if (tpl === "quote") {
     const q = QUOTES_SAT[quoteI % QUOTES_SAT.length], soft = !c.brut && ["licorne", "pastel"].includes(c.theme);
     if (soft) { const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, c.accent); g.addColorStop(1, c.accent2); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
@@ -1188,7 +1185,6 @@ function drawCap() {
     lines.forEach((l, i) => ctx.fillText(l, W / 2, y0 + (i + 0.85) * lh));
     const sig = `— ${founder()}, fondateur de ${displayName()} (${eurShort(s.mrr)} de MRR)`;
     fitFont(ctx, sig, boxW - u * 6, u * 3, c, "body", 700); ctx.fillText(sig, W / 2, y0 + blockH + u * 7);
-    watermark(ctx, W, H, c, u, c.brut ? ink : tInk);
   }
 }
 function drawMobile(ctx, W, H, u, s, all, land) {
@@ -1247,12 +1243,10 @@ function drawMobile(ctx, W, H, u, s, all, land) {
     });
     ctx.fillStyle = "#fff"; rr(ctx, W / 2 - u * 13, H - u * 1.8, u * 26, u * 0.8, u * 0.4); ctx.fill();
   }
-  ctx.save(); F(u * 1.8, 600); ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; ctx.globalAlpha = 0.45; ctx.fillStyle = "#fff";
-  ctx.fillText("Chiffres imaginaires · Fake It SaaS · apphero.cloud/19", W - u * 3, land ? H - u * 2.4 : H - tabH - u * 1.2); ctx.restore();
 }
 $$("#netPick button").forEach((b) => b.addEventListener("click", () => { S.net = b.dataset.net; save(); capUi(); drawCap(); renderText(); track(`fs_reseau_${S.net}`); }));
 $$("#tplPick button").forEach((b) => b.addEventListener("click", () => { S.tpl = b.dataset.tpl; save(); capUi(); drawCap(); renderText(); track(`fs_carte_${S.tpl}`); }));
-$$("#capTheme button").forEach((b) => b.addEventListener("click", () => { S.theme = b.dataset.theme; save(); brand(); drawCap(); }));
+$$("#capTheme button").forEach((b) => b.addEventListener("click", () => { S.theme = b.dataset.th; save(); brand(); drawCap(); }));
 function capUi() {
   $$("#netPick button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.net === S.net));
   $$("#tplPick button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tpl === S.tpl));
@@ -1265,13 +1259,38 @@ $("#capDl").addEventListener("click", async () => {
   const b = await capBlob(), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = capFile(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   track("fs_telecharge"); note("Image téléchargée. Fake it until you make it.");
 });
-$("#capShare").addEventListener("click", async () => {
-  const b = await capBlob(), f = new File([b], capFile(), { type: "image/png" }), text = $("#postText").value;
-  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text }); track("fs_partage"); } catch {} return; }
-  const urls = { x: `https://x.com/intent/post?text=${encodeURIComponent(text)}`, threads: `https://www.threads.net/intent/post?text=${encodeURIComponent(text)}`, linkedin: "https://www.linkedin.com/feed/" };
-  if (urls[S.net]) window.open(urls[S.net], "_blank", "noopener");
-  note("Télécharge l'image et ajoute-la au post.");
-});
+const SITE = "https://apphero.cloud/19";
+const SHARE_FMT = { x: "x", threads: "threads", insta: "insta", linkedin: "linkedin" };
+function shareText() { const t = $("#postText").value.trim(); return $("#withLink").checked ? `${t}\n\n${SITE}` : t; }
+let canFiles = false;
+try { canFiles = !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.png", { type: "image/png" })] })) && matchMedia("(pointer: coarse)").matches; } catch {}
+function saveImage(blob) {
+  const a = document.createElement("a"), url = URL.createObjectURL(blob);
+  a.href = url; a.download = capFile(); a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+$$("[data-share]").forEach((b) => b.addEventListener("click", async () => {
+  const net = b.dataset.share;
+  if (!(net === "insta" && S.net === "story") && S.net !== SHARE_FMT[net]) { S.net = SHARE_FMT[net]; save(); capUi(); drawCap(); renderText(); }
+  const text = shareText(), plain = $("#postText").value.trim(), link = $("#withLink").checked;
+  track(`fs_partage_${net}`);
+  if (canFiles) {
+    const blob = await capBlob(), f = new File([blob], capFile(), { type: "image/png" });
+    try { await navigator.share({ files: [f], text }); } catch {}
+    return;
+  }
+  // Ordinateur : on ouvre le réseau tout de suite (sinon le navigateur bloque la fenêtre), puis on enregistre l'image.
+  const urls = {
+    x: `https://x.com/intent/post?text=${encodeURIComponent(plain)}${link ? `&url=${encodeURIComponent(SITE)}` : ""}`,
+    threads: `https://www.threads.net/intent/post?text=${encodeURIComponent(text)}`,
+    insta: "https://www.instagram.com/",
+    linkedin: link ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(SITE)}` : "https://www.linkedin.com/feed/",
+  };
+  window.open(urls[net], "_blank", "noopener");
+  try { await navigator.clipboard.writeText(text); } catch {}
+  saveImage(await capBlob());
+  note(net === "x" || net === "threads" ? "Image enregistrée : glisse-la dans ton post, le texte est déjà prêt." : "Image enregistrée et texte copié : colle-les dans ta publication.");
+}));
 $("#capCopy").addEventListener("click", async () => {
   try { await navigator.clipboard.write([new ClipboardItem({ "image/png": capBlob() })]); note("Image copiée. Colle-la où tu veux."); track("fs_copie"); }
   catch { note("Ton navigateur refuse la copie d'image. Utilise Télécharger."); }
