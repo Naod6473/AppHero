@@ -6,19 +6,21 @@ Jour 19/30 du défi [Apphéro](https://apphero.cloud), sortie le dimanche 6 déc
 
 ## C'est quoi
 
-- Tu donnes un nom de startup et une phrase d'accroche (ou tu laisses le dé inventer).
-- Tu obtiens un tableau de bord : MRR, ARR, clients, churn, valorisation, et une courbe en crosse de hockey qui monte en direct.
-- De faux paiements tombent en notification, avec un bruit de caisse.
-- Curseur « Niveau de mensonge » (modeste, ambitieux, licorne, décacorne) et trois boutons : lever des fonds, pivoter vers l'IA, un investisseur arrive.
-- Cinq designs : Licorne violette, Épuré, Crypto nuit, Tableur 2003, Grand groupe.
-- Trois captures à partager : le tableau de bord (16:9), la pluie de paiements sur l'écran du téléphone (4:5), le cap franchi (« 10 M€ d'ARR »).
-- Un site vitrine généré (faux logos clients, témoignages, tarifs) et des posts LinkedIn / X prêts à copier.
+- Tu donnes un nom de startup, une phrase d'accroche, ton prénom et la date de lancement (ou tu laisses le dé inventer).
+- Un tableau de bord jour par jour : MRR, clients payants, revenu net, visiteurs, conversion, churn, avec 7 j / 30 j / 90 j / depuis le lancement.
+- Plus de stats : entonnoir, mouvements du MRR, rentabilité (dépenses, marge), sources de trafic, formules, pays, panier moyen, LTV, CAC, rétention par cohorte.
+- Le direct : nouveaux abonnés, essais gratuits, résiliations, remboursements, cartes refusées. Notifications et son désactivables.
+- Niveau de mensonge (side project, indie qui décolle, startup, licorne), 4 scénarios de courbe, Lever des fonds, Pivoter vers l'IA, Un investisseur arrive.
+- « Rejouer depuis le lancement » : tout le parcours en 15 secondes, avec les caps franchis.
+- Cartes réseaux pour X, Threads, Instagram (carré et story) et LinkedIn : appli mobile, tableau de bord, cap franchi, build in public, stats du mois, ma semaine, pluie de paiements, citation inspirante (satire des influenceurs SaaS et IA). Chaque carte a son texte à poster.
+- 13 designs : Licorne violette, Appli mobile sombre, Bento pastel, Apphéro jaune / rose / nuit, Portfolio crème / vert / nuit, Épuré, Crypto nuit, Tableur 2003, Grand groupe.
+- Un site vitrine généré (faux logos clients, témoignages, tarifs).
 - Le chat du défi : il dirige la société, dans les conditions générales.
 
 ## Comment c'est fait
 
-- `app/index.html` : un seul fichier HTML, CSS et JavaScript, sans bibliothèque.
-- Courbes et captures dessinées dans des `<canvas>`, aux couleurs du design choisi.
-- Bruit de caisse fait avec Web Audio.
+- `app/index.html` : un seul fichier HTML, CSS et JavaScript, sans bibliothèque (+ deux polices).
+- La simulation est déterministe (graine aléatoire) : mêmes réglages, mêmes chiffres.
+- Graphiques et cartes dessinés dans des `<canvas>`. Bruits faits avec Web Audio.
 - Tes réglages restent sur ton appareil (localStorage).
-- Tous les chiffres, entreprises et témoignages sont inventés. Les captures portent une petite mention « Chiffres imaginaires ».
+- Tous les chiffres, entreprises et témoignages sont inventés. Les cartes portent une petite mention « Chiffres imaginaires ».

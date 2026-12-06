@@ -1,7 +1,7 @@
 {
   "num": 19,
   "title": "Fake It SaaS",
-  "tagline": "Le SaaS pour faire semblant d'avoir un SaaS : faux chiffres, fausses courbes, vraies captures à partager.",
+  "tagline": "Le SaaS pour faire semblant d'avoir un SaaS : faux chiffres jour par jour, cartes toutes prêtes pour les réseaux.",
   "publishAt": "2026-12-06T18:00:00+01:00",
   "color": "#6D4AFF",
   "tags": [
@@ -11,12 +11,12 @@
   ],
   "status": "prêt",
   "making": {
-    "buildMinutes": 30,
-    "thinkingMinutes": 3,
-    "tokens": 250000,
-    "prompts": 3,
-    "lines": 840,
+    "buildMinutes": 95,
+    "thinkingMinutes": 10,
+    "tokens": 650000,
+    "prompts": 6,
+    "lines": 1410,
     "tool": "Claude Code",
-    "note": "Idée de Simon à 18 h 26, quand l'app du jour manquait encore : un SaaS pour faire semblant d'avoir un SaaS. Fake it until you make it. Le chat du défi a eu le seul poste qui lui allait : il dirige la boîte, dans les conditions générales."
+    "note": "Idée de Simon à 18 h 26, quand l'app du jour manquait encore : un SaaS pour faire semblant d'avoir un SaaS. Fake it until you make it. Le soir même, version 2 : des chiffres plus crédibles, jour par jour, et des cartes pour X, Threads, Instagram et LinkedIn. Le chat du défi a eu le seul poste qui lui allait : il dirige la boîte, dans les conditions générales."
   }
 }
