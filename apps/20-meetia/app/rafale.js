@@ -1,11 +1,24 @@
 // MeetIA : la séquence de swipe automatique. Mitya analyse 4 127 profils en 3,8 s, puis s'arrête net.
-// Un seul canvas, une pile de cartes recyclées (10 portraits abstraits pré-dessinés), aucune requête réseau.
+// Un seul canvas, une pile de cartes recyclées (10 portraits pré-dessinés à partir des photos de photos/, licence Pexels).
 // Rafale.monter(el, { boucle, onFin }) -> { jouer(), stop(), son(bool) }
 // Rafale.convergence(el, { titre, texte, cta, second, onCta, onSecond, avs })
 (() => {
   "use strict";
   const PRENOMS = ["Lina", "Hugo", "Camille", "Noé", "Sarah", "Yanis", "Léa", "Tom", "Inès", "Malik", "Chloé", "Bastien"];
   const PALETTES = [["#FFB199", "#F9415D"], ["#A8C5FF", "#6E4BFF"], ["#FFD6A5", "#F26B4A"], ["#B5E8D5", "#0E9F6E"], ["#FBC4D4", "#C2416B"], ["#C9D3FF", "#3B6CFF"], ["#FFE29A", "#D4A017"], ["#D8C8FF", "#8A5CF6"], ["#FFC9B9", "#E0604A"], ["#BDE3F2", "#2C8BB8"]];
+  // Photos : k pair = femme (f01…f14), k impair = homme (h01…h14), comme PRENOMS qui alterne.
+  const BASE = new URL("photos/", (document.currentScript && document.currentScript.src) || location.href).href;
+  const N_PHOTOS = 14;
+  function photoURL(k) { k = Math.abs(k | 0); return BASE + (k % 2 ? "h" : "f") + String((Math.floor(k / 2) % N_PHOTOS) + 1).padStart(2, "0") + ".jpg"; }
+  const IMGS = {};
+  function img(k) {
+    const u = photoURL(k);
+    if (!IMGS[u]) { const i = new Image(); i.decoding = "async"; i.src = u; IMGS[u] = i; }
+    return IMGS[u];
+  }
+  function charger(ks) {
+    return Promise.all(ks.map((k) => { const i = img(k); return i.complete && i.naturalWidth ? null : new Promise((r) => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }); }); }));
+  }
   const TEXTES = [
     "Mitya a refusé 212 personnes pour vous. Vous ne les connaîtrez jamais.",
     "Ce profil avait un chien. Écarté : vous n'aimez pas vraiment les chiens.",
@@ -33,20 +46,15 @@
     c.width = w; c.height = h;
     const x = c.getContext("2d");
     const [a, b] = PALETTES[k % PALETTES.length];
-    const g = x.createLinearGradient(0, 0, w * .4, h);
-    g.addColorStop(0, a); g.addColorStop(1, b);
-    x.fillStyle = g; x.fillRect(0, 0, w, h);
-    // halo
-    const hg = x.createRadialGradient(w * .3, h * .25, 0, w * .3, h * .25, w * .9);
-    hg.addColorStop(0, "rgba(255,255,255,.35)"); hg.addColorStop(1, "rgba(255,255,255,0)");
-    x.fillStyle = hg; x.fillRect(0, 0, w, h);
-    // silhouette floue
-    x.save();
-    x.filter = `blur(${Math.round(w * .035)}px)`;
-    x.fillStyle = "rgba(18,18,20,.30)";
-    x.beginPath(); x.ellipse(w * .5, h * .4, w * .19, w * .23, 0, 0, Math.PI * 2); x.fill();
-    x.beginPath(); x.ellipse(w * .5, h * .86, w * .46, h * .26, 0, Math.PI, 0); x.fill();
-    x.restore();
+    const ph = img(k);
+    if (ph.complete && ph.naturalWidth) {
+      const r = Math.max(w / ph.naturalWidth, h / ph.naturalHeight), dw = ph.naturalWidth * r, dh = ph.naturalHeight * r;
+      x.drawImage(ph, (w - dw) / 2, (h - dh) * .3, dw, dh);
+    } else {
+      const g = x.createLinearGradient(0, 0, w * .4, h);
+      g.addColorStop(0, a); g.addColorStop(1, b);
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+    }
     // voile du bas
     const s = x.createLinearGradient(0, h * .5, 0, h);
     s.addColorStop(0, "rgba(18,18,20,0)"); s.addColorStop(1, "rgba(18,18,20,.72)");
@@ -70,6 +78,7 @@
   // Une image de portrait pour le DOM (cartes, avatars), en data URL, mise en cache.
   const cacheURL = {};
   function portraitURL(k, w = 300, h = 400, texte = false) {
+    if (!texte) return photoURL(k);
     const cle = [k, w, h, texte].join(":");
     return cacheURL[cle] || (cacheURL[cle] = portrait(w, h, k, texte).toDataURL("image/jpeg", .86));
   }
@@ -246,8 +255,8 @@
     function jouer() {
       stop();
       const go = () => demarrer();
-      if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 26px Jakarta'), document.fonts.load('600 12px Jakarta')]).then(go, go);
-      else go();
+      const polices = document.fonts && document.fonts.load ? [document.fonts.load('800 26px Jakarta'), document.fonts.load('600 12px Jakarta')] : [];
+      Promise.all([...polices, charger([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])]).then(go, go);
     }
     function demarrer() {
       dimensionner();
@@ -304,5 +313,5 @@
     return d;
   }
 
-  window.Rafale = { monter, convergence, portrait, portraitURL, PRENOMS };
+  window.Rafale = { monter, convergence, portrait, portraitURL, photoURL, charger, PRENOMS };
 })();

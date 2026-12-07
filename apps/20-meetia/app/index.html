@@ -125,8 +125,9 @@ section { padding: 96px 0; }
 /* Témoignages */
 .temoins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 50px; }
 .temoin { margin: 0; border-radius: 16px; overflow: hidden; background: var(--surface); box-shadow: var(--ombre-douce); display: flex; flex-direction: column; }
-.temoin .ph { position: relative; aspect-ratio: 4 / 3; background-size: cover; background-position: center; }
-.temoin .ph b { position: absolute; left: 14px; bottom: 12px; color: #fff; font: 800 19px/1 var(--sans); }
+.temoin .ph { position: relative; aspect-ratio: 4 / 3; background-size: cover; background-position: center 22%; }
+.temoin .ph::after { content: ""; position: absolute; inset: 50% 0 0; background: linear-gradient(transparent, rgba(18,18,20,.55)); }
+.temoin .ph b { z-index: 1; position: absolute; left: 14px; bottom: 12px; color: #fff; font: 800 19px/1 var(--sans); }
 .temoin .ph b span { font-weight: 600; }
 .temoin blockquote { margin: 0; padding: 18px 18px 22px; font: 400 23px/1.18 var(--serif); letter-spacing: -.01em; }
 .temoin small { display: block; padding: 0 18px 18px; margin-top: auto; color: var(--ink-3); font-size: 12.5px; }
@@ -474,7 +475,7 @@ footer .bas { display: flex; flex-wrap: wrap; justify-content: space-between; ga
   const r = Rafale.monter(zone, {
     onFin() {
       minuterie = setTimeout(() => {
-        cv = Rafale.convergence(ecran, { texte: "Mitya et l'agent de Lina se sont mis d'accord. Vous n'avez plus qu'à venir.", cta: "Voir le briefing", avs: [7, 0] });
+        cv = Rafale.convergence(ecran, { texte: "Mitya et l'agent de Lina se sont mis d'accord. Vous n'avez plus qu'à venir.", cta: "Voir le briefing", avs: [8, 1] });
         cv.querySelector(".btn").tabIndex = -1;
         minuterie = setTimeout(() => {
           cv.style.transition = "opacity .4s"; cv.style.opacity = "0";

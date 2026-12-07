@@ -67,7 +67,8 @@
     for (let i = 0; i < 2; i++) s = s.replace(/\{(\w+)\}/g, (k, n) => (n in v ? v[n] : k));
     return s;
   }
-  const portraitSc = (i) => (i * 3 + 1) % 10;
+  const portraitSc = (i) => 2 * ((i + 4) % 14) + (autreDe(D.scenarios[i]).a === "e" ? 0 : 1);
+  const moiK = () => (S.profil?.genre === "Un homme" ? 1 : 0);
 
   // ---------- Navigation ----------
   let PARTIE = null, CONV = null;
@@ -373,7 +374,7 @@
           if (!$("#zr")) return;
           R.convergence(app, {
             texte: `Mitya et l'agent ${de(o.nom)} se sont mis d'accord. Vous n'avez plus qu'à venir.`,
-            cta: "Voir le briefing", second: "Laisser les agents continuer sans vous", avs: [portraitSc(D.scenarios.indexOf(sc)), 0],
+            cta: "Voir le briefing", second: "Laisser les agents continuer sans vous", avs: [portraitSc(D.scenarios.indexOf(sc)), moiK()],
             onCta: () => { partieDirecte(sc, o); aller("fin"); },
             onSecond: () => aller("decouvrir"),
           });
@@ -393,7 +394,7 @@
   // ---------- 4. Découvrir : le deck des scénarios ----------
   let DECK = 0, PASSES = 0;
   function autreDe(sc) {
-    const c = S.profil.cible;
+    const c = S.profil?.cible;
     const k = c === "Une femme" ? 0 : c === "Un homme" ? 1 : sc.defaut;
     return { nom: sc.noms[k], a: k === 0 ? "e" : "" };
   }
@@ -537,8 +538,8 @@
         <span class="tour">À votre tour</span></button></li>`;
     }).join("");
     const fausses = [
-      [5, "Mitya de Lina", "L'agent de Lina a convergé. Vous n'avez pas confirmé l'activation présentielle sous 24 h. Convergence annulée."],
-      [8, "Mitya de Hugo", "Fin de session. Mitya va bien."],
+      [6, "Mitya de Lina", "L'agent de Lina a convergé. Vous n'avez pas confirmé l'activation présentielle sous 24 h. Convergence annulée."],
+      [9, "Mitya de Hugo", "Fin de session. Mitya va bien."],
       [2, "Mitya de Sarah", "Mitya a envoyé une Insistance à l'agent de Sarah. Vous n'étiez pas disponible pour valider."],
     ];
     ecran.innerHTML = `<div class="pad">
@@ -707,7 +708,7 @@
         if (c.stop) return;
         R.convergence(app, {
           texte: `Mitya et l'agent ${de(p.autre)} se sont mis d'accord. Vous n'avez plus qu'à venir.`,
-          cta: "Voir le briefing", second: "Laisser les agents continuer sans vous", avs: [portraitSc(idx), 0],
+          cta: "Voir le briefing", second: "Laisser les agents continuer sans vous", avs: [portraitSc(idx), moiK()],
           onCta: () => aller("fin"), onSecond: (d) => d.remove(),
         });
       }
@@ -809,7 +810,8 @@
     x.fillStyle = halo; x.fillRect(0, 0, W, H);
     // deux portraits qui se rapprochent
     const idx = D.scenarios.indexOf(sc);
-    const pa = R.portrait(300, 380, portraitSc(idx), false), pb = R.portrait(300, 380, 0, false);
+    await R.charger([portraitSc(idx), moiK()]);
+    const pa = R.portrait(300, 380, portraitSc(idx), false), pb = R.portrait(300, 380, moiK(), false);
     const carte = (img, cx, cy, rot) => {
       x.save(); x.translate(cx, cy); x.rotate(rot);
       x.fillStyle = "#fff"; x.beginPath(); x.roundRect(-158, -198, 316, 396, 22); x.fill();

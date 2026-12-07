@@ -212,7 +212,7 @@ textarea.champ { resize: none; font-size: 21px; min-height: 96px; }
 
 /* Fin */
 .fiche-rdv { border-radius: 16px; overflow: hidden; background: var(--surface); box-shadow: var(--ombre-carte); }
-.fiche-rdv .ph { height: 150px; background-size: cover; background-position: center; position: relative; }
+.fiche-rdv .ph { height: 150px; background-size: cover; background-position: center 22%; position: relative; }
 .fiche-rdv .ph::after { content: ""; position: absolute; inset: 0; background: var(--scrim); }
 .fiche-rdv .ph div { position: absolute; z-index: 2; left: 16px; bottom: 14px; right: 16px; color: #fff; }
 .fiche-rdv .ph small { font: 800 11px/1 var(--sans); letter-spacing: .08em; opacity: .9; }
