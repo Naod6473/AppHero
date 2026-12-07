@@ -1,0 +1,22 @@
+{
+  "num": 20,
+  "title": "MeetIA",
+  "tagline": "Vous déléguez déjà vos mails à une IA. Déléguez maintenant vos rendez-vous amoureux à votre agent.",
+  "publishAt": "2026-12-07T18:00:00+01:00",
+  "color": "#F9415D",
+  "tags": [
+    "html",
+    "satire",
+    "rencontre"
+  ],
+  "status": "prêt",
+  "making": {
+    "buildMinutes": 330,
+    "thinkingMinutes": 25,
+    "tokens": 1400000,
+    "prompts": 22,
+    "lines": 2980,
+    "tool": "Claude Code",
+    "note": "L'idée d'un abonné : une appli de rencontre où des agents IA draguent à votre place. Partie sous le nom de Mandat, rebaptisée MeetIA à midi. Aucune vraie IA dedans : toutes les conversations sont écrites à l'avance, comme une bonne startup qui fait semblant. En bonus, une fausse campagne de pub et un spot vidéo, « 02:14 »."
+  }
+}
