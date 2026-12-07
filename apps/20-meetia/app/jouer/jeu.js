@@ -793,7 +793,7 @@
       }, "image/png");
       $("#partager").onclick = () => cv.toBlob(async (b) => {
         const file = new File([b], nomF, { type: "image/png" });
-        const data = { files: [file], text: T(sc.fin.carte) + " MeetIA. Déléguez l'amour.", url: "https://apphero.cloud/20" };
+        const data = { files: [file], text: T(sc.fin.carte) + " MeetIA. Déléguez l'amour.", url: new URL("../", location.href).href };
         if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share(data); } catch {} }
         else $("#dl").click();
       }, "image/png");
@@ -843,7 +843,7 @@
       x.fillStyle = "#9A948F"; x.font = '600 26px Jakarta, sans-serif'; x.fillText(l, cx, y0 + 56);
     });
     x.fillStyle = "#fff"; x.font = 'italic 400 64px Instrument, serif'; x.fillText("Déléguez l'amour.", 90, 1790);
-    x.fillStyle = "#9A948F"; x.font = '600 28px Jakarta, sans-serif'; x.fillText("apphero.cloud/20", 90, 1845);
+    x.fillStyle = "#9A948F"; x.font = '600 28px Jakarta, sans-serif'; const lien = new URL("../", location.href); x.fillText((lien.host + lien.pathname).replace(/\/$/, ""), 90, 1845);
   }
 
   // ---------- Départ ----------
