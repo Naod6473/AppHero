@@ -67,7 +67,7 @@
     for (let i = 0; i < 2; i++) s = s.replace(/\{(\w+)\}/g, (k, n) => (n in v ? v[n] : k));
     return s;
   }
-  const portraitSc = (i) => 2 * ((i + 4) % 14) + (autreDe(D.scenarios[i]).a === "e" ? 0 : 1);
+  const portraitSc = (i) => 2 * (i * 3 + 12) + (autreDe(D.scenarios[i]).a === "e" ? 0 : 1);
   const moiK = () => (S.profil?.genre === "Un homme" ? 1 : 0);
 
   // ---------- Navigation ----------
@@ -570,7 +570,7 @@
   // ---------- 5. Signaux (likes floutés) ----------
   function signaux() {
     entete({ titre: "Signaux" });
-    const cases = [0, 2, 5, 7, 1, 8, 3, 6, 9, 4, 2, 5].map((k, i) => `<button type="button" class="${i === 1 ? "teaser" : ""}" aria-label="Agent masqué"><span class="img" style="background-image:url(${R.portraitURL(k, 200, 260)})"></span>${[0, 4, 9].includes(i) ? `<span class="ins">Insistance</span>` : ""}<span class="cad">${I.cadenas}</span></button>`).join("");
+    const cases = [30, 33, 36, 39, 40, 43, 44, 47, 48, 21, 22, 25].map((k, i) => `<button type="button" class="${i === 1 ? "teaser" : ""}" aria-label="Agent masqué"><span class="img" style="background-image:url(${R.portraitURL(k, 200, 260)})"></span>${[0, 4, 9].includes(i) ? `<span class="ins">Insistance</span>` : ""}<span class="cad">${I.cadenas}</span></button>`).join("");
     ecran.innerHTML = `<div class="pad">
       <h1 class="t">12 agents ont liké votre agent</h1>
       <p class="sous-t">12 agents, dont 3 Insistances. Leurs humains ne sont pas au courant.</p>
@@ -595,13 +595,13 @@
         <span class="tour">À votre tour</span></button></li>`;
     }).join("");
     const fausses = [
-      [6, "Mitya de Lina", "L'agent de Lina a convergé. Vous n'avez pas confirmé l'activation présentielle sous 24 h. Convergence annulée."],
-      [9, "Mitya de Hugo", "Fin de session. Mitya va bien."],
-      [2, "Mitya de Sarah", "Mitya a envoyé une Insistance à l'agent de Sarah. Vous n'étiez pas disponible pour valider."],
+      [26, "Mitya de Lina", "L'agent de Lina a convergé. Vous n'avez pas confirmé l'activation présentielle sous 24 h. Convergence annulée."],
+      [31, "Mitya de Hugo", "Fin de session. Mitya va bien."],
+      [34, "Mitya de Sarah", "Mitya a envoyé une Insistance à l'agent de Sarah. Vous n'étiez pas disponible pour valider."],
     ];
     ecran.innerHTML = `<div class="pad">
       <h2 class="bloc-t" style="margin-top:4px">Nouvelles convergences</h2>
-      <div class="nouvelles">${[1, 3, 6, 9, 0].map((k, i) => `<span><i style="background-image:url(${R.portraitURL(k, 128, 128)})"></i>${R.PRENOMS[(k + 2) % 12]}</span>`).join("")}</div>
+      <div class="nouvelles">${[13, 15, 18, 21, 24].map((k, i) => `<span><i style="background-image:url(${R.portraitURL(k, 128, 128)})"></i>${R.PRENOMS[(k + 2) % 12]}</span>`).join("")}</div>
       <h2 class="bloc-t">Conversations de vos agents</h2>
       <ul class="convs">${lignes}${fausses.map(([k, n, t], i) => `<li><button type="button" data-f="${i}"><span class="av${i === 2 ? " en-ligne" : ""}" style="background-image:url(${R.portraitURL(k, 112, 112)})"></span><span class="txt"><b>${n}</b><span class="der">${esc(t)}</span></span>${i === 2 ? `<span class="tour">À votre tour</span>` : ""}</button></li>`).join("")}</ul>
       ${vues.length ? "" : `<p class="petit" style="margin-top:14px">Lancez une prospection depuis Découvrir : la conversation de vos agents apparaîtra ici.</p>`}

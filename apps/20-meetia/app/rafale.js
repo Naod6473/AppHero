@@ -8,8 +8,8 @@
   const PALETTES = [["#FFB199", "#F9415D"], ["#A8C5FF", "#6E4BFF"], ["#FFD6A5", "#F26B4A"], ["#B5E8D5", "#0E9F6E"], ["#FBC4D4", "#C2416B"], ["#C9D3FF", "#3B6CFF"], ["#FFE29A", "#D4A017"], ["#D8C8FF", "#8A5CF6"], ["#FFC9B9", "#E0604A"], ["#BDE3F2", "#2C8BB8"]];
   // Photos : k pair = femme (f01…f14), k impair = homme (h01…h14), comme PRENOMS qui alterne.
   const BASE = new URL("photos/", (document.currentScript && document.currentScript.src) || location.href).href;
-  const N_PHOTOS = 14;
-  function photoURL(k) { k = Math.abs(k | 0); return BASE + (k % 2 ? "h" : "f") + String((Math.floor(k / 2) % N_PHOTOS) + 1).padStart(2, "0") + ".jpg"; }
+  const N_F = 25, N_H = 30;
+  function photoURL(k) { k = Math.abs(k | 0); const h = k % 2; return BASE + (h ? "h" : "f") + String((Math.floor(k / 2) % (h ? N_H : N_F)) + 1).padStart(2, "0") + ".jpg"; }
   const IMGS = {};
   function img(k) {
     const u = photoURL(k);
@@ -84,6 +84,7 @@
   }
 
   function monter(el, opts = {}) {
+    let base = 0;
     el.classList.add("rafale");
     el.innerHTML = `
       <canvas aria-hidden="true"></canvas>
@@ -109,7 +110,7 @@
       const cw = W * .88, ch = Math.min(H * .66, cw * 4 / 3);
       carte = { x: (W - cw) / 2, y: H * .15, w: cw, h: ch };
       cartes = [];
-      for (let k = 0; k < 10; k++) cartes.push(portrait(Math.round(cw * dpr), Math.round(ch * dpr), k));
+      for (let k = 0; k < 12; k++) cartes.push(portrait(Math.round(cw * dpr), Math.round(ch * dpr), base + k));
     }
 
     // Son : de petits souffles de filtre, coupés par défaut.
@@ -187,7 +188,7 @@
       const n = compte(t);
       const i = Math.floor(n), f = n - i;
       const vitesse = t < .6 ? 5 : (compte(t + .02) - n) / .02; // cartes par seconde
-      const prochaine = cartes[(i + 1) % 10], courante = cartes[i % 10];
+      const prochaine = cartes[(i + 1) % cartes.length], courante = cartes[i % cartes.length];
       const sens = versDroite(i) ? 1 : -1;
       // la carte de dessous
       dessinerCarte(prochaine, 0, 0, 1, .96 + .04 * Math.min(1, f * 1.4));
@@ -195,7 +196,7 @@
         // traînées : on ne voit plus de visages
         const traines = Math.min(7, Math.floor(vitesse / 120) + 2);
         for (let k = 1; k <= traines; k++) {
-          dessinerCarte(cartes[(i + k) % 10], -k * carte.w * .16 * Math.min(1, vitesse / 900), -.05 * k, .16, 1);
+          dessinerCarte(cartes[(i + k) % cartes.length], -k * carte.w * .16 * Math.min(1, vitesse / 900), -.05 * k, .16, 1);
         }
         x.save();
         x.globalAlpha = Math.min(.5, vitesse / 3000);
@@ -254,9 +255,10 @@
 
     function jouer() {
       stop();
+      base = 2 * Math.floor(Math.random() * 13);
       const go = () => demarrer();
       const polices = document.fonts && document.fonts.load ? [document.fonts.load('800 26px Jakarta'), document.fonts.load('600 12px Jakarta')] : [];
-      Promise.all([...polices, charger([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])]).then(go, go);
+      Promise.all([...polices, charger(Array.from({ length: 12 }, (_, k) => base + k))]).then(go, go);
     }
     function demarrer() {
       dimensionner();
