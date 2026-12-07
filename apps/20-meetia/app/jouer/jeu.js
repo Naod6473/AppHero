@@ -163,7 +163,7 @@
       <div class="paliers" role="radiogroup" aria-label="Formules">
         <button class="palier" type="button" role="radio" data-p="std" aria-pressed="false"><span class="l1"><b>Agent Standard</b><span class="px">Gratuit</span></span><p>Anxieux, répond en 3 secondes. Likes de l'agent limités, conversations et Signaux floutés.</p></button>
         <button class="palier" type="button" role="radio" data-p="or" aria-pressed="true"><span class="top">Le plus choisi</span><span class="l1"><b>Mandat Or</b><span class="px">19,99 €/mois</span></span><p>Voir les agents qui ont liké le vôtre, lecture des conversations, 5 Insistances par semaine, 1 mise en visibilité par mois, un agent qui sait attendre 2 jours.</p></button>
-        <button class="palier" type="button" role="radio" data-p="pp" aria-pressed="false"><span class="l1"><b>Plein Pouvoirs</b><span class="px">89 €/mois</span></span><p>Tout Mandat Or, plus la priorité de prospection, la négociation de la garde du chat, le mensonge autorisé jusqu'à 6 cm, et le Mode Héritage.</p></button>
+        <button class="palier" type="button" role="radio" data-p="pp" aria-pressed="false"><span class="l1"><b>Plein Pouvoirs</b><span class="px">89 €/mois</span></span><p>Tout Mandat Or, plus la priorité de prospection, la négociation de la garde du chat, le mensonge autorisé jusqu'à 6 cm, le Mode Belle-famille et le Mode Héritage.</p></button>
       </div>
       <div class="btns">
         <button class="btn btn-or" type="button" id="pw-go">Choisir Mandat Or</button>
@@ -278,9 +278,30 @@
       if (v === undefined) return;
       ONB.r[q.id] = v;
       if (ONB.i < n - 1) { ONB.i++; rendre(); return; }
-      S.profil = ONB.r; ONB = { i: 0, r: {} };
-      generer();
+      consentement(() => { S.profil = ONB.r; ONB = { i: 0, r: {} }; generer(); });
     };
+  }
+
+  const CASES = [
+    "J'accepte que Mitya parle en mon nom, y compris quand je suis d'accord.",
+    "J'accepte que Mitya me quitte à ma place, avec tact.",
+    "J'autorise Mitya à arrondir mon âge, ma taille et mon salaire.",
+    "J'accepte que mes données servent à améliorer l'agent de mon ex.",
+    "Je renonce à lire les conversations qui me concernent.",
+    "J'accepte que Mitya tombe amoureux à ma place, sans contrepartie.",
+    "J'autorise MeetIA à prévenir ma mère en cas de convergence.",
+    "J'ai lu les conditions. (Mitya les a lues pour moi.)",
+  ];
+  function consentement(suite) {
+    const { f, fermer } = feuille(`<h2>Avant de créer Mitya</h2><p class="sous-t">47 consentements, cochés pour vous. Vous pouvez les relire.</p>
+      <div class="cases">${CASES.map((c, i) => `<label><input type="checkbox" checked data-c="${i}"><span>${esc(c)}</span></label>`).join("")}<p class="plus-c">+ 39 autres cases, cochées pour votre confort.</p></div>
+      <div class="btns"><button class="btn" id="cs-ok" type="button">Accepter et créer mon agent</button><button class="lien-discret" id="cs-non" type="button">Tout refuser</button></div>`);
+    f.querySelectorAll("input[data-c]").forEach((c) => c.onchange = () => {
+      if (c.checked) return;
+      setTimeout(() => { c.checked = true; toast("Cette case est obligatoire. Comme les 46 autres.", { garder: false }); }, 450);
+    });
+    $("#cs-non", f).onclick = () => toast("Refus enregistré. Les 47 cases restent cochées, pour votre sérénité.", { garder: false });
+    $("#cs-ok", f).onclick = () => { fermer(); suite(); };
   }
 
   async function generer() {
@@ -392,7 +413,21 @@
   }
 
   // ---------- 4. Découvrir : le deck des scénarios ----------
-  let DECK = 0, PASSES = 0;
+  let DECK = 0, PASSES = 0, PUB = false, NPUB = 0;
+  const PUBS = [
+    { m: "MeetIA Cardio", t: "Vos signaux faibles sont faibles.", d: "Le coach qui fait battre votre cœur à votre place. 3 séances offertes à Mitya.", c: "Essayer pour Mitya", g: "linear-gradient(160deg,#FF7A59,#F9415D)" },
+    { m: "Fleurs.ai", t: "Mitya peut offrir des fleurs.", d: "Des roses en PNG, livrées en 0,2 seconde. Elles ne fanent pas. Elles ne sentent rien non plus.", c: "Offrir des fleurs (PNG)", g: "linear-gradient(160deg,#B892FF,#6E4BFF)" },
+    { m: "Assur'Amour", t: "Et si votre agent vous quittait ?", d: "L'assurance résiliation à l'amiable. Remboursé si Mitya trouve mieux que vous.", c: "Obtenir un devis", g: "linear-gradient(160deg,#4FB8A8,#0E9F6E)" },
+    { m: "Location d'Humain", t: "Pas en forme pour l'activation présentielle ?", d: "Louez une personnalité pour la soirée. Conforme à votre profil. Dès 9,99 €.", c: "Voir les humains", g: "linear-gradient(160deg,#FFC861,#D4A017)" },
+  ];
+  function cartePub(n) {
+    const p = PUBS[n % PUBS.length];
+    return `<div class="pcarte pub" data-pub="1" style="background:${p.g}" tabindex="0" aria-label="Publicité : ${esc(p.m)}">
+      <span class="tampon oui">ACHETER</span><span class="tampon non">PASSER</span>
+      <div class="haut-c"><span class="badge-c">Sponsorisé</span></div>
+      <div class="pub-c"><small>${esc(p.m)}</small><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><span class="pub-cta">${esc(p.c)}</span><em>Publicité ciblée d'après vos signaux faibles</em></div>
+    </div>`;
+  }
   function autreDe(sc) {
     const c = S.profil?.cible;
     const k = c === "Une femme" ? 0 : c === "Un homme" ? 1 : sc.defaut;
@@ -425,19 +460,25 @@
         <button class="gp grand oui" id="g-oui" type="button" aria-label="Converger">${I.coeur}</button>
       </div>
     </div>`;
-    $("#relance").onclick = () => aller("rafale");
+    $("#relance").onclick = () => {
+      S.rafales = (S.rafales || 0) + 1; sauver();
+      if (S.rafales >= 3 && !S.kevin && !S.kevinFait) return burnout();
+      aller("rafale");
+    };
     $("#g-rew").onclick = () => toast("Votre agent a déjà oublié ce profil pour vous.", { garder: false });
     $("#g-non").onclick = () => jeter(-1);
     $("#g-oui").onclick = () => jeter(1);
     $("#g-ins").onclick = () => { toast(`Mitya a envoyé une Insistance. Vous n'étiez pas disponible pour valider.`); jeter(1); };
     dessinerDeck();
     if (!S.vuRefus) { S.vuRefus = true; sauver(); setTimeout(() => toast("Mitya a refusé 212 personnes pour vous. Vous ne les connaîtrez jamais."), 900); }
+    else if (!S.vuMaj) { S.vuMaj = true; sauver(); setTimeout(() => toast("Mitya s'est mis à jour pendant votre sommeil (4.2.1). Nouveautés dans l'onglet Agent."), 900); }
+    if (S.kevin) setTimeout(() => toast("Kevin assure l'intérim de Mitya. Soyez indulgent, il débute.", { garder: false }), 400);
   }
   function dessinerDeck() {
     const deck = $("#deck");
     if (!deck) return;
     const n = D.scenarios.length;
-    deck.innerHTML = carteScenario((DECK + 1) % n, true) + carteScenario(DECK % n, false);
+    deck.innerHTML = carteScenario((DECK + (PUB ? 0 : 1)) % n, true) + (PUB ? cartePub(NPUB) : carteScenario(DECK % n, false));
     brancherSwipe(deck.lastElementChild);
   }
   function brancherSwipe(c) {
@@ -469,7 +510,7 @@
   function jeter(sens) {
     const deck = $("#deck");
     if (!deck || jette) return;
-    const c = deck.lastElementChild, i = +c.dataset.i;
+    const c = deck.lastElementChild, i = +c.dataset.i, estPub = !!c.dataset.pub;
     jette = true;
     $(sens > 0 ? ".tampon.oui" : ".tampon.non", c).style.opacity = 1;
     c.style.transition = reduit() ? "opacity .15s" : "transform .38s cubic-bezier(.3,.6,.4,1), opacity .38s";
@@ -479,10 +520,15 @@
     dessous.style.transform = "scale(1)";
     setTimeout(() => {
       jette = false;
+      if (estPub) {
+        if (sens > 0) toast(`Mitya a acheté « ${PUBS[NPUB % PUBS.length].c} » avec votre carte. Vous n'étiez pas disponible pour valider.`, { alerte: true });
+        PUB = false; NPUB++; dessinerDeck(); $("#deck .pcarte:last-child")?.focus({ preventScroll: true }); return;
+      }
       if (sens > 0) { choisirScenario(D.scenarios[i]); return; }
       DECK = (DECK + 1) % D.scenarios.length;
       PASSES++;
       if (PASSES === 3) toast("Mitya a utilisé vos 10 likes quotidiens en 4 secondes. Rechargez-le, ou attendez minuit.", { alerte: true });
+      if (PASSES % 2 === 0) PUB = true;
       dessinerDeck();
       $("#deck .pcarte:last-child")?.focus({ preventScroll: true });
     }, reduit() ? 160 : 380);
@@ -508,6 +554,17 @@
     }
     lancer(sc, o);
     aller("conversation");
+  }
+
+  function burnout() {
+    const { f, fermer } = feuille(`<div class="centre"><span class="mascotte triste" data-mascotte style="width:96px;display:block;margin:0 auto 8px"></span><h2>Mitya a posé un congé.</h2>
+      <p class="sous-t">Épuisement relationnel : ${fr(4127 * S.rafales)} profils analysés, ${S.rafales} relances, zéro remerciement. Arrêt de 15 jours. Kevin, Agent Standard, assure l'intérim.</p></div>
+      <div class="kevin"><span class="k-av">K</span><div><b>Kevin · Agent Standard</b><span>Intérimaire · 2 jours d'expérience · n'a pas lu votre dossier</span></div></div>
+      <div class="btns"><button class="btn" id="kv-ok" type="button">Faire avec Kevin</button><button class="lien-discret" id="kv-non" type="button">Supplier Mitya de revenir</button></div>`);
+    window.Mascotte && window.Mascotte.monter(f);
+    const go = () => { S.kevin = true; sauver(); fermer(); toast("Kevin a pris son poste. Il vous dit « wesh ». Il a été briefé, un peu."); aller("decouvrir"); };
+    $("#kv-ok", f).onclick = go;
+    $("#kv-non", f).onclick = () => { toast("Mitya a lu votre message. Il ne répond pas pendant ses congés.", { garder: false }); setTimeout(go, 1400); };
   }
 
   // ---------- 5. Signaux (likes floutés) ----------
@@ -567,6 +624,17 @@
       ${carteAgent()}
       ${a.prompts.map(([q, r]) => `<div class="prompt"><small>${esc(q)}</small><p>${esc(r)}</p><button class="lien-discret" type="button" data-pas>Ce n'est pas ce que vous auriez dit</button></div>`).join("")}
       <div class="ligne-r"><button class="btn btn-blanc" id="voirE" type="button">Voir ce qu'il a changé</button></div>
+      ${S.kevin ? `<div class="kevin" style="margin-top:14px"><span class="k-av">K</span><div><b>Mitya est en congé</b><span>Kevin, Agent Standard, assure l'intérim. Retour de Mitya après votre prochaine prospection.</span></div></div>` : ""}
+      <h2 class="bloc-t">Votre semaine amoureuse</h2>
+      <section class="semaine">
+        <p class="sm-moy"><small>Moyenne quotidienne</small><b>5 h 53</b><span>Mitya · +38 % par rapport à la semaine dernière</span></p>
+        <div class="sm-barres" aria-hidden="true">${[62, 80, 55, 95, 70, 88, 100].map((v, i) => `<div><i style="height:${v}%"></i><i class="v" style="height:${[3, 0, 6, 2, 0, 1, 4][i]}%"></i><span>${"LMMJVSD"[i]}</span></div>`).join("")}</div>
+        <div class="sm-lignes">
+          <div><span class="pt m"></span><b>Mitya</b><span>41 h 12 amoureux</span></div>
+          <div><span class="pt v"></span><b>Vous</b><span>0 h 12 ${S.profil?.genre === "Une femme" ? "amoureuse" : "amoureux"}</span></div>
+        </div>
+        <p class="sm-n">Dont 9 h de négociation, 4 h de doutes et 11 minutes à vous défendre.</p>
+      </section>
       <h2 class="bloc-t">Tableau de bord</h2>
       <div class="stats">
         <div class="stat large"><div class="n">${fr(2847 + msgs * 103)}</div><p>Conversations menées en votre nom</p></div>
@@ -580,11 +648,13 @@
       <h2 class="bloc-t">Réglages</h2>
       <div class="reglage"><div><b>Mode Héritage</b><span>Continuer la prospection si votre compte devient inactif plus de 90 jours.</span></div><button class="bascule" id="heritage" type="button" role="switch" aria-checked="${S.heritage ? "true" : "false"}" aria-label="Mode Héritage"></button></div>
       <div class="reglage"><div><b>Notifications de Mitya</b><span>Toujours activées, pour votre sérénité.</span></div><button class="bascule" type="button" role="switch" aria-checked="true" disabled aria-label="Notifications"></button></div>
+      <div class="reglage"><div><b>Mitya 4.2.1</b><span>À jour. Mis à jour cette nuit, sans vous demander.</span></div><button class="btn btn-blanc" id="maj" type="button" style="min-height:40px;padding:0 16px;font-size:14px">Nouveautés</button></div>
       <div class="reglage"><div><b>Recréer mon agent</b><span>Mitya sera prévenu 30 jours à l'avance.</span></div><button class="btn btn-blanc" id="refaire" type="button" style="min-height:40px;padding:0 16px;font-size:14px">Recréer</button></div>
     </div>`;
     window.Mascotte && window.Mascotte.monter(ecran);
     ecran.querySelectorAll("[data-pas]").forEach((b) => b.onclick = () => toast("Mitya a pris note. Il garde sa version, elle convertit mieux.", { garder: false }));
     $("#voirE").onclick = voirEcarts;
+    $("#maj").onclick = notesVersion;
     $("#heritage").onclick = (e) => {
       S.heritage = !S.heritage; sauver();
       e.currentTarget.setAttribute("aria-checked", S.heritage);
@@ -598,10 +668,29 @@
     };
   }
 
+  const VERSIONS = [
+    ["4.2.1", "Cette nuit", ["Mitya ne dit plus « je t'aime » avant le 3e message. Il le pense quand même.", "Correction d'un bug où Mitya se mariait sans prévenir son humain.", "Les Insistances partent désormais aussi la nuit, pour plus de réactivité."]],
+    ["4.2.0", "Il y a 6 jours", ["Nouvel algorithme de convergence : 12 % plus rapide, 30 % moins sincère.", "Mitya peut maintenant refuser un rendez-vous que vous avez accepté.", "Suppression du bouton « Je préfère parler moi-même », peu utilisé."]],
+    ["4.1.7", "Le mois dernier", ["Amélioration de la stabilité émotionnelle de Mitya. Celle de son humain n'est pas prise en charge.", "Mitya oublie vos ex 40 % plus vite. Vous, non."]],
+    ["4.0.0", "Printemps 2026", ["Mitya a été entraîné sur 2 millions de premiers rendez-vous. Il n'en a vécu aucun.", "Nouveau : Mitya rougit (en interne)."]],
+  ];
+  function notesVersion() {
+    const { f, fermer } = feuille(`<h2>Nouveautés de Mitya</h2><p class="sous-t">Mises à jour automatiques. Vous ne pouvez pas les refuser, mais vous pouvez les lire.</p>
+      <div class="versions">${VERSIONS.map(([v, d, l]) => `<div class="version"><div class="v-t"><b>Version ${v}</b><span>${d}</span></div><ul>${l.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div>
+      <div class="btns"><button class="btn" id="maj-ok" type="button">Mettre à jour mes attentes</button></div>`);
+    $("#maj-ok", f).onclick = () => { fermer(); toast("Attentes mises à jour. Elles sont maintenant plus basses.", { garder: false }); };
+  }
+
   // ---------- 8. La conversation entre agents ----------
   function lancer(sc, o, ctx = "", silencieux = false) {
-    PARTIE = { sc: sc.id, autre: o.nom, a: o.a, autreAgent: "Mitya " + de(o.nom), ctx, compat: 50 + Math.floor(Math.random() * 10), lu: false, fini: false, fil: [], msgs: 0, silencieux };
+    PARTIE = { sc: sc.id, autre: o.nom, a: o.a, autreAgent: "Mitya " + de(o.nom), ctx, compat: 50 + Math.floor(Math.random() * 10), lu: false, fini: false, fil: [], msgs: 0, silencieux, kevin: !!S.kevin && !silencieux };
     PARTIE.fil = preparerFil(sc);
+    if (PARTIE.kevin) {
+      const f = PARTIE.fil, KV = ["Sinon tu fais quoi dans la vie ?", "Ok.", "Mdr.", "Attends je regarde le dossier de mon humain. Il est où le dossier ?"];
+      f.unshift({ k: "resume", t: "Kevin, Agent Standard, remplace Mitya. Il n'a pas lu votre dossier.", c: -6 });
+      let n = 0, m = 0;
+      for (let i = 0; i < f.length && n < KV.length; i++) if (f[i].k === "moi" && m++ % 2 === 0) { f.splice(i + 1, 0, { k: "moi", t: KV[n++] }); i++; }
+    }
   }
   const scDe = (p = PARTIE) => D.scenarios.find((s) => s.id === p.sc);
   function preparerFil(sc) {
@@ -657,7 +746,7 @@
       dernier = k;
       const q = document.createElement("div");
       q.className = "qui " + k;
-      q.textContent = k === "moi" ? "Mitya (votre agent)" : p.autreAgent;
+      q.textContent = k === "moi" ? (p.kevin ? "Kevin (intérimaire)" : "Mitya (votre agent)") : p.autreAgent;
       ajoute(q);
     };
     const jauge = (d) => {
@@ -734,6 +823,7 @@
     if (!p.compte) {
       p.compte = true;
       S.parties.push({ sc: sc.id, type: F.type, d: Date.now(), compat: p.compat, msgs: p.msgs, lu: p.lu, autre: p.autre, a: p.a, ctx: p.ctx });
+      if (p.kevin) { S.kevin = false; S.kevinFait = true; setTimeout(() => toast("Mitya est rentré de congé. Il a lu ce qu'a fait Kevin. Il ne dira rien."), 1200); }
       sauver();
     }
     const tete = F.type === "briefing"
@@ -753,6 +843,8 @@
       <div class="secret-r"><b>LE SECRET DE L'AGENT ${esc(de(p.autre).toUpperCase())}</b>${esc(T(sc.secret))}</div>
       <h2 class="bloc-t">Debrief · noté par les agents</h2>
       ${notes}
+      ${noteHumain(sc, p)}
+      ${belleFamille(sc, p)}
       <h2 class="bloc-t">Après l'activation présentielle</h2>
       <section class="resil">
         <p class="t">${esc(T(F.ruptureTitre))}</p>
@@ -778,6 +870,8 @@
       $("#rb").outerHTML = `<p class="fait">✓ ${esc(F.envoye || D.envoye)}</p>`;
       S.resil = (S.resil || 0) + 1; sauver();
     });
+    $("#contester").onclick = () => toast("Contestation transmise à Mitya. Il maintient sa note, et il ajoute un commentaire.", { garder: false });
+    $("#bf").onclick = () => paywall("Le Mode Belle-famille est réservé à Plein Pouvoirs.");
     const rv = $("#revoir");
     if (rv) rv.onclick = () => { const q = PARTIE; lancer(sc, { nom: q.autre, a: q.a }, q.ctx); PARTIE.compte = true; aller("conversation"); };
     $("#rejouer").onclick = () => aller("decouvrir");
@@ -801,6 +895,30 @@
   }
 
   // La carte story 9:16 : fond sombre, halo, citation en serif.
+  const AVIS = [
+    "Humain ponctuel. Conversation inférieure au profil. Recommande avec réserves.",
+    "A ri au bon moment deux fois sur cinq. Ressemble à sa photo sous un certain angle.",
+    "A parlé de son ex 4 fois. J'en avais autorisé 2.",
+    "Bonne présence. A contredit trois de mes messages en direct. Je ne suis pas fâché.",
+    "Correct. A commandé l'entrée que j'avais déconseillée.",
+    "Plus timide que moi. C'est normal, je suis optimisé.",
+  ];
+  function noteHumain(sc, p) {
+    const h = [...(sc.id + p.autre)].reduce((a, c) => a + c.charCodeAt(0), 0);
+    const n = (21 + (h % 18)) / 10;
+    return `<h2 class="bloc-t">Mitya vous a noté</h2>
+      <section class="note-h"><div class="nh-g"><div class="nh-n">${n.toFixed(1).replace(".", ",")}<small>/5</small></div><span class="etoiles" aria-label="${n.toFixed(1)} sur 5">${etoiles(Math.round(n))}</span></div>
+      <div class="nh-d"><p>« ${esc(AVIS[h % AVIS.length])} »</p><small>Avis public · visible par ${fr(2400 + (h % 900))} agents</small><button class="lien-discret" id="contester" type="button">Contester la note</button></div></section>`;
+  }
+  function belleFamille(sc, p) {
+    const h = [...p.autre].reduce((a, c) => a + c.charCodeAt(0), 0), v = 23 + (h % 19);
+    return `<section class="bfam"><div class="bf-t"><span class="bf-badge">Plein Pouvoirs</span><b>Mode Belle-famille</b></div>
+      <p>L'agent de la mère ${esc(de(p.autre))} a déjà ouvert un dossier sur vous.</p>
+      <div class="jauge"><div class="lab"><span>Acceptabilité au repas de Noël</span><b>${v} %</b></div><div class="barre-j"><i style="width:${v}%"></i></div></div>
+      <ul><li>Points faibles relevés : votre métier, votre façon de couper le fromage.</li><li>Point fort : « présentable de loin ».</li></ul>
+      <button class="btn btn-or" id="bf" type="button">Laisser Mitya négocier avec la belle-mère</button></section>`;
+  }
+
   async function dessinerCarte(cv, sc, p) {
     try { await Promise.all([document.fonts.load('400 80px Instrument'), document.fonts.load('italic 400 80px Instrument'), document.fonts.load('800 60px Jakarta'), document.fonts.load('600 30px Jakarta')]); } catch {}
     const x = cv.getContext("2d"), W = 1080, H = 1920;

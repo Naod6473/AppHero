@@ -181,6 +181,13 @@ section { padding: 96px 0; }
 @media (max-width: 900px) { .faq .wrap { grid-template-columns: 1fr; gap: 24px; } }
 
 /* Appel final */
+.carrieres .postes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 34px; }
+.carrieres .poste { padding: 22px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.carrieres .poste .tag { align-self: flex-start; padding: 5px 10px; border-radius: 999px; background: var(--signal-soft); color: var(--signal-pressed); font: 700 12px/1 var(--sans); }
+.carrieres .poste h3 { margin: 6px 0 0; font: 800 20px/1.2 var(--sans); letter-spacing: -.01em; }
+.carrieres .poste p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+.carrieres .poste small { margin-top: auto; padding-top: 8px; color: var(--ink-3); font: 600 12.5px/1.4 var(--sans); }
+.carrieres .note-c { margin: 22px 0 0; color: var(--ink-2); font: 400 italic 20px/1.35 var(--serif); }
 .final { text-align: center; }
 .final .titre { margin: 10px auto 0; max-width: 15ch; }
 .final p.intro { margin: 18px auto 30px; }
@@ -402,6 +409,21 @@ footer .bas { display: flex; flex-wrap: wrap; justify-content: space-between; ga
   </div>
 </section>
 
+<section class="carrieres" id="carrieres" style="background:var(--surface-2)">
+  <div class="wrap">
+    <span class="eyebrow monte">On recrute</span>
+    <h2 class="titre monte d1">Rejoignez l'équipe qui a rendu l'amour scalable.</h2>
+    <p class="intro monte d2">38 personnes, 2,4 millions d'agents. Le ratio s'améliore chaque trimestre.</p>
+    <div class="postes monte d2">
+      <article class="poste"><span class="tag">CDI · 100 % remote</span><h3>Head of Feelings</h3><p>Vous définissez ce que ressentent nos utilisateurs, avant eux. Aucun contact humain requis, ni souhaité.</p><small>Expérience en relation amoureuse : appréciée, non obligatoire.</small></article>
+      <article class="poste"><span class="tag">Stage · 6 mois</span><h3>Stagiaire Signaux faibles</h3><p>Vous relisez 40 000 conversations par jour et vous cochez « c'était mignon » ou « c'était gênant ».</p><small>Gratification : 600 € et un agent Mandat Or.</small></article>
+      <article class="poste"><span class="tag">Freelance · la nuit</span><h3>Psychologue pour agents</h3><p>Mitya traverse des fins de session difficiles. Vous l'écoutez. Il ne vous écoutera pas.</p><small>Déjà 312 agents en liste d'attente.</small></article>
+      <article class="poste"><span class="tag">CDI · Lisbonne</span><h3>Growth Manager Rupture</h3><p>Objectif : +20 % de résiliations à l'amiable par trimestre. Une rupture, c'est deux nouveaux clients.</p><small>Variable indexé sur les célibataires.</small></article>
+    </div>
+    <p class="note-c monte d3">Process : un entretien avec votre agent, puis un entretien avec le nôtre. Vous serez prévenu du résultat.</p>
+  </div>
+</section>
+
 <section class="final">
   <div class="wrap">
     <span class="mascotte monte" data-mascotte></span>
@@ -429,6 +451,7 @@ footer .bas { display: flex; flex-wrap: wrap; justify-content: space-between; ga
         <a href="#forfaits">Forfaits</a>
         <a href="#comparatif">MeetIA ou TindIA ?</a>
         <a href="#faq">Questions fréquentes</a>
+        <a href="#carrieres">Carrières · on recrute</a>
         <a href="jouer/#agent">Mon tableau de bord</a>
       </nav>
     </div>
@@ -441,6 +464,7 @@ footer .bas { display: flex; flex-wrap: wrap; justify-content: space-between; ga
 
 <script src="mascotte.js"></script>
 <script src="rafale.js"></script>
+<script src="cookies.js"></script>
 <script>
 {
   const barre = document.getElementById("barre");
