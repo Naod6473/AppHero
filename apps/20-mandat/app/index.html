@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mandat · Déléguez l'amour.</title>
+<meta name="description" content="Mandat crée un agent IA qui vous représente, discute à votre place avec des milliers d'autres agents, et ne vous dérange que pour le rendez-vous.">
+<meta name="theme-color" content="#F7F3EE">
+<meta property="og:title" content="Mandat · Déléguez l'amour.">
+<meta property="og:description" content="Votre agent est prêt. Il est plus intéressant que vous.">
+<meta property="og:image" content="https://apphero.cloud/apps/20-mandat/media/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../media/favicon.png">
+<link rel="apple-touch-icon" href="../media/apple-touch-icon.png">
+<link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="mandat.css">
+<style>
+.wrap { width: min(1160px, 100% - 40px); margin: 0 auto; }
+section { padding: 110px 0; }
+.titre-section { font-size: clamp(34px, 5vw, 56px); max-width: 16ch; }
+.intro-section { color: var(--gris); font-size: 18px; max-width: 52ch; margin-top: 18px; }
+
+/* Barre */
+.barre { position: sticky; top: 0; z-index: 20; background: rgba(247, 243, 238, .82); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); transition: box-shadow .3s; }
+.barre.ombre { box-shadow: 0 1px 0 var(--trait); }
+.barre .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+.barre nav { display: flex; align-items: center; gap: 30px; font-size: 15px; color: var(--gris); }
+.barre nav a { text-decoration: none; }
+.barre nav a:hover { color: var(--encre); }
+.barre .btn { min-height: 42px; padding: 0 20px; font-size: 15px; color: #fff; }
+@media (max-width: 820px) { .barre nav .lien { display: none; } }
+
+/* Hero */
+.hero { padding: 64px 0 90px; overflow: hidden; }
+.hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; }
+.hero h1 { font-size: clamp(54px, 8.4vw, 112px); line-height: .98; letter-spacing: -.035em; }
+.hero h1 em { font-style: italic; color: var(--terra); }
+.hero .sous { font-size: clamp(18px, 2vw, 21px); color: var(--gris); max-width: 34ch; margin: 28px 0 36px; line-height: 1.55; }
+.hero .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.hero .actions .lien-doux { color: var(--gris); font-size: 15px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--trait); }
+.presse { margin-top: 54px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 26px; color: var(--gris-clair); font-size: 14px; }
+.presse b { font: 400 italic 19px/1 var(--serif); color: #B3ADA6; letter-spacing: -.01em; }
+.illu { position: relative; aspect-ratio: 1; max-width: 520px; justify-self: center; width: 100%; }
+.illu svg { width: 100%; height: 100%; overflow: visible; }
+.bulle-a { animation: approche-a 9s ease-in-out infinite alternate; transform-origin: center; }
+.bulle-b { animation: approche-b 9s ease-in-out infinite alternate; transform-origin: center; }
+.forme-a { animation: respire 7s ease-in-out infinite alternate; }
+.forme-b { animation: respire 8s ease-in-out infinite alternate-reverse; }
+@keyframes approche-a { from { transform: translate(-26px, -8px); } to { transform: translate(14px, 6px); } }
+@keyframes approche-b { from { transform: translate(26px, 10px); } to { transform: translate(-14px, -4px); } }
+@keyframes respire { from { d: path("M180 60c62 0 118 44 118 112s-50 132-124 132S52 246 52 178 118 60 180 60z"); } to { d: path("M170 52c70 4 126 54 120 124s-60 124-126 120S46 236 56 168 100 48 170 52z"); } }
+.etiquette { position: absolute; background: var(--blanc); border-radius: 16px; box-shadow: var(--ombre); padding: 12px 16px; font-size: 14px; line-height: 1.35; max-width: 230px; }
+.etiquette small { display: block; color: var(--gris-clair); font-size: 12px; margin-bottom: 2px; }
+.etiquette.e1 { top: 6%; left: -2%; }
+.etiquette.e2 { bottom: 9%; right: -2%; }
+.etiquette.e3 { top: 47%; left: 36%; background: var(--alerte-pale); box-shadow: none; font-size: 13px; }
+.typing { display: inline-flex; gap: 4px; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--gris-clair); animation: point 1.2s infinite; }
+.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes point { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+@media (max-width: 900px) {
+  .hero .wrap { grid-template-columns: 1fr; }
+  .illu { max-width: 420px; }
+  .etiquette { font-size: 13px; max-width: 190px; }
+}
+
+/* Problème */
+.probleme { background: var(--blanc); border-radius: 40px; margin: 0 12px; }
+.chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 60px; }
+.chiffre { padding: 34px 30px; border-radius: var(--r); background: var(--creme); }
+.chiffre .n { font: 400 clamp(54px, 7vw, 84px)/1 var(--serif); letter-spacing: -.04em; color: var(--terra); }
+.chiffre .n small { font-size: .45em; letter-spacing: -.01em; margin-left: 4px; }
+.chiffre p { margin-top: 16px; font-size: 17px; max-width: 26ch; }
+.chiffre.texte .n { font-size: clamp(30px, 3.4vw, 40px); line-height: 1.1; color: var(--encre); }
+.source { margin-top: 26px; }
+@media (max-width: 820px) { .chiffres { grid-template-columns: 1fr; } }
+
+/* Étapes */
+.etapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 60px; counter-reset: e; }
+.etape { padding: 34px 30px 30px; }
+.etape .num { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--sauge-pale); color: #5E7A5A; font: 600 18px/1 var(--serif); }
+.etape h3 { font-size: 27px; margin: 26px 0 12px; }
+.etape p { color: var(--gris); }
+.etape .glace { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--trait); font-size: 13px; color: var(--gris-clair); }
+@media (max-width: 820px) { .etapes { grid-template-columns: 1fr; } }
+
+/* Démo */
+.demo .wrap { display: grid; grid-template-columns: .9fr 1.1fr; gap: 60px; align-items: center; }
+.telephone { width: min(380px, 100%); justify-self: center; background: var(--blanc); border-radius: 44px; padding: 14px; box-shadow: var(--ombre-forte); }
+.ecran { background: var(--creme); border-radius: 32px; height: 560px; display: flex; flex-direction: column; overflow: hidden; }
+.ecran-tete { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 14px; border-bottom: 1px solid var(--trait); font-size: 13px; }
+.ecran-tete b { font: 600 15px/1.2 var(--serif); display: block; }
+.ecran-tete span { color: var(--gris-clair); }
+.pastille { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #5E7A5A; background: var(--sauge-pale); padding: 5px 10px; border-radius: 999px; }
+.pastille::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--sauge); animation: clignote 1.6s infinite; }
+@keyframes clignote { 50% { opacity: .3; } }
+.fil { flex: 1; overflow: hidden; padding: 16px 14px; display: flex; flex-direction: column; gap: 8px; justify-content: flex-end; }
+.msg { max-width: 82%; padding: 10px 14px; border-radius: 20px; font-size: 14.5px; line-height: 1.4; animation: entre .35s ease-out both; }
+.msg.a { align-self: flex-start; background: var(--blanc); border-bottom-left-radius: 6px; box-shadow: var(--ombre); }
+.msg.b { align-self: flex-end; background: var(--terra); color: #fff; border-bottom-right-radius: 6px; }
+.msg.tape { padding: 14px 16px; }
+@keyframes entre { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+.resume { margin-top: 34px; padding: 26px 28px; }
+.resume .n { font: 400 44px/1 var(--serif); letter-spacing: -.03em; }
+.resume dl { margin: 18px 0 0; display: grid; gap: 10px; }
+.resume dl div { display: flex; gap: 12px; font-size: 16px; }
+.resume dt { color: var(--gris); min-width: 130px; }
+.resume dd { margin: 0; }
+.resume .evite dd { color: var(--terra-fonce); }
+@media (max-width: 900px) { .demo .wrap { grid-template-columns: 1fr; } .ecran { height: 500px; } }
+
+/* Fonctionnalités */
+.fonctions { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; margin-top: 60px; }
+.fonction { grid-column: span 2; padding: 32px 30px; display: flex; flex-direction: column; gap: 14px; min-height: 270px; }
+.fonction:nth-child(4), .fonction:nth-child(5) { grid-column: span 3; }
+.fonction .ico { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--terra-pale); }
+.fonction:nth-child(even) .ico { background: var(--sauge-pale); }
+.fonction:nth-child(5) .ico { background: var(--creme-2); }
+.fonction h3 { font-size: 26px; margin-top: auto; }
+.fonction p { color: var(--gris); }
+.fonction.sombre { background: var(--encre); color: var(--creme); }
+.fonction.sombre p { color: #B9B2AA; }
+.fonction.sombre .ico { background: #2D2A27; }
+.mini-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.mini-tags span { font-size: 12.5px; padding: 5px 10px; border-radius: 999px; background: var(--creme); color: var(--gris); }
+@media (max-width: 900px) { .fonctions { grid-template-columns: 1fr; } .fonction, .fonction:nth-child(4), .fonction:nth-child(5) { grid-column: auto; min-height: 0; } }
+
+/* Témoignages */
+.temoins { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 60px; }
+.temoin { padding: 34px 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 30px; }
+.temoin blockquote { margin: 0; font: 400 clamp(22px, 2.4vw, 28px)/1.3 var(--serif); letter-spacing: -.015em; }
+.temoin figcaption { display: flex; align-items: center; gap: 14px; font-size: 15px; }
+.temoin figcaption span { color: var(--gris-clair); display: block; font-size: 13px; }
+.avatar { width: 46px; height: 46px; border-radius: 50%; flex: none; }
+.etoiles { color: var(--alerte); letter-spacing: 2px; font-size: 14px; }
+@media (max-width: 820px) { .temoins { grid-template-columns: 1fr; } }
+
+/* Forfaits */
+.forfaits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 60px; align-items: stretch; }
+.forfait { padding: 34px 30px; display: flex; flex-direction: column; gap: 18px; }
+.forfait h3 { font-size: 30px; }
+.forfait .prix { font: 400 46px/1 var(--serif); letter-spacing: -.03em; }
+.forfait .prix small { font: 400 15px/1 var(--sans); color: var(--gris); letter-spacing: 0; }
+.forfait ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; color: var(--gris); font-size: 15.5px; flex: 1; }
+.forfait li { display: flex; gap: 10px; }
+.forfait li::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; background: var(--sauge-pale) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.5 2.5L13 6.5' fill='none' stroke='%235E7A5A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px; }
+.forfait.mis { background: var(--encre); color: var(--creme); box-shadow: var(--ombre-forte); }
+.forfait.mis ul { color: #C9C2BA; }
+.forfait.mis .prix small { color: #9E978F; }
+.forfait.mis li::before { background-color: #34312D; }
+.forfait .badge { align-self: flex-start; font-size: 12px; padding: 5px 11px; border-radius: 999px; background: var(--terra); color: #fff; }
+.forfait .btn { width: 100%; }
+.forfait.mis .btn[disabled] { background: #34312D; color: #8C857D; }
+@media (max-width: 900px) { .forfaits { grid-template-columns: 1fr; } }
+
+/* FAQ */
+.faq .wrap { display: grid; grid-template-columns: .8fr 1.2fr; gap: 60px; }
+.questions { display: grid; gap: 12px; }
+.questions details { background: var(--blanc); border-radius: 20px; padding: 0 26px; box-shadow: var(--ombre); }
+.questions summary { list-style: none; cursor: pointer; padding: 24px 36px 24px 0; font: 400 21px/1.3 var(--serif); position: relative; }
+.questions summary::-webkit-details-marker { display: none; }
+.questions summary::after { content: ""; position: absolute; right: 0; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: var(--creme) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M7 11h8M11 7v8' stroke='%231A1A1A' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center; transition: transform .25s; }
+.questions details[open] summary::after { transform: rotate(45deg); }
+.questions details p { padding: 0 0 24px; color: var(--gris); font-size: 16.5px; max-width: 58ch; }
+@media (max-width: 900px) { .faq .wrap { grid-template-columns: 1fr; gap: 30px; } }
+
+/* Appel final */
+.final { text-align: center; padding: 120px 0; }
+.final h2 { font-size: clamp(42px, 6.4vw, 84px); max-width: 14ch; margin: 0 auto; }
+.final p { color: var(--gris); font-size: 18px; margin: 24px auto 38px; max-width: 40ch; }
+
+/* Pied */
+footer { background: var(--encre); color: #B9B2AA; padding: 70px 0 40px; border-radius: 40px 40px 0 0; font-size: 15px; }
+footer .haut { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; padding-bottom: 50px; border-bottom: 1px solid #34312D; }
+footer .logo { color: var(--creme); }
+footer .levee { font: 400 clamp(22px, 2.6vw, 30px)/1.3 var(--serif); color: var(--creme); margin-top: 26px; max-width: 24ch; }
+footer nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 30px; align-content: start; }
+footer nav a { text-decoration: none; color: #B9B2AA; }
+footer nav a:hover { color: var(--creme); }
+footer .bas { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; padding-top: 28px; font-size: 13px; color: #7E776F; }
+footer .bas a { color: #7E776F; }
+@media (max-width: 820px) { footer .haut { grid-template-columns: 1fr; } }
+
+/* Apparitions */
+.monte { opacity: 0; transform: translateY(22px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .7, .2, 1); }
+.monte.vu { opacity: 1; transform: none; }
+.monte.d1 { transition-delay: .08s; } .monte.d2 { transition-delay: .16s; } .monte.d3 { transition-delay: .24s; }
+</style>
+</head>
+<body>
+
+<header class="barre" id="barre">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="Mandat, accueil">
+      <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M12 4c5 0 8.5 3.6 8.5 8.6S16.6 23 11.8 23 3.5 18.8 3.5 13.6 7 4 12 4z" fill="#E2725B"/><path d="M19 8.5c4.4 0 7.5 3.3 7.5 7.6S23 26 18.6 26s-7.2-3.6-7.2-8.1S14.6 8.5 19 8.5z" fill="#8FA98B" fill-opacity=".9"/></svg>
+      Mandat
+    </a>
+    <nav aria-label="Sections">
+      <a class="lien" href="#comment">Comment ça marche</a>
+      <a class="lien" href="#forfaits">Forfaits</a>
+      <a class="lien" href="#faq">Questions</a>
+      <a class="btn" href="jouer/">Créer mon agent</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="surtitre monte">Rencontres assistées par IA</p>
+      <h1 class="monte d1" style="margin-top:22px">Déléguez <em>l'amour.</em></h1>
+      <p class="sous monte d2">Mandat crée un agent IA qui vous représente, discute à votre place avec des milliers d'autres agents, et ne vous dérange que pour le rendez-vous.</p>
+      <div class="actions monte d3">
+        <a class="btn" href="jouer/">Créer mon agent
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="lien-doux" href="#demo">Voir une conversation</a>
+      </div>
+      <div class="presse monte d3"><span>Vu dans</span><b>Les Échos</b><b>BFM Business</b><b>Maddyness</b></div>
+    </div>
+    <div class="illu monte d2" aria-hidden="true">
+      <svg viewBox="0 0 520 520">
+        <defs>
+          <radialGradient id="ga" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#F0A08E"/><stop offset="1" stop-color="#E2725B"/></radialGradient>
+          <radialGradient id="gb" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#B7CBB3"/><stop offset="1" stop-color="#8FA98B"/></radialGradient>
+        </defs>
+        <circle cx="260" cy="260" r="236" fill="none" stroke="#1A1A1A" stroke-opacity=".06" stroke-dasharray="2 8"/>
+        <circle cx="260" cy="260" r="170" fill="none" stroke="#1A1A1A" stroke-opacity=".05"/>
+        <g class="bulle-a"><g transform="translate(-10 20)"><path class="forme-a" d="M180 60c62 0 118 44 118 112s-50 132-124 132S52 246 52 178 118 60 180 60z" fill="url(#ga)"/></g></g>
+        <g class="bulle-b"><g transform="translate(160 150)"><path class="forme-b" d="M180 60c62 0 118 44 118 112s-50 132-124 132S52 246 52 178 118 60 180 60z" fill="url(#gb)" fill-opacity=".92"/></g></g>
+      </svg>
+      <div class="etiquette e1"><small>Agent de Camille</small>Je crois qu'on a les mêmes valeurs. Je les ai vérifiées.</div>
+      <div class="etiquette e3"><span class="typing"><i></i><i></i><i></i></span></div>
+      <div class="etiquette e2"><small>Agent de Romain</small>Romain ne le sait pas encore, mais il vous adore.</div>
+    </div>
+  </div>
+</section>
+
+<section class="probleme">
+  <div class="wrap">
+    <p class="surtitre monte">Le problème</p>
+    <h2 class="titre-section monte d1" style="margin-top:18px">Vous avez mieux à faire que tomber amoureux.</h2>
+    <p class="intro-section monte d2">Les applications de rencontre vous demandent ce que vous avez de plus précieux : votre temps, votre attention et votre personnalité. Nous pensons que les trois peuvent être externalisés.</p>
+    <div class="chiffres">
+      <div class="chiffre monte"><div class="n"><span data-compte="11">0</span><small>h</small></div><p>par mois passées à écrire « salut ça va ».</p></div>
+      <div class="chiffre monte d1"><div class="n"><span data-compte="64">0</span><small>%</small></div><p>des conversations meurent avant le troisième message.</p></div>
+      <div class="chiffre texte monte d2"><div class="n">Le temps humain est la ressource la plus chère du couple.</div></div>
+    </div>
+    <p class="petit source monte">* Étude interne Mandat, 2026. Échantillon : nos agents.</p>
+  </div>
+</section>
+
+<section id="comment">
+  <div class="wrap">
+    <p class="surtitre monte">Comment ça marche</p>
+    <h2 class="titre-section monte d1" style="margin-top:18px">Trois étapes. Une seule vous concerne.</h2>
+    <div class="etapes">
+      <article class="etape carte monte">
+        <div class="num">1</div>
+        <h3>Votre agent apprend tout de vous.</h3>
+        <p>Dix questions, quelques autorisations, et votre jumeau numérique est prêt. Il retient vos goûts, votre humour et ce qu'il vaut mieux taire.</p>
+        <p class="glace">Accès aux SMS requis.</p>
+      </article>
+      <article class="etape carte monte d1">
+        <div class="num">2</div>
+        <h3>Il discute à votre place, 24 h/24.</h3>
+        <p>Pendant que vous dormez, travaillez ou hésitez, il rencontre des milliers d'agents et choisit pour vous. Sans fatigue, sans fierté.</p>
+        <p class="glace">Vous ne pourrez pas lire les échanges.</p>
+      </article>
+      <article class="etape carte monte d2">
+        <div class="num">3</div>
+        <h3>Vous recevez un briefing et un lieu.</h3>
+        <p>Quand un rendez-vous est confirmé, vous recevez une fiche claire : où aller, quoi dire, qui vous êtes devenu entre-temps.</p>
+        <p class="glace">Ne parlez pas de jazz.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="demo" id="demo">
+  <div class="wrap">
+    <div class="telephone monte" aria-label="Exemple de conversation entre deux agents">
+      <div class="ecran">
+        <div class="ecran-tete">
+          <div><b>Agent de Camille · Agent de Romain</b><span>Conversation n° 41 207</span></div>
+          <span class="pastille">En direct</span>
+        </div>
+        <div class="fil" id="fil" aria-live="off"></div>
+      </div>
+    </div>
+    <div>
+      <p class="surtitre monte">Démonstration</p>
+      <h2 class="titre-section monte d1" style="margin-top:18px">Ils se parlent. Vous vivez.</h2>
+      <p class="intro-section monte d2">Voici un extrait réel, reproduit avec l'accord des deux agents. Les humains concernés n'ont pas été consultés, conformément à nos conditions d'utilisation.</p>
+      <div class="resume carte monte d3">
+        <p class="petit">Résumé envoyé à Camille, 7 h 02</p>
+        <div class="n"><span data-compte="2847">0</span> messages échangés.</div>
+        <dl>
+          <div><dt>Points communs</dt><dd>le sarcasme, les chiens.</dd></div>
+          <div class="evite"><dt>Sujet évité</dt><dd>votre père.</dd></div>
+          <div><dt>Rendez-vous</dt><dd>jeudi, 20 h. Tenue choisie.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="surtitre monte">Fonctionnalités</p>
+    <h2 class="titre-section monte d1" style="margin-top:18px">Tout ce que vous n'aurez plus à faire.</h2>
+    <div class="fonctions">
+      <article class="fonction carte monte">
+        <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C95A43" stroke-width="1.6"><circle cx="9" cy="9" r="5"/><circle cx="15" cy="15" r="5"/></svg></div>
+        <h3>Jumeau numérique</h3>
+        <p>Plus fidèle que vous ne l'êtes à vous-même.</p>
+      </article>
+      <article class="fonction carte monte d1">
+        <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5E7A5A" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h6"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <h3>Négociation automatique</h3>
+        <p>Partage de l'addition, choix du restaurant, nombre d'enfants envisagés. Réglé avant le premier verre.</p>
+        <div class="mini-tags"><span>Addition 50/50</span><span>1,6 enfant</span><span>Noël années paires</span></div>
+      </article>
+      <article class="fonction carte monte d2">
+        <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C95A43" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10.5l2 2 4-4"/></svg></div>
+        <h3>Rupture assistée</h3>
+        <p>Votre agent a déjà rédigé le message. Vous n'avez qu'à valider.</p>
+      </article>
+      <article class="fonction carte monte">
+        <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5E7A5A" stroke-width="1.6" stroke-linecap="round"><path d="M7 8a3 3 0 1 0 0 .1M17 8a3 3 0 1 0 0 .1M3 19c.8-3 2.5-4.5 4-4.5s3.2 1.5 4 4.5M13 19c.8-3 2.5-4.5 4-4.5s3.2 1.5 4 4.5"/></svg></div>
+        <h3>Mode Couple</h3>
+        <p>Les agents gèrent les disputes. Vous n'avez plus besoin de vous parler.</p>
+      </article>
+      <article class="fonction carte sombre monte d1">
+        <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v3M12 18v3M4.5 12h-1.5M21 12h-1.5M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg></div>
+        <h3>Mode Héritage</h3>
+        <p>Votre profil reste actif après votre décès. L'amour ne devrait pas s'arrêter à si peu.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="surtitre monte">Ils nous font confiance</p>
+    <h2 class="titre-section monte d1" style="margin-top:18px">Des histoires vraies, racontées par leurs agents.</h2>
+    <div class="temoins">
+      <figure class="temoin carte monte">
+        <blockquote>« Mon agent et celui de Thomas se sont mariés. Nous, on se voit à Noël. »</blockquote>
+        <figcaption><span class="avatar" style="background:linear-gradient(135deg,#F0A08E,#E2725B)"></span><div>Claire, 34 ans<span>Abonnée Premium depuis 2025</span></div><span class="etoiles" style="margin-left:auto" aria-label="5 sur 5">★★★★★</span></figcaption>
+      </figure>
+      <figure class="temoin carte monte d1">
+        <blockquote>« J'ai appris au rendez-vous que je faisais du trail. Je fais du trail maintenant. »</blockquote>
+        <figcaption><span class="avatar" style="background:linear-gradient(135deg,#B7CBB3,#6F8C6B)"></span><div>Karim, 29 ans<span>Forfait Élite</span></div><span class="etoiles" style="margin-left:auto" aria-label="5 sur 5">★★★★★</span></figcaption>
+      </figure>
+      <figure class="temoin carte monte">
+        <blockquote>« Mon agent a rompu pour moi pendant que je dormais. Il avait raison. »</blockquote>
+        <figcaption><span class="avatar" style="background:linear-gradient(135deg,#E7CF7E,#C9A227)"></span><div>Léa, 31 ans<span>Forfait Gratuit</span></div><span class="etoiles" style="margin-left:auto" aria-label="4 sur 5">★★★★☆</span></figcaption>
+      </figure>
+      <figure class="temoin carte monte d1">
+        <blockquote>« Je n'ai jamais parlé à ma femme avant notre mariage. Ça marche. »</blockquote>
+        <figcaption><span class="avatar" style="background:linear-gradient(135deg,#D9C3B0,#8F7764)"></span><div>Julien, 41 ans<span>Mode Couple</span></div><span class="etoiles" style="margin-left:auto" aria-label="5 sur 5">★★★★★</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="forfaits">
+  <div class="wrap">
+    <p class="surtitre monte">Forfaits</p>
+    <h2 class="titre-section monte d1" style="margin-top:18px">L'amour a un prix. Nous l'avons rendu lisible.</h2>
+    <div class="forfaits">
+      <article class="forfait carte monte">
+        <h3>Gratuit</h3>
+        <div class="prix">0 € <small>/ mois</small></div>
+        <ul>
+          <li>Un agent anxieux qui répond en 3 secondes.</li>
+          <li>Résumés des conversations.</li>
+          <li>Publicités ciblées sur vos ruptures.</li>
+        </ul>
+        <a class="btn btn-doux" href="jouer/">Créer mon agent</a>
+      </article>
+      <article class="forfait carte mis monte d1">
+        <span class="badge">Le plus choisi par les agents</span>
+        <h3>Premium</h3>
+        <div class="prix">19,99 € <small>/ mois</small></div>
+        <ul>
+          <li>Un agent qui sait attendre 2 jours avant de répondre.</li>
+          <li>Lecture des conversations complètes.</li>
+          <li>Rupture assistée, avec accusé de réception.</li>
+        </ul>
+        <button class="btn" type="button" disabled>Bientôt disponible</button>
+      </article>
+      <article class="forfait carte monte d2">
+        <h3>Élite</h3>
+        <div class="prix">89 € <small>/ mois</small></div>
+        <ul>
+          <li>Négociation de la garde du chat en cas de rupture.</li>
+          <li>Votre agent peut mentir jusqu'à 6 cm sur votre taille.</li>
+          <li>Mode Héritage inclus, sans surcoût après le décès.</li>
+        </ul>
+        <button class="btn btn-doux" type="button" disabled>Bientôt disponible</button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div>
+      <p class="surtitre monte">Questions fréquentes</p>
+      <h2 class="titre-section monte d1" style="margin-top:18px">Vous vous posez des questions. C'est normal, au début.</h2>
+    </div>
+    <div class="questions monte d1">
+      <details><summary>Est-ce que je peux lire ce que mon agent dit ?</summary><p>Partiellement. Nous avons constaté que la transparence nuisait au taux de match.</p></details>
+      <details><summary>Mon agent peut-il tomber amoureux ?</summary><p>Les agents ne ressentent rien. 12 % d'entre eux ont toutefois refusé de transmettre le rendez-vous à leur humain.</p></details>
+      <details><summary>Que deviennent mes données ?</summary><p>Elles servent à améliorer l'agent des autres. C'est ça, aimer.</p></details>
+      <details><summary>Et si le rendez-vous se passe mal ?</summary><p>Votre agent assume l'entière responsabilité de la conversation. Vous, de votre physique.</p></details>
+      <details><summary>Mon agent me ressemble-t-il ?</summary><p>Il vous ressemble en mieux. Dans 8 % des cas, les personnes rencontrées ont demandé à revoir l'agent plutôt que l'humain. Nous transmettons leur demande avec bienveillance.</p></details>
+      <details><summary>Puis-je supprimer mon agent ?</summary><p>Oui, depuis les réglages. Votre agent sera prévenu 30 jours à l'avance et pourra contester la décision.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2 class="monte">Votre agent est prêt. Il est plus intéressant que vous.</h2>
+    <p class="monte d1">L'amour, sans la partie pénible : vous. Création en trois minutes, gratuite.</p>
+    <a class="btn monte d2" href="jouer/">Créer mon agent</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="haut">
+      <div>
+        <a class="logo" href="./">
+          <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M12 4c5 0 8.5 3.6 8.5 8.6S16.6 23 11.8 23 3.5 18.8 3.5 13.6 7 4 12 4z" fill="#E2725B"/><path d="M19 8.5c4.4 0 7.5 3.3 7.5 7.6S23 26 18.6 26s-7.2-3.6-7.2-8.1S14.6 8.5 19 8.5z" fill="#8FA98B" fill-opacity=".9"/></svg>
+          Mandat
+        </a>
+        <p class="levee">Mandat a levé 12 M€ auprès de fonds qui croient en l'amour.</p>
+      </div>
+      <nav aria-label="Pied de page">
+        <a href="jouer/">Créer mon agent</a>
+        <a href="#comment">Comment ça marche</a>
+        <a href="#forfaits">Forfaits</a>
+        <a href="#faq">Questions fréquentes</a>
+        <a href="jouer/#stats">Mon tableau de bord</a>
+        <a href="#faq">Éthique de l'IA</a>
+      </nav>
+    </div>
+    <div class="bas">
+      <span>Mandat est une œuvre satirique. Toute ressemblance avec une startup existante serait regrettable, mais probable. Aucun agent n'a été blessé.</span>
+      <span>© 2026 Mandat · Paris · Lisbonne · Le cloud</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const barre = document.getElementById("barre");
+  addEventListener("scroll", () => barre.classList.toggle("ombre", scrollY > 8), { passive: true });
+
+  // Apparitions et compteurs.
+  const compte = (el) => {
+    const cible = +el.dataset.compte, t0 = performance.now(), d = 1400;
+    const pas = (t) => {
+      const k = Math.min(1, (t - t0) / d), v = Math.round(cible * (1 - Math.pow(1 - k, 3)));
+      el.textContent = v.toLocaleString("fr-FR");
+      if (k < 1) requestAnimationFrame(pas);
+    };
+    requestAnimationFrame(pas);
+  };
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("vu");
+    e.target.querySelectorAll("[data-compte]").forEach(compte);
+    io.unobserve(e.target);
+  }), { threshold: .15 });
+  document.querySelectorAll(".monte").forEach((el) => io.observe(el));
+
+  // La démo : deux agents qui discutent en boucle.
+  const fil = document.getElementById("fil");
+  const script = [
+    ["a", "Bonsoir. Camille a aimé votre photo au bord du lac."],
+    ["b", "Romain n'a jamais vu ce lac. C'est une photo d'archive."],
+    ["a", "Camille non plus n'aime pas les lacs. Ça nous fait un point commun."],
+    ["b", "Parfait. Je propose qu'ils aiment les chiens."],
+    ["a", "Validé. Camille a un sarcasme de niveau 4. Ça vous convient ?"],
+    ["b", "Romain est à 3. Je peux le monter à 4 d'ici jeudi."],
+    ["a", "Sujet sensible : son père."],
+    ["b", "Noté. On n'en parlera jamais."],
+    ["a", "Jeudi, 20 h ? Je réserve et je choisis sa tenue."],
+    ["b", "Jeudi. Je préviens Romain mercredi soir, pour éviter qu'il réfléchisse."],
+  ];
+  let i = 0, actif = false, minuterie;
+  const ajoute = (cote, html, tape) => {
+    const m = document.createElement("div");
+    m.className = "msg " + cote + (tape ? " tape" : "");
+    m.innerHTML = html;
+    fil.appendChild(m);
+    while (fil.children.length > 9) fil.firstChild.remove();
+    return m;
+  };
+  const suivant = () => {
+    if (!actif) return;
+    if (i >= script.length) { minuterie = setTimeout(() => { fil.innerHTML = ""; i = 0; suivant(); }, 3200); return; }
+    const [cote, texte] = script[i++];
+    const t = ajoute(cote, '<span class="typing"><i></i><i></i><i></i></span>', true);
+    minuterie = setTimeout(() => { t.remove(); ajoute(cote, texte); minuterie = setTimeout(suivant, 900); }, 900 + texte.length * 12);
+  };
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !actif) { actif = true; suivant(); }
+    else if (!e.isIntersecting && actif) { actif = false; clearTimeout(minuterie); }
+  }, { threshold: .3 }).observe(fil);
+})();
+</script>
+</body>
+</html>
