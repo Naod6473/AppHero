@@ -1,8 +1,8 @@
-// Mandat, l'app. Tout est simulé : aucune donnée ne quitte l'appareil (localStorage).
+// MeetIA, l'app. Tout est simulé : aucune donnée ne quitte l'appareil (localStorage).
 (() => {
   "use strict";
   const D = window.MANDAT;
-  const CLE = "mandat.v1";
+  const CLE = "meetia.v1";
   const $ = (s, r = document) => r.querySelector(s);
   const ecran = $("#ecran");
   const voile = $("#voile");
@@ -20,6 +20,7 @@
   }
   function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch {} }
   S.notifs = S.notifs || [];
+  if (S.agent) S.agent.nom = "Mitya";
   S.parties = S.parties || [];
 
   // ---------- Textes ----------
@@ -101,7 +102,7 @@
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !voile.hidden) voile.click(); });
 
   // ---------- Notifications ----------
-  function toast(txt, titre = "Mandat · maintenant") {
+  function toast(txt, titre = "MeetIA · maintenant") {
     const z = $("#toasts");
     const t = document.createElement("div");
     t.className = "toast";
@@ -124,8 +125,8 @@
     S.nonLues = 0; sauver(); badge();
     const l = S.notifs.length
       ? S.notifs.map((n) => `<li><small>${new Date(n.d).toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" })}</small>${esc(n.t)}</li>`).join("")
-      : `<li>Aucune notification. Votre agent ne vous dérange que pour l'essentiel.</li>`;
-    feuille(`<h2>Notifications</h2><p class="sous-t">Ce que votre agent a jugé utile de vous dire.</p><ul class="notifs-liste">${l}</ul>`);
+      : `<li>Aucune notification. Mitya ne vous dérange que pour l'essentiel.</li>`;
+    feuille(`<h2>Notifications</h2><p class="sous-t">Ce que Mitya a jugé utile de vous dire.</p><ul class="notifs-liste">${l}</ul>`);
   };
   badge();
 
@@ -169,7 +170,7 @@
         if (q.type === "nombre") {
           const a = parseInt(v, 10);
           if (!a) return err("Votre agent a besoin d'un âge. Il l'arrondira.");
-          if (a < 18) return err("Mandat est réservé aux personnes majeures. Votre agent aussi.");
+          if (a < 18) return err("MeetIA est réservé aux personnes majeures. Votre agent aussi.");
           if (a > 99) return err("Pour plus de 99 ans, voir le Mode Héritage.");
           return a;
         }
@@ -228,7 +229,7 @@
         const id = b.dataset.id;
         if (!etat[id]) { etat[id] = true; b.setAttribute("aria-checked", "true"); return; }
         const { f, fermer } = feuille(`
-          <div class="centre"><h2>Votre agent sera 34 % moins attractif.</h2>
+          <div class="centre"><h2>Mitya sera 34 % moins attractif.</h2>
           <p class="sous-t">Refuser cet accès réduit la précision de votre jumeau numérique. Les autres agents le remarqueront.</p></div>
           <div class="ligne-btn" style="flex-direction:column">
             <button class="btn" type="button" id="garder">Garder l'accès</button>
@@ -256,7 +257,7 @@
   // ---------- Génération de l'agent ----------
   async function generer() {
     $("#onglets").hidden = true;
-    ecran.innerHTML = `<div class="generation"><div class="orbe" aria-hidden="true"><i></i><i></i></div><ul class="etapes-gen" id="eg" aria-live="polite"></ul></div>`;
+    ecran.innerHTML = `<div class="generation"><span class="mascotte parle" data-mascotte style="width:150px"></span><ul class="etapes-gen" id="eg" aria-live="polite"></ul></div>`;
     const eg = $("#eg");
     for (const e of D.generation) {
       const li = document.createElement("li");
@@ -268,9 +269,9 @@
     }
     construireAgent();
     await attendre(400);
-    ecran.innerHTML = `<div class="generation pret entre"><div class="orbe" aria-hidden="true"><i></i><i></i></div>
+    ecran.innerHTML = `<div class="generation pret entre"><span class="mascotte" data-mascotte style="width:150px"></span>
       <div><h1>Votre agent est prêt.<br>Il est plus intéressant que vous.</h1>
-      <p>${esc(S.agent.nom)} est en ligne. Il a déjà reçu 3 demandes.</p></div>
+      <p>Mitya est en ligne. Il a déjà reçu 3 demandes. Mitya s'occupe de tout.</p></div>
       <button class="btn plein" id="voir" type="button" style="max-width:320px">Découvrir mon agent</button></div>`;
     $("#voir").onclick = () => aller("profil");
   }
@@ -298,7 +299,7 @@
       ["Personnalité", `${perso.nom}. La vôtre est archivée.`],
     ];
     if (refus) ecarts.push(["Autorisations refusées", `${refus}. Compensées par des suppositions.`]);
-    S.agent = { nom: p.prenom + perso.suffixe, perso: perso.nom, bio, score, vous, ecarts, cree: Date.now() };
+    S.agent = { nom: "Mitya", perso: perso.nom, bio, score, vous, ecarts, cree: Date.now() };
     sauver();
   }
 
@@ -307,13 +308,13 @@
     const a = S.agent, p = S.profil;
     ecran.innerHTML = `
       <section class="agent-tete carte">
-        <div class="av" aria-hidden="true"><i></i><i></i></div>
+        <span class="mascotte" data-mascotte style="width:110px;margin-bottom:10px"></span>
         <h1>${esc(a.nom)}</h1>
         <p class="role">Agent de ${esc(p.prenom)} · ${esc(a.perso)}</p>
-        <span class="actif">En ligne · 4 conversations en cours</span>
+        <span class="actif">En ligne · a parlé à 412 personnes aujourd'hui</span>
       </section>
       <div class="scores">
-        <div class="score carte"><div class="n">${a.score}<small>/100</small></div><p>Score d'attractivité de votre agent</p></div>
+        <div class="score carte"><div class="n">${a.score}<small>/100</small></div><p>Score d'attractivité de Mitya</p></div>
         <div class="score carte vous"><div class="n">${a.vous}<small>/100</small></div><p>Le vôtre, à titre indicatif</p></div>
       </div>
       <section class="bio carte">
@@ -377,12 +378,12 @@
       };
       return;
     }
-    const autreAgent = o.nom + "+";
+    const autreAgent = "Mitya " + de(o.nom);
     const { f, fermer } = feuille(`
       <p class="surtitre" style="color:${sc.couleur}">${esc(sc.titre)}</p>
       <h2 style="margin-top:10px">Vous allez rencontrer l'agent ${esc(de(o.nom))}.</h2>
       <dl class="fiche">
-        <div><dt>Agent</dt><dd>${esc(autreAgent)}</dd></div>
+        <div><dt>Agent</dt><dd>Mitya, lui aussi</dd></div>
         <div><dt>Humain${o.a}</dt><dd>${esc(o.nom)}, ${sc.age} ans</dd></div>
         <div><dt>Personnalité</dt><dd>${esc(sc.perso)}</dd></div>
         <div><dt>Compatibilité estimée</dt><dd>${50 + Math.floor(Math.random() * 30)} %</dd></div>
@@ -396,7 +397,7 @@
   // ---------- 4. Conversation ----------
   let PARTIE = null, CONV = null;
   function lancer(sc, o, ctx = "") {
-    PARTIE = { sc: sc.id, autre: o.nom, a: o.a, autreAgent: o.nom + "+", ctx, compat: 50 + Math.floor(Math.random() * 10), lu: false, fini: false, fil: [], mensonges: 0, msgs: 0 };
+    PARTIE = { sc: sc.id, autre: o.nom, a: o.a, autreAgent: "Mitya " + de(o.nom), ctx, compat: 50 + Math.floor(Math.random() * 10), lu: false, fini: false, fil: [], mensonges: 0, msgs: 0 };
     PARTIE.fil = preparerFil(sc);
     aller("conversation");
   }
@@ -511,6 +512,7 @@
       }
       if (c.stop) return;
       p.fini = true;
+      if (sc.fin.type === "briefing") toast("Mitya a trouvé quelqu'un. Vous voulez savoir qui ?");
       $("#etat").textContent = sc.titre + " · terminé";
       const pied = $("#pied");
       pied.innerHTML = `<button class="btn plein" id="denoue" type="button">Voir le dénouement</button>${p.lu ? "" : `<button class="lien-discret" id="lire2" type="button">Lire la conversation complète</button>`}`;
@@ -540,7 +542,7 @@
       const fil = $("#fil"); if (fil) fil.classList.remove("flou-actif");
       const l = $("#lire"); if (l) l.remove();
       const l2 = $("#lire2"); if (l2) l2.remove();
-      setTimeout(() => toast("Vous avez lu la conversation. Votre agent a été prévenu."), 600);
+      setTimeout(() => toast("Vous avez lu la conversation. Mitya a été prévenu."), 600);
     };
   }
 
@@ -556,7 +558,7 @@
     }
     const tete = F.type === "briefing"
       ? `<section class="briefing carte">
-          <div class="bt"><p class="surtitre">Briefing · confidentiel</p><h1>Rendez-vous avec ${esc(p.autre)}</h1><p>${esc(F.lieu)}</p></div>
+          <div class="bt"><p class="surtitre">Briefing · confidentiel</p><h1>Activation présentielle avec ${esc(p.autre)}</h1><p>${esc(F.lieu)}</p></div>
           <ol>${F.lignes.map((l) => `<li>${esc(T(l))}</li>`).join("")}</ol>
         </section>`
       : `<section class="fin-titre carte"><p class="surtitre">Fin de la rencontre</p><h1>${esc(T(F.titre))}</h1><p>${esc(T(F.texte))}</p></section>`;
@@ -569,7 +571,7 @@
       <div class="secret-r carte" style="margin-top:12px"><b>Le secret de l'agent ${esc(de(p.autre))}</b>${esc(T(sc.secret))}</div>
       <h2 class="titre-bloc">Debrief · noté par les agents</h2>
       ${notes}
-      <h2 class="titre-bloc">Après le rendez-vous</h2>
+      <h2 class="titre-bloc">Après l'activation présentielle</h2>
       <section class="rupture carte">
         <p class="t">${esc(T(F.ruptureTitre))}</p>
         <p class="msg-r">${esc(T(F.rupture))}</p>
@@ -596,7 +598,7 @@
     dessinerCarte($("#cv"), sc, p).then(() => {
       const cv = $("#cv");
       if (!cv) return;
-      const nomF = `mandat-${sc.id}.png`;
+      const nomF = `meetia-${sc.id}.png`;
       $("#dl").onclick = () => cv.toBlob((b) => {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(b); a.download = nomF; a.click();
@@ -604,7 +606,7 @@
       }, "image/png");
       $("#partager").onclick = () => cv.toBlob(async (b) => {
         const file = new File([b], nomF, { type: "image/png" });
-        const data = { files: [file], text: T(sc.fin.carte) + " Mandat. Déléguez l'amour.", url: "https://apphero.cloud/20" };
+        const data = { files: [file], text: T(sc.fin.carte) + " MeetIA. Déléguez l'amour.", url: "https://apphero.cloud/20" };
         if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share(data); } catch {} }
         else $("#dl").click();
       }, "image/png");
@@ -613,7 +615,7 @@
 
   // La carte 9:16 dessinée dans un canvas.
   async function dessinerCarte(cv, sc, p) {
-    try { await Promise.all([document.fonts.load('400 80px "Fraunces"'), document.fonts.load('600 60px "Fraunces"'), document.fonts.load('400 italic 60px "Fraunces"'), document.fonts.load('500 30px "Inter"')]); } catch {}
+    try { await Promise.all([document.fonts.load('400 80px "Fraunces"'), document.fonts.load('600 60px "Fraunces"'), document.fonts.load('400 italic 60px "Fraunces"'), document.fonts.load('500 30px "Inter"'), document.fonts.load('600 64px "Inter"')]); } catch {}
     const x = cv.getContext("2d");
     const W = 1080, H = 1920;
     x.fillStyle = "#F7F3EE"; x.fillRect(0, 0, W, H);
@@ -632,13 +634,23 @@
     blob(1010, 520, 230, "#C3D4C0", "#8FA98B", .85);
     blob(120, 1780, 260, "#C3D4C0", "#8FA98B", .55);
     // Logo
-    const logo = (lx, ly, s) => {
-      blob(lx, ly, 15 * s, "#F0A08E", "#E2725B", 1);
-      blob(lx + 13 * s, ly + 9 * s, 13 * s, "#C3D4C0", "#8FA98B", .9);
+    // Le symbole : deux bulles de chat qui forment un cœur.
+    const logo = (ox, oy, k) => {
+      const bul = (cx, tx, c, a) => {
+        x.save(); x.globalAlpha = a; x.fillStyle = c; x.beginPath();
+        x.arc(ox + cx * k, oy + 12 * k, 7.5 * k, 0, Math.PI * 2); x.fill();
+        x.beginPath(); x.moveTo(ox + tx * k, oy + 16.2 * k); x.lineTo(ox + 16 * k, oy + 27.5 * k); x.lineTo(ox + (cx < 16 ? 17 : 15) * k, oy + 12 * k); x.fill();
+        x.restore();
+      };
+      bul(11, 4.4, "#E2725B", 1);
+      x.globalCompositeOperation = "multiply"; bul(21, 27.6, "#8FA98B", .88); x.globalCompositeOperation = "source-over";
     };
-    logo(110, 150, 2);
-    x.fillStyle = "#1A1A1A"; x.font = '600 64px "Fraunces"'; x.textBaseline = "middle";
-    x.fillText("Mandat", 170, 160);
+    logo(84, 118, 2.6);
+    x.fillStyle = "#1A1A1A"; x.font = '600 64px "Inter"'; x.textBaseline = "middle";
+    x.fillText("meet", 170, 160);
+    const lm = x.measureText("meet").width;
+    x.fillStyle = "#E2725B"; x.font = '400 italic 70px "Fraunces"';
+    x.fillText("IA", 172 + lm, 158);
     // La citation
     const phrase = "« " + T(sc.fin.carte, p) + " »";
     x.fillStyle = "#1A1A1A";
@@ -688,18 +700,18 @@
       <div class="tuiles">
         <div class="tuile carte large sombre"><div class="n">${fr(2847 + msgs * 103)}</div><p>Conversations menées en votre nom</p></div>
         <div class="tuile carte"><div class="n">${41 + n * 6} h</div><p>Temps humain économisé</p></div>
-        <div class="tuile carte"><div class="n">${3 + (S.ruptures || 0)}</div><p>Ruptures évitées</p></div>
+        <div class="tuile carte"><div class="n">${3 + (S.ruptures || 0)}</div><p>Résiliations évitées</p></div>
         <div class="tuile carte"><div class="n">${128 + n * 23}</div><p>Personnes qui pensent vous connaître</p></div>
         <div class="tuile carte"><div class="n">${S.lus || 0}</div><p>Conversations que vous avez lues</p></div>
-        <div class="tuile carte"><div class="n">${rdv}</div><p>Rendez-vous où vous êtes invité${accord()}</p></div>
+        <div class="tuile carte"><div class="n">${rdv}</div><p>Activations présentielles où vous êtes convié${accord()}</p></div>
         <div class="tuile carte"><div class="n">${sans}</div><p>Rencontres réglées sans vous</p></div>
         <div class="tuile carte large">
           <p style="margin:0;color:var(--encre);font-weight:500">Activité de la semaine</p>
           <div class="histo" aria-hidden="true">${hauteurs.map((h, i) => `<div><div class="a" style="height:${h}%"></div><div class="v"></div><span>${jours[i]}</span></div>`).join("")}</div>
-          <div class="legende"><span><i style="background:var(--terra)"></i>Votre agent</span><span><i style="background:var(--sauge)"></i>Vous</span></div>
+          <div class="legende"><span><i style="background:var(--terra)"></i>Mitya</span><span><i style="background:var(--sauge)"></i>Vous</span></div>
         </div>
       </div>
-      <p class="petit" style="margin-top:18px">Dernière activité de votre agent : il y a 2 secondes. Dernière activité de votre part : non mesurable.</p>
+      <p class="petit" style="margin-top:18px">Dernière activité de Mitya : il y a 2 secondes. Dernière activité de votre part : non mesurable.</p>
       <button class="btn plein" type="button" id="go" style="margin-top:20px">Lancer une rencontre</button>`;
     $("#go").onclick = () => aller("scenarios");
   }

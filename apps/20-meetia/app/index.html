@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mandat · Déléguez l'amour.</title>
-<meta name="description" content="Mandat crée un agent IA qui vous représente, discute à votre place avec des milliers d'autres agents, et ne vous dérange que pour le rendez-vous.">
+<title>MeetIA · Déléguez l'amour.</title>
+<meta name="description" content="MeetIA crée Mitya, un agent IA qui fait vos rencontres à votre place. La rencontre sérieuse, enfin sans vous.">
 <meta name="theme-color" content="#F7F3EE">
-<meta property="og:title" content="Mandat · Déléguez l'amour.">
+<meta property="og:title" content="MeetIA · Déléguez l'amour.">
 <meta property="og:description" content="Votre agent est prêt. Il est plus intéressant que vous.">
-<meta property="og:image" content="https://apphero.cloud/apps/20-mandat/media/poster.jpg">
+<meta property="og:image" content="https://apphero.cloud/apps/20-meetia/media/poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../media/favicon.png">
 <link rel="apple-touch-icon" href="../media/apple-touch-icon.png">
 <link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="mandat.css">
+<link rel="stylesheet" href="meetia.css">
+<script src="mascotte.js" defer></script>
 <style>
 .wrap { width: min(1160px, 100% - 40px); margin: 0 auto; }
 section { padding: 110px 0; }
@@ -181,6 +182,29 @@ footer .bas { display: flex; flex-wrap: wrap; justify-content: space-between; ga
 footer .bas a { color: #7E776F; }
 @media (max-width: 820px) { footer .haut { grid-template-columns: 1fr; } }
 
+
+/* MeetIA */
+.hero h1 { font-size: clamp(40px, 5.4vw, 74px); line-height: 1.02; }
+.hero h1 .h1-a { display: block; font-size: .52em; line-height: 1.15; color: var(--gris); letter-spacing: -.02em; margin-bottom: 14px; }
+.plus-tard { margin-top: 22px; font: 400 italic 17px/1.3 var(--serif); color: var(--gris); }
+.mascotte-hero { position: absolute; left: 50%; top: 50%; width: 46%; transform: translate(-50%, -54%); filter: drop-shadow(0 24px 30px rgba(60, 40, 20, .18)); }
+.slogan-pied { font: 400 italic clamp(34px, 4vw, 48px)/1.05 var(--serif); color: var(--terra); margin-top: 26px; }
+.final .mascotte { display: block; margin: 0 auto 18px; }
+.mot-l { font: 600 20px/1 var(--sans); letter-spacing: -.04em; }
+.mot-l em { font: 400 italic 22px/1 var(--serif); color: var(--terra); }
+.table-c { margin-top: 50px; overflow-x: auto; padding: 8px 8px 4px; }
+.table-c table { width: 100%; border-collapse: collapse; min-width: 640px; font-size: 15px; }
+.table-c th, .table-c td { padding: 16px 18px; text-align: left; vertical-align: top; border-top: 1px solid var(--trait); }
+.table-c thead th { border-top: 0; font: 600 16px/1.2 var(--sans); padding-top: 20px; }
+.table-c tbody th { font-weight: 500; color: var(--gris); width: 22%; }
+.table-c .nous { background: var(--terra-pale); }
+.table-c thead .nous { border-radius: 18px 18px 0 0; }
+.table-c tbody tr:last-child .nous { border-radius: 0 0 18px 18px; }
+.table-c .nous { border-top-color: rgba(226, 114, 91, .18); }
+.table-c .archaique { color: var(--gris-clair); }
+.table-c thead .archaique small { display: block; margin-top: 6px; font: 500 11.5px/1 var(--sans); color: #8A6D12; background: var(--alerte-pale); padding: 4px 8px; border-radius: 999px; width: max-content; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
 /* Apparitions */
 .monte { opacity: 0; transform: translateY(22px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .7, .2, 1); }
 .monte.vu { opacity: 1; transform: none; }
@@ -191,13 +215,14 @@ footer .bas a { color: #7E776F; }
 
 <header class="barre" id="barre">
   <div class="wrap">
-    <a class="logo" href="./" aria-label="Mandat, accueil">
-      <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M12 4c5 0 8.5 3.6 8.5 8.6S16.6 23 11.8 23 3.5 18.8 3.5 13.6 7 4 12 4z" fill="#E2725B"/><path d="M19 8.5c4.4 0 7.5 3.3 7.5 7.6S23 26 18.6 26s-7.2-3.6-7.2-8.1S14.6 8.5 19 8.5z" fill="#8FA98B" fill-opacity=".9"/></svg>
-      Mandat
+    <a class="logo" href="./" aria-label="MeetIA, accueil">
+      <svg viewBox="0 0 32 30" aria-hidden="true"><g fill="#E2725B"><circle cx="11" cy="12" r="7.5"/><path d="M4.4 16.2 16 27.5l1-15.5z"/></g><g fill="#8FA98B" fill-opacity=".88" style="mix-blend-mode:multiply"><circle cx="21" cy="12" r="7.5"/><path d="M27.6 16.2 16 27.5l-1-15.5z"/></g></svg>
+      <span class="mot">meet<em>IA</em></span>
     </a>
     <nav aria-label="Sections">
       <a class="lien" href="#comment">Comment ça marche</a>
       <a class="lien" href="#forfaits">Forfaits</a>
+      <a class="lien" href="#comparatif">Comparatif</a>
       <a class="lien" href="#faq">Questions</a>
       <a class="btn" href="jouer/">Créer mon agent</a>
     </nav>
@@ -208,14 +233,15 @@ footer .bas a { color: #7E776F; }
 <section class="hero">
   <div class="wrap">
     <div>
-      <p class="surtitre monte">Rencontres assistées par IA</p>
-      <h1 class="monte d1" style="margin-top:22px">Déléguez <em>l'amour.</em></h1>
-      <p class="sous monte d2">Mandat crée un agent IA qui vous représente, discute à votre place avec des milliers d'autres agents, et ne vous dérange que pour le rendez-vous.</p>
+      <p class="surtitre monte">La rencontre sérieuse, enfin sans vous.</p>
+      <h1 class="monte d1" style="margin-top:22px"><span class="h1-a">Vous déléguez déjà vos mails à une IA.</span> Déléguez maintenant vos <em>rendez-vous amoureux.</em></h1>
+      <p class="sous monte d2">MeetIA crée Mitya, un agent IA qui vous représente, mène votre prospection affective auprès de milliers d'autres agents, et ne vous dérange que pour l'activation présentielle.</p>
       <div class="actions monte d3">
         <a class="btn" href="jouer/">Créer mon agent
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="lien-doux" href="#demo">Voir une conversation</a>
       </div>
+      <p class="plus-tard monte d3">MeetIA. Rencontrez quelqu'un. Plus tard.</p>
       <div class="presse monte d3"><span>Vu dans</span><b>Les Échos</b><b>BFM Business</b><b>Maddyness</b></div>
     </div>
     <div class="illu monte d2" aria-hidden="true">
@@ -229,9 +255,9 @@ footer .bas a { color: #7E776F; }
         <g class="bulle-a"><g transform="translate(-10 20)"><path class="forme-a" d="M180 60c62 0 118 44 118 112s-50 132-124 132S52 246 52 178 118 60 180 60z" fill="url(#ga)"/></g></g>
         <g class="bulle-b"><g transform="translate(160 150)"><path class="forme-b" d="M180 60c62 0 118 44 118 112s-50 132-124 132S52 246 52 178 118 60 180 60z" fill="url(#gb)" fill-opacity=".92"/></g></g>
       </svg>
-      <div class="etiquette e1"><small>Agent de Camille</small>Je crois qu'on a les mêmes valeurs. Je les ai vérifiées.</div>
-      <div class="etiquette e3"><span class="typing"><i></i><i></i><i></i></span></div>
-      <div class="etiquette e2"><small>Agent de Romain</small>Romain ne le sait pas encore, mais il vous adore.</div>
+      <span class="mascotte mascotte-hero" data-mascotte></span>
+      <div class="etiquette e1"><small>Mitya, pour Camille</small>Nos signaux faibles convergent. Je les ai vérifiés.</div>
+      <div class="etiquette e2"><small>Mitya, pour Romain</small>Romain ne le sait pas encore, mais il vous adore.</div>
     </div>
   </div>
 </section>
@@ -239,14 +265,14 @@ footer .bas a { color: #7E776F; }
 <section class="probleme">
   <div class="wrap">
     <p class="surtitre monte">Le problème</p>
-    <h2 class="titre-section monte d1" style="margin-top:18px">Vous avez mieux à faire que tomber amoureux.</h2>
-    <p class="intro-section monte d2">Les applications de rencontre vous demandent ce que vous avez de plus précieux : votre temps, votre attention et votre personnalité. Nous pensons que les trois peuvent être externalisés.</p>
+    <h2 class="titre-section monte d1" style="margin-top:18px">Votre boîte mail tourne sans vous. Votre vie amoureuse aussi.</h2>
+    <p class="intro-section monte d2">Les applications de rencontre vous demandent ce que vous avez de plus précieux : votre temps, votre attention et votre personnalité. Vous avez mieux à faire que tomber amoureux. Nous pensons que les trois peuvent être externalisés.</p>
     <div class="chiffres">
       <div class="chiffre monte"><div class="n"><span data-compte="11">0</span><small>h</small></div><p>par mois passées à écrire « salut ça va ».</p></div>
       <div class="chiffre monte d1"><div class="n"><span data-compte="64">0</span><small>%</small></div><p>des conversations meurent avant le troisième message.</p></div>
       <div class="chiffre texte monte d2"><div class="n">Le temps humain est la ressource la plus chère du couple.</div></div>
     </div>
-    <p class="petit source monte">* Étude interne Mandat, 2026. Échantillon : nos agents.</p>
+    <p class="petit source monte">* Étude interne MeetIA, 2026. Échantillon : nos agents.</p>
   </div>
 </section>
 
@@ -254,23 +280,24 @@ footer .bas a { color: #7E776F; }
   <div class="wrap">
     <p class="surtitre monte">Comment ça marche</p>
     <h2 class="titre-section monte d1" style="margin-top:18px">Trois étapes. Une seule vous concerne.</h2>
+    <p class="intro-section monte d2">Mitya s'occupe de tout.</p>
     <div class="etapes">
       <article class="etape carte monte">
         <div class="num">1</div>
-        <h3>Votre agent apprend tout de vous.</h3>
+        <h3>Mitya apprend tout de vous.</h3>
         <p>Dix questions, quelques autorisations, et votre jumeau numérique est prêt. Il retient vos goûts, votre humour et ce qu'il vaut mieux taire.</p>
         <p class="glace">Accès aux SMS requis.</p>
       </article>
       <article class="etape carte monte d1">
         <div class="num">2</div>
-        <h3>Il discute à votre place, 24 h/24.</h3>
-        <p>Pendant que vous dormez, travaillez ou hésitez, il rencontre des milliers d'agents et choisit pour vous. Sans fatigue, sans fierté.</p>
+        <h3>Il fait votre prospection affective, 24 h/24.</h3>
+        <p>Pendant que vous dormez, travaillez ou hésitez, Mitya rencontre des milliers d'agents et choisit pour vous. Il a parlé à 412 personnes aujourd'hui. Sans fatigue, sans fierté.</p>
         <p class="glace">Vous ne pourrez pas lire les échanges.</p>
       </article>
       <article class="etape carte monte d2">
         <div class="num">3</div>
         <h3>Vous recevez un briefing et un lieu.</h3>
-        <p>Quand un rendez-vous est confirmé, vous recevez une fiche claire : où aller, quoi dire, qui vous êtes devenu entre-temps.</p>
+        <p>Dès qu'une convergence est confirmée, vous recevez une fiche claire : où aller, quoi dire, qui vous êtes devenu entre-temps.</p>
         <p class="glace">Ne parlez pas de jazz.</p>
       </article>
     </div>
@@ -282,7 +309,7 @@ footer .bas a { color: #7E776F; }
     <div class="telephone monte" aria-label="Exemple de conversation entre deux agents">
       <div class="ecran">
         <div class="ecran-tete">
-          <div><b>Agent de Camille · Agent de Romain</b><span>Conversation n° 41 207</span></div>
+          <div><b>Mitya (Camille) · Mitya (Romain)</b><span>Convergence n° 41 207</span></div>
           <span class="pastille">En direct</span>
         </div>
         <div class="fil" id="fil" aria-live="off"></div>
@@ -290,7 +317,7 @@ footer .bas a { color: #7E776F; }
     </div>
     <div>
       <p class="surtitre monte">Démonstration</p>
-      <h2 class="titre-section monte d1" style="margin-top:18px">Ils se parlent. Vous vivez.</h2>
+      <h2 class="titre-section monte d1" style="margin-top:18px">Mitya a trouvé quelqu'un. Vous voulez savoir qui ?</h2>
       <p class="intro-section monte d2">Voici un extrait réel, reproduit avec l'accord des deux agents. Les humains concernés n'ont pas été consultés, conformément à nos conditions d'utilisation.</p>
       <div class="resume carte monte d3">
         <p class="petit">Résumé envoyé à Camille, 7 h 02</p>
@@ -298,7 +325,7 @@ footer .bas a { color: #7E776F; }
         <dl>
           <div><dt>Points communs</dt><dd>le sarcasme, les chiens.</dd></div>
           <div class="evite"><dt>Sujet évité</dt><dd>votre père.</dd></div>
-          <div><dt>Rendez-vous</dt><dd>jeudi, 20 h. Tenue choisie.</dd></div>
+          <div><dt>Activation</dt><dd>jeudi, 20 h. Tenue choisie.</dd></div>
         </dl>
       </div>
     </div>
@@ -318,13 +345,13 @@ footer .bas a { color: #7E776F; }
       <article class="fonction carte monte d1">
         <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5E7A5A" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h6"/><circle cx="18" cy="16" r="3"/></svg></div>
         <h3>Négociation automatique</h3>
-        <p>Partage de l'addition, choix du restaurant, nombre d'enfants envisagés. Réglé avant le premier verre.</p>
+        <p>Partage de l'addition, choix du restaurant, nombre d'enfants envisagés. Réglé avant l'activation présentielle.</p>
         <div class="mini-tags"><span>Addition 50/50</span><span>1,6 enfant</span><span>Noël années paires</span></div>
       </article>
       <article class="fonction carte monte d2">
         <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C95A43" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10.5l2 2 4-4"/></svg></div>
-        <h3>Rupture assistée</h3>
-        <p>Votre agent a déjà rédigé le message. Vous n'avez qu'à valider.</p>
+        <h3>Résiliation à l'amiable</h3>
+        <p>Mitya a déjà rédigé le message. Vous n'avez qu'à valider.</p>
       </article>
       <article class="fonction carte monte">
         <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5E7A5A" stroke-width="1.6" stroke-linecap="round"><path d="M7 8a3 3 0 1 0 0 .1M17 8a3 3 0 1 0 0 .1M3 19c.8-3 2.5-4.5 4-4.5s3.2 1.5 4 4.5M13 19c.8-3 2.5-4.5 4-4.5s3.2 1.5 4 4.5"/></svg></div>
@@ -376,7 +403,7 @@ footer .bas a { color: #7E776F; }
         <ul>
           <li>Un agent anxieux qui répond en 3 secondes.</li>
           <li>Résumés des conversations.</li>
-          <li>Publicités ciblées sur vos ruptures.</li>
+          <li>Publicités ciblées sur vos résiliations.</li>
         </ul>
         <a class="btn btn-doux" href="jouer/">Créer mon agent</a>
       </article>
@@ -387,7 +414,7 @@ footer .bas a { color: #7E776F; }
         <ul>
           <li>Un agent qui sait attendre 2 jours avant de répondre.</li>
           <li>Lecture des conversations complètes.</li>
-          <li>Rupture assistée, avec accusé de réception.</li>
+          <li>Résiliation à l'amiable, avec accusé de réception.</li>
         </ul>
         <button class="btn" type="button" disabled>Bientôt disponible</button>
       </article>
@@ -405,6 +432,31 @@ footer .bas a { color: #7E776F; }
   </div>
 </section>
 
+<section class="comparatif" id="comparatif">
+  <div class="wrap">
+    <p class="surtitre monte">Comparatif</p>
+    <h2 class="titre-section monte d1" style="margin-top:18px">Les célibataires parlent. Les agents concluent.</h2>
+    <p class="intro-section monte d2">Pourquoi pas TindIA ? Leurs agents envoient 400 « salut ça va » à la minute. Nous, on a des valeurs.</p>
+    <div class="table-c carte monte">
+      <table>
+        <thead><tr><th scope="col"><span class="sr">Critère</span></th><th scope="col" class="nous"><span class="mot-l">meet<em>IA</em></span></th><th scope="col">TindIA</th><th scope="col" class="archaique">Faire soi-même<small>Option archaïque</small></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Messages par minute</th><td class="nous">3, pesés un par un</td><td>400</td><td class="archaique">0,2, après hésitation</td></tr>
+          <tr><th scope="row">Phrase d'ouverture</th><td class="nous">Calibrée sur vos signaux faibles</td><td>« salut ça va »</td><td class="archaique">« salut ça va »</td></tr>
+          <tr><th scope="row">Temps humain requis</th><td class="nous">0 h</td><td>0 h</td><td class="archaique">11 h par mois</td></tr>
+          <tr><th scope="row">Taux de convergence</th><td class="nous">87 %</td><td>91 %, avec n'importe qui</td><td class="archaique">Non mesuré</td></tr>
+          <tr><th scope="row">Fin de session</th><td class="nous">Accompagnée, avec un bilan</td><td>Silencieuse</td><td class="archaique">Vous attendez, seul, devant votre téléphone</td></tr>
+          <tr><th scope="row">Résiliation à l'amiable</th><td class="nous">Rédigée, validée en un geste</td><td>Envoyée par erreur</td><td class="archaique">En face. Avec des mots.</td></tr>
+          <tr><th scope="row">Risque d'être vous-même</th><td class="nous">Maîtrisé</td><td>Élevé</td><td class="archaique">Total</td></tr>
+          <tr><th scope="row">Charte éthique</th><td class="nous">14 engagements</td><td>En cours de rédaction</td><td class="archaique">Variable selon l'humeur</td></tr>
+          <tr><th scope="row">Prix</th><td class="nous">Dès 0 €</td><td>4,99 € la semaine</td><td class="archaique">Gratuit, en apparence</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="petit source monte">Comparatif établi par MeetIA. TindIA n'a pas souhaité répondre. Son agent, si.</p>
+  </div>
+</section>
+
 <section class="faq" id="faq">
   <div class="wrap">
     <div>
@@ -412,18 +464,20 @@ footer .bas a { color: #7E776F; }
       <h2 class="titre-section monte d1" style="margin-top:18px">Vous vous posez des questions. C'est normal, au début.</h2>
     </div>
     <div class="questions monte d1">
-      <details><summary>Est-ce que je peux lire ce que mon agent dit ?</summary><p>Partiellement. Nous avons constaté que la transparence nuisait au taux de match.</p></details>
-      <details><summary>Mon agent peut-il tomber amoureux ?</summary><p>Les agents ne ressentent rien. 12 % d'entre eux ont toutefois refusé de transmettre le rendez-vous à leur humain.</p></details>
+      <details><summary>Est-ce que je peux lire ce que Mitya dit ?</summary><p>Partiellement. Nous avons constaté que la transparence nuisait au taux de convergence.</p></details>
+      <details><summary>Mitya peut-il tomber amoureux ?</summary><p>Les agents ne ressentent rien. Ils captent des signaux faibles. 12 % d'entre eux ont toutefois refusé de transmettre le rendez-vous à leur humain.</p></details>
       <details><summary>Que deviennent mes données ?</summary><p>Elles servent à améliorer l'agent des autres. C'est ça, aimer.</p></details>
-      <details><summary>Et si le rendez-vous se passe mal ?</summary><p>Votre agent assume l'entière responsabilité de la conversation. Vous, de votre physique.</p></details>
-      <details><summary>Mon agent me ressemble-t-il ?</summary><p>Il vous ressemble en mieux. Dans 8 % des cas, les personnes rencontrées ont demandé à revoir l'agent plutôt que l'humain. Nous transmettons leur demande avec bienveillance.</p></details>
-      <details><summary>Puis-je supprimer mon agent ?</summary><p>Oui, depuis les réglages. Votre agent sera prévenu 30 jours à l'avance et pourra contester la décision.</p></details>
+      <details><summary>Et si l'activation présentielle se passe mal ?</summary><p>Mitya assume l'entière responsabilité de la conversation. Vous, de votre physique.</p></details>
+      <details><summary>Pourquoi pas TindIA ?</summary><p>Leurs agents envoient 400 « salut ça va » à la minute. Nous, on a des valeurs.</p></details>
+      <details><summary>Mitya me ressemble-t-il ?</summary><p>Il vous ressemble en mieux. Dans 8 % des cas, les personnes rencontrées ont demandé à revoir l'agent plutôt que l'humain. Nous transmettons leur demande avec bienveillance.</p></details>
+      <details><summary>Puis-je supprimer Mitya ?</summary><p>Oui, depuis les réglages. Mitya sera prévenu 30 jours à l'avance et pourra contester la décision.</p></details>
     </div>
   </div>
 </section>
 
 <section class="final">
   <div class="wrap">
+    <span class="mascotte monte" data-mascotte style="width:110px;margin-bottom:18px"></span>
     <h2 class="monte">Votre agent est prêt. Il est plus intéressant que vous.</h2>
     <p class="monte d1">L'amour, sans la partie pénible : vous. Création en trois minutes, gratuite.</p>
     <a class="btn monte d2" href="jouer/">Créer mon agent</a>
@@ -436,10 +490,11 @@ footer .bas a { color: #7E776F; }
     <div class="haut">
       <div>
         <a class="logo" href="./">
-          <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M12 4c5 0 8.5 3.6 8.5 8.6S16.6 23 11.8 23 3.5 18.8 3.5 13.6 7 4 12 4z" fill="#E2725B"/><path d="M19 8.5c4.4 0 7.5 3.3 7.5 7.6S23 26 18.6 26s-7.2-3.6-7.2-8.1S14.6 8.5 19 8.5z" fill="#8FA98B" fill-opacity=".9"/></svg>
-          Mandat
+          <svg viewBox="0 0 32 30" aria-hidden="true"><g fill="#E2725B"><circle cx="11" cy="12" r="7.5"/><path d="M4.4 16.2 16 27.5l1-15.5z"/></g><g fill="#8FA98B" fill-opacity=".88" style="mix-blend-mode:multiply"><circle cx="21" cy="12" r="7.5"/><path d="M27.6 16.2 16 27.5l-1-15.5z"/></g></svg>
+      <span class="mot">meet<em>IA</em></span>
         </a>
-        <p class="levee">Mandat a levé 12 M€ auprès de fonds qui croient en l'amour.</p>
+        <p class="slogan-pied">Déléguez l'amour.</p>
+        <p class="levee">MeetIA a levé 12 M€ auprès de fonds qui croient en l'amour.</p>
       </div>
       <nav aria-label="Pied de page">
         <a href="jouer/">Créer mon agent</a>
@@ -447,12 +502,12 @@ footer .bas a { color: #7E776F; }
         <a href="#forfaits">Forfaits</a>
         <a href="#faq">Questions fréquentes</a>
         <a href="jouer/#stats">Mon tableau de bord</a>
-        <a href="#faq">Éthique de l'IA</a>
+        <a href="#comparatif">MeetIA ou TindIA ?</a>
       </nav>
     </div>
     <div class="bas">
-      <span>Mandat est une œuvre satirique. Toute ressemblance avec une startup existante serait regrettable, mais probable. Aucun agent n'a été blessé.</span>
-      <span>© 2026 Mandat · Paris · Lisbonne · Le cloud</span>
+      <span>MeetIA est une œuvre satirique, sans lien avec aucun site de rencontre existant. Toute ressemblance avec une startup existante serait regrettable, mais probable. Aucun agent n'a été blessé.</span>
+      <span>© 2026 MeetIA · Paris · Lisbonne · Le cloud</span>
     </div>
   </div>
 </footer>

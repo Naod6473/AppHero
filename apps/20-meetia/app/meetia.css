@@ -59,3 +59,20 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Logo */
+.logo .mot { font: 600 23px/1 var(--sans); letter-spacing: -.04em; }
+.logo .mot em { font: 400 italic 25px/1 var(--serif); color: var(--terra); letter-spacing: -.01em; margin-left: 1px; }
+
+/* Mascotte */
+.mascotte { display: inline-block; width: 120px; aspect-ratio: 120 / 110; }
+.mascotte svg { width: 100%; height: 100%; overflow: visible; }
+.mascotte .m-corps { animation: m-flotte 4.5s ease-in-out infinite; transform-origin: 60px 90px; }
+.mascotte .m-ombre { animation: m-ombre 4.5s ease-in-out infinite; transform-origin: 62px 104px; }
+.mascotte .m-yeux { transition: transform .35s cubic-bezier(.2, .7, .3, 1); }
+.mascotte .m-cligne { animation: m-cligne 5.2s infinite; transform-origin: 60px 46px; }
+@keyframes m-flotte { 50% { transform: translateY(-4px) rotate(-1.5deg); } }
+@keyframes m-ombre { 50% { transform: scaleX(.86); opacity: .05; } }
+@keyframes m-cligne { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.mascotte.parle .m-corps { animation: m-parle .5s ease-in-out infinite; }
+@keyframes m-parle { 50% { transform: translateY(-2px) scale(1.02, .98); } }

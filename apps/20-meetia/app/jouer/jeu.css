@@ -1,4 +1,4 @@
-/* Mandat, l'app : mobile d'abord. */
+/* MeetIA, l'app : mobile d'abord. */
 html, body { height: 100%; }
 body { background: var(--creme-2); }
 .app { position: relative; max-width: 480px; min-height: 100%; margin: 0 auto; background: var(--creme); display: flex; flex-direction: column; }
