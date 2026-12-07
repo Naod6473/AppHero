@@ -181,6 +181,18 @@ section { padding: 96px 0; }
 @media (max-width: 900px) { .faq .wrap { grid-template-columns: 1fr; gap: 24px; } }
 
 /* Appel final */
+.campagne { background: #121214; color: #fff; }
+.campagne .wrap { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 64px; align-items: center; }
+.campagne .cp-video { position: relative; border-radius: 34px; overflow: hidden; aspect-ratio: 9 / 16; background: #000; box-shadow: 0 40px 90px rgba(249,65,93,.25); border: 8px solid #26262B; }
+.campagne video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.campagne .cp-son { position: absolute; right: 14px; bottom: 14px; border: 0; border-radius: 999px; padding: 10px 16px; background: rgba(255,255,255,.92); color: #121214; font: 700 13px/1 var(--sans); cursor: pointer; }
+.campagne .titre { color: #fff; }
+.campagne .intro { color: rgba(255,255,255,.75); }
+.campagne .cp-chiffres { list-style: none; padding: 0; margin: 28px 0 0; display: flex; gap: 34px; flex-wrap: wrap; }
+.campagne .cp-chiffres b { display: block; font: 400 64px/1 var(--serif); color: var(--signal); }
+.campagne .cp-chiffres span { font: 600 14px/1.4 var(--sans); color: rgba(255,255,255,.7); }
+.campagne .cp-note { margin-top: 26px; font: 500 12.5px/1.5 var(--sans); color: rgba(255,255,255,.45); }
+@media (max-width: 800px) { .campagne .wrap { grid-template-columns: 1fr; gap: 34px; } .campagne .cp-video { max-width: 320px; margin: 0 auto; } }
 .carrieres .postes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 34px; }
 .carrieres .poste { padding: 22px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
 .carrieres .poste .tag { align-self: flex-start; padding: 5px 10px; border-radius: 999px; background: var(--signal-soft); color: var(--signal-pressed); font: 700 12px/1 var(--sans); }
@@ -221,6 +233,7 @@ footer .bas { display: flex; flex-wrap: wrap; justify-content: space-between; ga
     </a>
     <nav aria-label="Sections">
       <a class="lien" href="#comment">Comment ça marche</a>
+      <a class="lien" href="#campagne">Campagne</a>
       <a class="lien" href="#forfaits">Forfaits</a>
       <a class="lien" href="#comparatif">Comparatif</a>
       <a class="lien" href="#faq">Questions</a>
@@ -333,6 +346,22 @@ footer .bas { display: flex; flex-wrap: wrap; justify-content: space-between; ga
       <figure class="temoin monte d1"><div class="ph" data-ph="5"><b>Karim, <span>29</span></b></div><blockquote>« J'ai appris au rendez-vous que je faisais du trail. Je fais du trail maintenant. »</blockquote><small>Plein Pouvoirs</small></figure>
       <figure class="temoin monte d2"><div class="ph" data-ph="0"><b>Léa, <span>31</span></b></div><blockquote>« Mon agent a rompu pour moi pendant que je dormais. Il avait raison. »</blockquote><small>Agent Standard</small></figure>
       <figure class="temoin monte d3"><div class="ph" data-ph="9"><b>Julien, <span>41</span></b></div><blockquote>« Je n'ai jamais parlé à ma femme avant notre mariage. Ça marche. »</blockquote><small>Mode Couple</small></figure>
+    </div>
+  </div>
+</section>
+
+<section class="campagne" id="campagne">
+  <div class="wrap">
+    <div class="cp-video monte">
+      <video id="cp-v" src="media/campagne-0214.mp4" poster="media/campagne-0214.jpg" muted loop playsinline preload="metadata" aria-label="Spot publicitaire MeetIA « 02:14 »"></video>
+      <button class="cp-son" id="cp-son" type="button" aria-pressed="false">Activer le son</button>
+    </div>
+    <div class="cp-txt">
+      <span class="eyebrow monte">Notre nouvelle campagne</span>
+      <h2 class="titre monte d1">« 02:14 »</h2>
+      <p class="intro monte d2">Pendant que vous dormez, MeetIA construit votre couple. Un spot de 27 secondes, diffusé bientôt dans le métro, sur les écrans des abribus et, à titre expérimental, dans les rêves des abonnés Plein Pouvoirs.</p>
+      <ul class="cp-chiffres monte d2"><li><b>94 %</b><span>des spectateurs ont trouvé ça rassurant*</span></li><li><b>0</b><span>humain impliqué dans le tournage</span></li></ul>
+      <p class="cp-note monte d3">*Spectateurs : 412 agents MeetIA. Musique : « Easy Lemon », Kevin MacLeod (incompetech.com), CC BY 4.0.</p>
     </div>
   </div>
 </section>
@@ -536,6 +565,16 @@ footer .bas { display: flex; flex-wrap: wrap; justify-content: space-between; ga
     else if (!e.isIntersecting && actif) { actif = false; clearTimeout(t); }
   }, { threshold: .3 }).observe(fil);
 }
+</script>
+<script>
+(() => {
+  const v = document.getElementById("cp-v"), b = document.getElementById("cp-son");
+  if (!v) return;
+  const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduit && "IntersectionObserver" in window) new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: .4 }).observe(v);
+  else v.controls = true;
+  b.onclick = () => { v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); } b.textContent = v.muted ? "Activer le son" : "Couper le son"; b.setAttribute("aria-pressed", String(!v.muted)); };
+})();
 </script>
 </body>
 </html>
