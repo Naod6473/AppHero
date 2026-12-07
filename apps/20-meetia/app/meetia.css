@@ -1,0 +1,152 @@
+/* MeetIA : design system commun (landing + app). App de rencontre grand public, mode clair, photo d'abord. */
+@font-face { font-family: "Jakarta"; font-weight: 500; font-display: swap; src: url("fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Jakarta"; font-weight: 600; font-display: swap; src: url("fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Jakarta"; font-weight: 700; font-display: swap; src: url("fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Jakarta"; font-weight: 800; font-display: swap; src: url("fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Instrument"; font-style: normal; font-display: swap; src: url("fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Instrument"; font-style: italic; font-display: swap; src: url("fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
+
+:root {
+  --paper: #FFF8F6;
+  --surface: #FFFFFF;
+  --surface-2: #F3EEEA;
+  --ink: #121214;
+  --ink-2: #6B6560;
+  --ink-3: #9A948F;
+  --line: #E8E2DC;
+  --signal: #F9415D;
+  --signal-pressed: #D92D4A;
+  --signal-soft: #FFE4E8;
+  --priority: #3B6CFF;
+  --visibility: #6E4BFF;
+  --gold: #D4A017;
+  --gold-soft: #F8E7B0;
+  --refuse: #2A2A2E;
+  --convergence: #0E9F6E;
+  --warning: #C9891A;
+  --grad: linear-gradient(115deg, #F9415D 0%, #F26B4A 100%);
+  --scrim: linear-gradient(180deg, rgba(18, 18, 20, 0) 45%, rgba(18, 18, 20, .72) 100%);
+  --ombre-carte: 0 12px 40px rgba(18, 18, 20, .14);
+  --ombre-btn: 0 6px 16px rgba(18, 18, 20, .12);
+  --ombre-douce: 0 1px 2px rgba(18, 18, 20, .05), 0 8px 24px rgba(18, 18, 20, .07);
+  --sans: "Jakarta", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Instrument", Georgia, "Times New Roman", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 500 16px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3 { margin: 0; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+p { margin: 0; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 10px; }
+.serif { font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; }
+
+/* Logo */
+.logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); }
+.logo svg { width: 28px; height: 28px; flex: none; }
+.logo .mot { font: 700 23px/1 var(--sans); letter-spacing: -.035em; }
+.logo .mot em { font: 400 italic 27px/1 var(--serif); color: var(--signal); letter-spacing: -.01em; margin-left: 1px; }
+
+/* Boutons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 0 26px; border: 0; border-radius: 999px; background: var(--signal); color: #fff; font: 700 16.5px/1 var(--sans); letter-spacing: .01em; text-decoration: none; cursor: pointer; transition: background .15s, transform .16s; }
+.btn:hover { background: var(--signal-pressed); }
+.btn:active { transform: scale(.97); }
+.btn[disabled] { background: var(--surface-2); color: var(--ink-3); cursor: not-allowed; transform: none; }
+.btn-grad { background: var(--grad); }
+.btn-grad:hover { background: var(--grad); filter: brightness(.95); }
+.btn-blanc { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.btn-blanc:hover { background: var(--surface-2); }
+.btn-noir { background: var(--ink); }
+.btn-noir:hover { background: #000; }
+.btn-or { background: var(--gold); color: var(--ink); }
+.btn-or:hover { background: #BF8F12; }
+.lien-discret { background: none; border: 0; padding: 8px; color: var(--ink-3); font: 600 13.5px/1.3 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+.petit { font-size: 12.5px; color: var(--ink-3); }
+
+/* Mascotte (Mitya) */
+.mascotte { display: inline-block; width: 120px; aspect-ratio: 120 / 110; }
+.mascotte svg { width: 100%; height: 100%; overflow: visible; }
+.mascotte .m-corps { animation: m-flotte 4.5s ease-in-out infinite; transform-origin: 60px 90px; }
+.mascotte .m-ombre { animation: m-ombre 4.5s ease-in-out infinite; transform-origin: 62px 104px; }
+.mascotte .m-yeux { transition: transform .35s cubic-bezier(.2, .7, .3, 1); }
+.mascotte .m-cligne { animation: m-cligne 5.2s infinite; transform-origin: 60px 46px; }
+@keyframes m-flotte { 50% { transform: translateY(-4px) rotate(-1.5deg); } }
+@keyframes m-ombre { 50% { transform: scaleX(.86); opacity: .05; } }
+@keyframes m-cligne { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.mascotte.parle .m-corps { animation: m-parle .5s ease-in-out infinite; }
+@keyframes m-parle { 50% { transform: translateY(-2px) scale(1.02, .98); } }
+
+/* Faux téléphone */
+.tel { position: relative; width: 320px; aspect-ratio: 390 / 844; border-radius: 46px; background: #0d0d0f; padding: 10px; box-shadow: 0 40px 80px -24px rgba(18, 18, 20, .45), inset 0 0 0 1.5px #2a2a2e; }
+.tel-ecran { position: relative; width: 100%; height: 100%; border-radius: 37px; overflow: hidden; background: var(--paper); }
+.tel-ecran::before { content: ""; position: absolute; z-index: 20; top: 9px; left: 50%; width: 92px; height: 26px; margin-left: -46px; border-radius: 20px; background: #0d0d0f; }
+
+/* Séquence de swipe automatique */
+.rafale { position: absolute; inset: 0; overflow: hidden; background: var(--paper); user-select: none; }
+.rafale canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rafale .r-compteur { position: absolute; z-index: 3; left: 50%; top: 9%; transform: translateX(-50%); padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .94); box-shadow: var(--ombre-btn); font: 700 12.5px/1 var(--sans); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rafale .r-compteur b { color: var(--signal); }
+.rafale .r-texte { position: absolute; z-index: 3; left: 6%; right: 6%; bottom: 15%; min-height: 3.2em; text-align: center; font: 600 12.5px/1.4 var(--sans); color: var(--ink); text-shadow: 0 1px 0 rgba(255, 255, 255, .8); }
+.rafale .r-gamepad { position: absolute; z-index: 2; left: 0; right: 0; bottom: 4.5%; display: flex; justify-content: center; align-items: center; gap: 14px; }
+.rafale .r-gamepad span { width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: var(--ombre-btn); display: grid; place-items: center; }
+.rafale .r-gamepad span.g { width: 50px; height: 50px; }
+.rafale .r-gamepad svg { width: 20px; height: 20px; }
+.rafale .r-totaux { position: absolute; z-index: 4; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 9%; background: var(--paper); opacity: 0; transition: opacity .25s; pointer-events: none; }
+.rafale .r-totaux.on { opacity: 1; }
+.rafale .r-totaux p { font: 600 14px/1.25 var(--sans); color: var(--ink-2); margin: 6px 0; }
+.rafale .r-totaux b { display: inline-block; min-width: 2.4em; font: 400 38px/1 var(--serif); color: var(--ink); letter-spacing: -.02em; margin-right: 6px; vertical-align: -4px; }
+.rafale .r-totaux p.fin { margin-top: 22px; font-size: 13px; line-height: 1.45; font-weight: 500; }
+.rafale .r-son { position: absolute; z-index: 6; right: 12px; top: 46px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .92); box-shadow: var(--ombre-btn); display: grid; place-items: center; cursor: pointer; }
+.rafale .r-son svg { width: 17px; height: 17px; }
+
+/* Écran « C'est une convergence. » */
+.convergence { position: absolute; z-index: 8; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 30px 24px; text-align: center; color: #fff; background: radial-gradient(120% 80% at 50% 30%, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 60%), var(--grad); animation: cv-fondu .2s ease-out both; overflow: hidden; }
+@keyframes cv-fondu { from { opacity: 0; } }
+.convergence .duo-av { position: relative; display: flex; justify-content: center; height: 132px; margin-bottom: 28px; }
+.convergence .duo-av .av { width: 112px; height: 132px; border-radius: 16px; border: 3px solid #fff; box-shadow: 0 14px 30px rgba(0, 0, 0, .2); background-size: cover; }
+.convergence .duo-av .av:first-child { transform: rotate(-8deg); animation: cv-g .4s ease-out both; }
+.convergence .duo-av .av:last-child { margin-left: -18px; transform: rotate(7deg); animation: cv-d .4s ease-out both; }
+@keyframes cv-g { from { transform: translateX(-70px) rotate(-14deg); opacity: 0; } }
+@keyframes cv-d { from { transform: translateX(70px) rotate(14deg); opacity: 0; } }
+.convergence h2 { font: 400 italic clamp(40px, 13vw, 52px)/1 var(--serif); letter-spacing: -.02em; animation: cv-titre .35s .3s ease-out both; }
+@keyframes cv-titre { from { opacity: 0; transform: scale(.96); } }
+.convergence p { margin-top: 14px; font: 600 15px/1.45 var(--sans); max-width: 30ch; opacity: .95; animation: cv-titre .3s .45s ease-out both; }
+.convergence .actions { margin-top: 30px; display: grid; gap: 6px; width: 100%; max-width: 300px; animation: cv-titre .3s .6s ease-out both; }
+.convergence .btn { background: #fff; color: var(--ink); }
+.convergence .lien-discret { color: rgba(255, 255, 255, .85); }
+.convergence i.pt { position: absolute; width: 7px; height: 7px; border-radius: 50%; opacity: 0; animation: pt-tombe 1.8s ease-in forwards; }
+@keyframes pt-tombe { 0% { opacity: 0; transform: translateY(-20px); } 15% { opacity: .9; } 100% { opacity: 0; transform: translateY(260px) rotate(200deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .convergence i.pt { display: none; }
+}
+
+/* Bannière cookies (satirique) */
+.cookies { position: fixed; z-index: 80; left: 16px; bottom: 16px; width: min(420px, calc(100% - 32px)); padding: 18px 18px 12px; border-radius: 22px; background: var(--surface); box-shadow: 0 18px 50px rgba(18, 18, 20, .22); border: 1px solid var(--line); font: 500 14px/1.45 var(--sans); color: var(--ink); animation: ck-in .4s cubic-bezier(.2, .9, .3, 1.1) both; transition: opacity .4s, transform .4s; }
+.cookies.dans-app { position: absolute; left: 10px; right: 10px; bottom: 74px; width: auto; }
+.cookies.sort { opacity: 0; transform: translateY(16px); }
+.cookies .ck-t { margin: 0; font-weight: 800; font-size: 15px; }
+.cookies .ck-s { margin: 4px 0 12px; color: var(--ink-2); font-size: 13px; }
+.cookies .ck-b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cookies .ck-b .btn { min-height: 44px; font-size: 14px; padding: 0 12px; }
+.cookies .ck-perso { display: block; margin: 8px auto 0; border: 0; background: none; color: var(--ink-3); font: 600 12.5px var(--sans); text-decoration: underline; cursor: pointer; }
+.cookies .ck-detail { display: grid; gap: 6px; margin: 0 0 12px; }
+.cookies .ck-detail label { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: var(--surface-2); font-size: 12px; color: var(--ink-2); }
+.cookies .ck-detail b { display: block; color: var(--ink); font-size: 13px; }
+.cookies .ck-detail input { width: 18px; height: 18px; accent-color: var(--signal); }
+@keyframes ck-in { from { opacity: 0; transform: translateY(20px); } }
+@media (prefers-reduced-motion: reduce) { .cookies { animation: none; transition: none; } }
+/* Choix de la langue */
+.langues { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(18, 18, 20, .06); }
+.langues a { padding: 5px 9px; border-radius: 999px; font: 700 12px/1 var(--sans); letter-spacing: .04em; color: var(--ink-3, #6b6b70); text-decoration: none; }
+.langues a[aria-current="true"] { background: #fff; color: var(--ink, #121214); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+footer .langues { background: rgba(255, 255, 255, .1); align-self: flex-start; margin-top: 6px; }
+footer .langues a { color: rgba(255, 255, 255, .7); }
+footer .langues a[aria-current="true"] { background: #fff; color: #121214; }
+@media (max-width: 640px) { .barre .langues { display: none; } }

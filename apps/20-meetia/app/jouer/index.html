@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MeetIA</title>
+<meta name="description" content="Créez votre agent. Mitya s'occupe du reste.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="../../media/favicon.png">
+<link rel="apple-touch-icon" href="../../media/apple-touch-icon.png">
+<link rel="preload" href="../fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../meetia.css">
+<link rel="stylesheet" href="jeu.css">
+<script>try{if(!localStorage.getItem("meetia.lang")){var l=(navigator.language||"").slice(0,2).toLowerCase();if(l==="en"||l==="es")location.replace("../"+l+"/jouer/"+location.hash)}}catch(e){}</script>
+</head>
+<body>
+<div class="cadre">
+  <div class="app" id="app">
+    <div class="statut" aria-hidden="true"><span>21:07</span><i></i></div>
+    <header class="haut" id="haut"></header>
+    <main id="ecran" class="ecran" tabindex="-1"></main>
+    <nav class="onglets" id="onglets" aria-label="Navigation" hidden>
+      <a href="#decouvrir" data-o="decouvrir"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 9.5c0-1.4 1.1-2.3 3-2.3s3 .9 3 2.3c0 2.2-3 4.3-3 4.3s-3-2.1-3-4.3z"/></svg>Découvrir</a>
+      <a href="#signaux" data-o="signaux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-8.9-8.6C1.7 8.2 3.6 4.6 7.1 4.6c2 0 3.3 1.1 4.9 2.8 1.6-1.7 2.9-2.8 4.9-2.8 3.5 0 5.4 3.6 4 6.8C19 15.7 12 20 12 20z"/></svg><span class="bdg">12</span>Signaux</a>
+      <a href="#messages" data-o="messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c4.7 0 8 2.9 8 6.8s-3.3 6.7-8 6.7c-1 0-1.9-.1-2.8-.4L5 19l1-3.2C4.8 14.5 4 12.8 4 10.8 4 6.9 7.3 4 12 4z"/></svg><span class="bdg">1</span>Messages</a>
+      <a href="#agent" data-o="agent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c4.7 0 8 2.9 8 6.8s-3.3 6.7-8 6.7c-1 0-1.9-.1-2.8-.4L5 18.5l1-3.2C4.8 14 4 12.3 4 10.3c0-3.9 3.3-6.8 8-6.8z"/><circle cx="9.6" cy="10.3" r=".8" fill="currentColor"/><circle cx="14.4" cy="10.3" r=".8" fill="currentColor"/></svg>Agent</a>
+    </nav>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+    <div class="voile" id="voile" hidden></div>
+  </div>
+</div>
+<script src="../mascotte.js"></script>
+<script src="../rafale.js"></script>
+<script src="donnees.js"></script>
+<script src="jeu.js"></script>
+<script src="../cookies.js"></script>
+</body>
+</html>
