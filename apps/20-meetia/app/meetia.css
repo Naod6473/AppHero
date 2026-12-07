@@ -142,3 +142,11 @@ p { margin: 0; }
 .cookies .ck-detail input { width: 18px; height: 18px; accent-color: var(--signal); }
 @keyframes ck-in { from { opacity: 0; transform: translateY(20px); } }
 @media (prefers-reduced-motion: reduce) { .cookies { animation: none; transition: none; } }
+/* Choix de la langue */
+.langues { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(18, 18, 20, .06); }
+.langues a { padding: 5px 9px; border-radius: 999px; font: 700 12px/1 var(--sans); letter-spacing: .04em; color: var(--ink-3, #6b6b70); text-decoration: none; }
+.langues a[aria-current="true"] { background: #fff; color: var(--ink, #121214); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+footer .langues { background: rgba(255, 255, 255, .1); align-self: flex-start; margin-top: 6px; }
+footer .langues a { color: rgba(255, 255, 255, .7); }
+footer .langues a[aria-current="true"] { background: #fff; color: #121214; }
+@media (max-width: 640px) { .barre .langues { display: none; } }
