@@ -1,6 +1,6 @@
 # 21 · Otocut
 
-> Glisse un son, les silences font le reste : tes bruitages découpés en fichiers séparés, ou ton audio sans les blancs.
+> Glisse un son, on le débarrasse de ses silences : tes bruitages découpés en fichiers séparés, ou ton audio sans les blancs.
 
 Jour 21/30 du défi [Apphéro](https://apphero.cloud), sortie le mardi 8 décembre 2026 à 18 h. Défi : « Idée perso ».
 
