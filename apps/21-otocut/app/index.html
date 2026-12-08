@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Otocut · le découpeur de sons</title>
+<meta name="description" content="Glisse un son : Otocut repère chaque silence, découpe tes bruitages en fichiers séparés ou enlève les blancs. Tout reste sur ton appareil.">
+<meta name="theme-color" content="#0b0d16">
+<link rel="icon" href="../media/favicon.png">
+<link rel="apple-touch-icon" href="../media/apple-touch-icon.png">
+<style>
+@font-face{font-family:Inter;font-weight:100 900;src:url(inter-latin.woff2) format("woff2");font-display:swap}
+:root{
+  --accent:#22d3ee;--accent-2:#8b5cf6;--accent-soft:rgba(34,211,238,.13);--accent-line:rgba(34,211,238,.35);
+  --bg:#0b0d16;--bg-2:#0f1220;--panel:#141829;--panel-2:#1a1f33;--field:#1f2439;
+  --border:#252b44;--border-2:#323a58;--text:#e9ecf2;--text-2:#c3c9d6;--muted:#8b93a3;--faint:#5d6575;
+  --ok:#3ccf9a;--gold:#fbbf24;--danger:#ff6b6b;--sil:#3a4160;
+  --grad:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(139,92,246,.16),transparent 60%),radial-gradient(800px 500px at 0% 0%,rgba(34,211,238,.10),transparent 60%);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 18px 60px}
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+header.top img{width:40px;height:40px;border-radius:10px}
+header.top b{font-size:20px;letter-spacing:-.02em}
+header.top span{color:var(--muted);font-size:14px}
+header.top .sp{flex:1}
+.chip{border:1px solid var(--border-2);background:var(--panel);border-radius:999px;padding:7px 14px;font-size:14px;color:var(--text-2);text-decoration:none}
+.chip:hover{border-color:var(--accent-line);color:var(--text)}
+
+/* Dépôt */
+.drop{border:2px dashed var(--border-2);border-radius:20px;background:rgba(20,24,41,.6);padding:56px 22px;text-align:center;transition:.2s}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.03em;line-height:1.08;margin:0 0 12px}
+.drop h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.drop p{color:var(--text-2);margin:0 auto 26px;max-width:560px;font-size:17px;line-height:1.5}
+.btn{border:0;border-radius:12px;padding:13px 20px;font-weight:700;font-size:16px;background:var(--grad);color:#07111a;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--panel-2);color:var(--text);border:1px solid var(--border-2);font-weight:600}
+.btn.ghost:hover{border-color:var(--accent-line)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.badges{margin-top:24px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.badges span{font-size:13px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:5px 11px}
+.badges span::before{content:"✓ ";color:var(--ok)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.steps div{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px}
+.steps b{display:block;margin-bottom:4px}
+.steps small{color:var(--muted);font-size:14px;line-height:1.45}
+.steps i{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:800;margin-right:8px;font-size:14px}
+
+/* Studio */
+.studio{display:none}
+.studio.on{display:block}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bar .name{font-weight:700;font-size:17px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .meta{color:var(--muted);font-size:14px}
+.bar .sp{flex:1}
+.modes{display:inline-flex;background:var(--panel);border:1px solid var(--border-2);border-radius:12px;padding:4px;gap:4px}
+.modes button{border:0;background:transparent;padding:9px 14px;border-radius:9px;font-weight:600;color:var(--muted);font-size:15px}
+.modes button[aria-pressed="true"]{background:var(--panel-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--accent-line)}
+.wave{position:relative;background:linear-gradient(180deg,#111216,#0d0e11);border:1px solid var(--border);border-radius:16px;overflow:hidden;touch-action:none}
+.wave canvas{display:block;width:100%;height:190px;cursor:pointer}
+.legend{display:flex;gap:16px;color:var(--muted);font-size:13px;margin:8px 2px 0;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.legend .k1{background:var(--accent)}
+.legend .k2{background:repeating-linear-gradient(135deg,#3a4160 0 3px,transparent 3px 6px);border:1px solid #3a4160}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:14px;margin-top:14px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px}
+.panel h2{font-size:15px;margin:0 0 12px;letter-spacing:.01em;color:var(--text-2)}
+.field{margin-bottom:14px}
+.field label{display:flex;justify-content:space-between;font-size:14px;color:var(--text-2);margin-bottom:6px}
+.field label output{color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
+.field small{display:block;color:var(--faint);font-size:12.5px;margin-top:4px;line-height:1.4}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.auto{border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:2px 9px;font-size:12.5px;font-weight:700;margin-left:8px}
+.txt{width:100%;background:var(--field);border:1px solid var(--border-2);border-radius:10px;padding:9px 11px}
+.txt:focus,.snd input:focus{outline:2px solid var(--accent-line);outline-offset:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted);font-size:13px}
+.stat.hi b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.list{display:flex;flex-direction:column;gap:6px;max-height:430px;overflow:auto;padding-right:2px}
+.snd{display:grid;grid-template-columns:34px 1fr auto 34px;gap:8px;align-items:center;background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:6px 8px}
+.snd.playing{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-line)}
+.snd input{background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 8px;min-width:0;width:100%}
+.snd input:hover{border-color:var(--border-2)}
+.snd .d{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.ico{width:34px;height:34px;border-radius:9px;border:1px solid var(--border-2);background:var(--field);display:grid;place-items:center;padding:0}
+.ico:hover{border-color:var(--accent-line)}
+.ico svg{width:16px;height:16px}
+.ico.del:hover{border-color:var(--danger);color:var(--danger)}
+.empty{color:var(--muted);text-align:center;padding:28px 10px;font-size:15px}
+.export{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.export .sp{flex:1}
+.hint{color:var(--faint);font-size:13px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:var(--panel-2);border:1px solid var(--border-2);border-radius:12px;padding:11px 16px;transition:.25s;z-index:9;box-shadow:0 10px 40px rgba(0,0,0,.45);font-size:15px;max-width:92vw}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.busy{position:fixed;inset:0;background:rgba(5,6,8,.6);display:none;place-items:center;z-index:8}
+.busy.on{display:grid}
+.busy div{background:var(--panel);border:1px solid var(--border-2);border-radius:16px;padding:20px 26px;font-weight:600}
+.foot{margin-top:28px;color:var(--faint);font-size:13px;text-align:center}
+.foot a{color:var(--muted)}
+.blank-only,.sep-only{display:none}
+body[data-mode="sep"] .sep-only{display:block}
+body[data-mode="blank"] .blank-only{display:block}
+body[data-mode="sep"] .export .sep-only,body[data-mode="blank"] .export .blank-only{display:inline-flex}
+@media (max-width:820px){
+  .grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:1fr}
+  .wave canvas{height:150px}
+  .bar .name{max-width:60vw}
+  header.top span{display:none}
+}
+</style>
+</head>
+<body data-mode="sep">
+<div class="wrap">
+  <header class="top">
+    <img src="../logo.png" alt="">
+    <div><b>Otocut</b> <span>· le découpeur de sons</span></div>
+    <div class="sp"></div>
+    <a class="chip" href="../">Apphéro · app 21</a>
+  </header>
+
+  <section class="drop" id="drop">
+    <h1>Glisse un son.<br><em>Les silences font le reste.</em></h1>
+    <p>Une piste de bruitages devient une série de sons séparés et nommés. Un podcast ou une vidéo perd ses blancs. Tu écoutes, tu ajustes, tu télécharges.</p>
+    <div class="row">
+      <button class="btn" id="pick">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Choisir un fichier</button>
+      <button class="btn ghost" id="demo">Essayer avec un pack démo</button>
+    </div>
+    <input type="file" id="file" accept="audio/*,video/*,.wav,.mp3,.ogg,.flac,.m4a,.mp4,.mov,.webm" hidden>
+    <div class="badges"><span>Gratuit</span><span>Sans inscription</span><span>Sans envoi</span></div>
+  </section>
+  <div class="steps" id="steps">
+    <div><b><i>1</i>Glisse</b><small>Un fichier audio ou vidéo : WAV, MP3, OGG, FLAC, M4A, MP4…</small></div>
+    <div><b><i>2</i>Ajuste</b><small>Le seuil se règle tout seul. Un clic sur un son pour l'écouter.</small></div>
+    <div><b><i>3</i>Télécharge</b><small>Un .zip de sons séparés, ou un seul fichier sans les blancs.</small></div>
+  </div>
+
+  <section class="studio" id="studio">
+    <div class="bar">
+      <div class="name" id="fname"></div>
+      <div class="meta" id="fmeta"></div>
+      <div class="sp"></div>
+      <div class="modes" role="group" aria-label="Ce que tu veux">
+        <button type="button" data-mode="sep" aria-pressed="true">Sons séparés</button>
+        <button type="button" data-mode="blank" aria-pressed="false">Sans les blancs</button>
+      </div>
+      <button class="chip" id="other" type="button">Autre fichier</button>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="wave" id="wave"><canvas id="cv"></canvas></div>
+    <div class="legend"><span><i class="k1"></i>Gardé</span><span><i class="k2"></i>Silence retiré</span><span>Clic : écouter à cet endroit · Espace : lecture / pause</span></div>
+
+    <div class="grid">
+      <div class="panel">
+        <h2>Détection</h2>
+        <div class="field">
+          <label for="thr"><span>Seuil de silence <button class="auto" id="auto" type="button">Auto</button></span><output id="thrv"></output></label>
+          <input type="range" id="thr" min="-70" max="-10" step="1">
+          <small>En dessous, c'est du silence. Auto le règle d'après le bruit de fond.</small>
+        </div>
+        <div class="field">
+          <label for="gap"><span>Silence minimum</span><output id="gapv"></output></label>
+          <input type="range" id="gap" min="50" max="2000" step="10">
+          <small>Un blanc plus court ne coupe pas.</small>
+        </div>
+        <div class="field">
+          <label for="minl"><span>Son minimum</span><output id="minlv"></output></label>
+          <input type="range" id="minl" min="10" max="1000" step="5">
+          <small>Les petits clics plus courts sont ignorés.</small>
+        </div>
+        <div class="field">
+          <label for="pad"><span>Marge</span><output id="padv"></output></label>
+          <input type="range" id="pad" min="0" max="300" step="5">
+          <small>Un peu d'air gardé avant et après chaque passage.</small>
+        </div>
+        <div class="field sep-only">
+          <label for="title"><span>Nom des fichiers</span></label>
+          <input class="txt" id="title" type="text" maxlength="60" spellcheck="false">
+          <small>Numérotés tout seuls : <span id="ex"></span></small>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="sep-only" id="ltitle">Les sons</h2>
+        <h2 class="blank-only">Les passages gardés</h2>
+        <div class="list" id="list"></div>
+        <div class="export">
+          <button class="btn ghost" id="playall" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Tout écouter</span></button>
+          <div class="sp"></div>
+          <button class="btn sep-only" id="zip" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>Télécharger le .zip</button>
+          <button class="btn blank-only" id="wav" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>Télécharger le WAV</button>
+        </div>
+        <p class="hint sep-only" style="margin:10px 0 0">WAV 16 bits, un fichier par son, avec de petits fondus pour éviter les clics.</p>
+        <p class="hint blank-only" style="margin:10px 0 0">Un seul WAV, passages raccordés par un fondu de 10 ms. Pour une vidéo, seul le son est exporté.</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">Version simplifiée d'<a href="https://otocut.app">otocut.app</a>. Rien n'est envoyé : le son est décodé et découpé dans ton navigateur.</p>
+</div>
+<div class="busy" id="busy"><div id="busyt">Lecture du fichier…</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const S = { mode: "sep", buf: null, name: "", levels: null, hop: 0, segs: [], names: [], thr: -45, gap: 250, minl: 60, pad: 20, title: "son" };
+const PRESETS = { sep: { gap: 250, minl: 60, pad: 20 }, blank: { gap: 500, minl: 150, pad: 120 } };
+let ctx = null, src = null, playStart = 0, playFrom = 0, playUntil = 0, playIdx = -1, raf = 0, queue = null;
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 3200); }
+function busy(on, msg) { $("busy").classList.toggle("on", on); if (msg) $("busyt").textContent = msg; }
+function audio() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); return ctx; }
+const fmt = (s) => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60; return m ? `${m} min ${String(Math.round(r)).padStart(2, "0")} s` : (s < 10 ? r.toFixed(2).replace(".", ",") : Math.round(r)) + " s"; };
+const clock = (s) => { const m = Math.floor(s / 60), r = Math.floor(s % 60); return `${m}:${String(r).padStart(2, "0")}`; };
+const clock2 = (s) => { const m = Math.floor(s / 60), r = s - m * 60; return `${m}:${r.toFixed(1).padStart(4, "0").replace(".", ",")}`; };
+function sanitize(n) { return (n || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "_").slice(0, 60) || "son"; }
+
+/* ---------- Chargement ---------- */
+$("pick").onclick = () => $("file").click();
+$("other").onclick = () => { stop(); $("file").value = ""; $("file").click(); };
+$("file").onchange = (e) => { const f = e.target.files[0]; if (f) loadFile(f); };
+$("demo").onclick = async () => {
+  busy(true, "Chargement du pack démo…");
+  try { const r = await fetch("pack-demo.mp3"); await decode(await r.arrayBuffer(), "pack-demo.mp3"); }
+  catch (err) { busy(false); toast("Le pack démo n'a pas pu être chargé."); }
+};
+const drop = $("drop");
+["dragenter", "dragover"].forEach((ev) => document.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((ev) => document.addEventListener(ev, (e) => { e.preventDefault(); if (ev === "drop" || e.target === drop) drop.classList.remove("over"); }));
+document.addEventListener("drop", (e) => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) loadFile(f); });
+
+async function loadFile(f) {
+  if (f.size > 600 * 1024 * 1024) { toast("Fichier trop lourd pour le navigateur (600 Mo max)."); return; }
+  busy(true, "Lecture du fichier…");
+  try { await decode(await f.arrayBuffer(), f.name); }
+  catch (err) { busy(false); toast("Ce fichier ne se lit pas ici. Essaie un WAV, MP3, OGG ou MP4."); }
+}
+
+async function decode(ab, name) {
+  stop();
+  const buf = await audio().decodeAudioData(ab);
+  S.buf = buf; S.name = name;
+  S.title = sanitize(name.replace(/\.[^.]+$/, ""));
+  envelope();
+  S.thr = estimateThreshold();
+  // Un fichier long, c'est plutôt de la voix : on propose « Sans les blancs »
+  setMode(buf.duration > 90 ? "blank" : "sep", true);
+  $("title").value = S.title;
+  $("fname").textContent = name;
+  $("fmeta").textContent = `${clock(buf.duration)} · ${Math.round(buf.sampleRate / 100) / 10} kHz · ${buf.numberOfChannels === 1 ? "mono" : "stéréo"}`;
+  drop.style.display = "none"; $("steps").style.display = "none";
+  $("studio").classList.add("on");
+  busy(false);
+  detect();
+  draw();
+}
+
+/* ---------- Analyse (portage de autocut/core.py) ---------- */
+// Niveau RMS en dB par fenêtre de 10 ms, maximum des canaux
+function envelope() {
+  const b = S.buf, sr = b.sampleRate, hop = Math.max(1, Math.round(sr / 100)), n = Math.ceil(b.length / hop);
+  const ch = []; for (let c = 0; c < b.numberOfChannels; c++) ch.push(b.getChannelData(c));
+  const lv = new Float32Array(n), pk = new Float32Array(n);
+  for (let k = 0; k < n; k++) {
+    let sum = 0, peak = 0; const a = k * hop, z = Math.min(b.length, a + hop);
+    for (let i = a; i < z; i++) {
+      let m = 0; for (let c = 0; c < ch.length; c++) { const v = Math.abs(ch[c][i]); if (v > m) m = v; }
+      sum += m * m; if (m > peak) peak = m;
+    }
+    lv[k] = 20 * Math.log10(Math.max(Math.sqrt(sum / hop), 1e-10)); pk[k] = peak;
+  }
+  S.levels = lv; S.peaks = pk; S.hop = hop;
+}
+function percentile(arr, p) { const s = Float32Array.from(arr).sort(); const i = (s.length - 1) * p / 100, lo = Math.floor(i), hi = Math.ceil(i); return s[lo] + (s[hi] - s[lo]) * (i - lo); }
+function estimateThreshold() {
+  const floor = percentile(S.levels, 10), loud = percentile(S.levels, 99);
+  let t = Math.min(Math.max(floor + 12, -65), -15);
+  return Math.round(Math.min(t, loud - 10));
+}
+function detect() {
+  const b = S.buf, sr = b.sampleRate, hop = S.hop, lv = S.levels, total = b.length;
+  const regions = []; let s = -1;
+  for (let k = 0; k <= lv.length; k++) {
+    const loud = k < lv.length && lv[k] > S.thr;
+    if (loud && s < 0) s = k;
+    if (!loud && s >= 0) { regions.push([s, k]); s = -1; }
+  }
+  const minGap = Math.max(1, Math.ceil(S.gap / 1000 * sr / hop));
+  const merged = [];
+  for (const r of regions) { if (merged.length && r[0] - merged[merged.length - 1][1] < minGap) merged[merged.length - 1][1] = r[1]; else merged.push(r); }
+  const pad = Math.round(S.pad * sr / 1000), minLen = Math.round(S.minl * sr / 1000);
+  const old = S.segs, oldNames = S.names, segs = [];
+  for (const [a, z] of merged) { if ((z - a) * hop < minLen) continue; segs.push({ start: Math.max(0, a * hop - pad), end: Math.min(total, z * hop + pad) }); }
+  for (let i = 0; i + 1 < segs.length; i++) if (segs[i].end > segs[i + 1].start) { const mid = (segs[i].end + segs[i + 1].start) >> 1; segs[i].end = mid; segs[i + 1].start = mid; }
+  // Garde les noms tapés quand un son existe encore au même endroit
+  S.names = segs.map((g) => { const j = old.findIndex((o) => o.start < g.end && g.start < o.end); return j >= 0 ? oldNames[j] : ""; });
+  S.segs = segs;
+  render();
+}
+
+/* ---------- Réglages ---------- */
+function setMode(m, reset) {
+  S.mode = m; document.body.dataset.mode = m;
+  document.querySelectorAll(".modes button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === m));
+  if (reset) Object.assign(S, PRESETS[m]);
+  syncInputs();
+}
+document.querySelectorAll(".modes button").forEach((b) => b.onclick = () => { if (S.mode === b.dataset.mode) return; stop(); setMode(b.dataset.mode, true); detect(); draw(); });
+function syncInputs() {
+  $("thr").value = S.thr; $("gap").value = S.gap; $("minl").value = S.minl; $("pad").value = S.pad;
+  $("thrv").textContent = S.thr + " dB"; $("gapv").textContent = S.gap + " ms"; $("minlv").textContent = S.minl + " ms"; $("padv").textContent = S.pad + " ms";
+}
+for (const k of ["thr", "gap", "minl", "pad"]) $(k).oninput = (e) => { S[k] = +e.target.value; syncInputs(); detect(); draw(); };
+$("auto").onclick = () => { S.thr = estimateThreshold(); syncInputs(); detect(); draw(); toast(`Seuil réglé sur ${S.thr} dB d'après le bruit de fond.`); };
+$("title").oninput = (e) => { S.title = sanitize(e.target.value); renderList(); };
+
+function fileNames() {
+  const n = S.segs.length, d = Math.max(2, String(n).length), used = new Map();
+  const base = S.segs.map((_, i) => S.names[i] ? sanitize(S.names[i]) : `${S.title}_${String(i + 1).padStart(d, "0")}`);
+  // Noms en double numérotés (pas_01, pas_02)
+  const count = {}; base.forEach((b) => count[b] = (count[b] || 0) + 1);
+  return base.map((b) => { if (count[b] < 2) return b; const k = (used.get(b) || 0) + 1; used.set(b, k); return `${b}_${String(k).padStart(2, "0")}`; });
+}
+
+/* ---------- Affichage ---------- */
+function render() { renderStats(); renderList(); }
+function renderStats() {
+  const sr = S.buf.sampleRate, total = S.buf.duration;
+  const kept = S.segs.reduce((a, g) => a + g.end - g.start, 0) / sr;
+  const cut = total - kept;
+  const cards = S.mode === "sep"
+    ? [[S.segs.length, "Sons trouvés", 1], [fmt(kept), "De son utile"], [fmt(cut), "De silence jeté"], [S.segs.length ? fmt(kept / S.segs.length) : "–", "Durée moyenne"]]
+    : [[Math.round(cut / total * 100) + " %", "Plus court", 1], [fmt(cut), "Retiré"], [Math.max(0, S.segs.length - 1), "Coupes"], [clock(kept), "Nouvelle durée"]];
+  $("stats").innerHTML = cards.map(([v, l, hi]) => `<div class="stat${hi ? " hi" : ""}"><b>${v}</b><small>${l}</small></div>`).join("");
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+const DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function renderList() {
+  const sr = S.buf.sampleRate, names = fileNames(), list = $("list");
+  const d = Math.max(2, String(S.segs.length).length);
+  $("ex").textContent = `${S.title}_${"1".padStart(d, "0")}.wav, ${S.title}_${"2".padStart(d, "0")}.wav…`;
+  $("ltitle").textContent = `Les sons (${S.segs.length})`;
+  $("zip").disabled = $("wav").disabled = $("playall").disabled = !S.segs.length;
+  if (!S.segs.length) { list.innerHTML = `<div class="empty">Aucun son trouvé. Baisse le seuil ou clique sur Auto.</div>`; return; }
+  list.innerHTML = S.segs.map((g, i) => `<div class="snd${i === playIdx ? " playing" : ""}" data-i="${i}">
+    <button class="ico play" type="button" aria-label="Écouter">${i === playIdx ? PAUSE : PLAY}</button>
+    ${S.mode === "sep" ? `<input value="${esc(names[i])}" aria-label="Nom du son ${i + 1}" spellcheck="false">` : `<span>${clock2(g.start / sr)} → ${clock2(g.end / sr)}</span>`}
+    <span class="d">${fmt((g.end - g.start) / sr)}</span>
+    <button class="ico del" type="button" aria-label="Retirer">${DEL}</button></div>`).join("");
+}
+$("list").addEventListener("click", (e) => {
+  const row = e.target.closest(".snd"); if (!row) return; const i = +row.dataset.i;
+  if (e.target.closest(".play")) { if (playIdx === i) stop(); else playSeg(i); }
+  if (e.target.closest(".del")) { stop(); S.segs.splice(i, 1); S.names.splice(i, 1); render(); draw(); }
+});
+$("list").addEventListener("change", (e) => { const row = e.target.closest(".snd"); if (row && e.target.tagName === "INPUT") { S.names[+row.dataset.i] = e.target.value; renderList(); } });
+
+const cv = $("cv");
+function draw(head) {
+  if (!S.buf) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const len = S.buf.length, x = (smp) => smp / len * w;
+  // Silences hachurés
+  g.save(); g.fillStyle = "rgba(58,65,96,.22)"; g.fillRect(0, 0, w, h);
+  g.strokeStyle = "rgba(255,255,255,.06)"; g.lineWidth = 1; g.beginPath();
+  for (let k = -h; k < w; k += 7) { g.moveTo(k, h); g.lineTo(k + h, 0); } g.stroke(); g.restore();
+  // Passages gardés
+  for (let i = 0; i < S.segs.length; i++) {
+    const s = S.segs[i], a = x(s.start), b = x(s.end);
+    g.clearRect(a, 0, b - a, h);
+    g.fillStyle = i === playIdx ? "rgba(34,211,238,.20)" : "rgba(34,211,238,.08)"; g.fillRect(a, 0, b - a, h);
+    g.fillStyle = "rgba(34,211,238,.75)"; g.fillRect(a, 0, 1.5, h); g.fillRect(b - 1.5, 0, 1.5, h);
+    if (b - a > 18 && S.mode === "sep") { g.fillStyle = "rgba(255,255,255,.55)"; g.font = "600 11px Inter,system-ui"; g.fillText(String(i + 1), a + 4, 13); }
+  }
+  // Forme d'onde (crêtes par colonne)
+  const pk = S.peaks, per = pk.length / w, mid = h / 2, grd = g.createLinearGradient(0, 0, w, 0);
+  grd.addColorStop(0, "#22d3ee"); grd.addColorStop(1, "#8b5cf6");
+  let si = 0;
+  for (let px = 0; px < w; px++) {
+    let m = 0; const a = Math.floor(px * per), z = Math.max(a + 1, Math.floor((px + 1) * per));
+    for (let k = a; k < z && k < pk.length; k++) if (pk[k] > m) m = pk[k];
+    const smp = (px + .5) / w * len;
+    while (si < S.segs.length && S.segs[si].end < smp) si++;
+    const inSeg = si < S.segs.length && S.segs[si].start <= smp;
+    const hh = Math.max(1, Math.min(1, m) * (h / 2 - 16));
+    g.fillStyle = inSeg ? grd : "#3a4160";
+    g.fillRect(px, mid - hh, 1, hh * 2);
+  }
+  // Seuil
+  const thrA = Math.pow(10, S.thr / 20), ty = Math.min(1, thrA) * (h / 2 - 16);
+  g.setLineDash([4, 4]); g.strokeStyle = "rgba(251,191,36,.55)"; g.beginPath(); g.moveTo(0, mid - ty); g.lineTo(w, mid - ty); g.moveTo(0, mid + ty); g.lineTo(w, mid + ty); g.stroke(); g.setLineDash([]);
+  if (head != null) { g.fillStyle = "#fff"; g.fillRect(x(head) - 1, 0, 2, h); }
+}
+addEventListener("resize", () => draw());
+cv.addEventListener("pointerdown", (e) => {
+  if (!S.buf) return;
+  const r = cv.getBoundingClientRect(), smp = Math.floor((e.clientX - r.left) / r.width * S.buf.length);
+  const i = S.segs.findIndex((g) => g.start <= smp && smp < g.end);
+  if (i >= 0) playSeg(i, smp, true); else { const n = S.segs.findIndex((g) => g.start > smp); if (n >= 0) playSeg(n, null, true); }
+});
+addEventListener("keydown", (e) => {
+  if (e.code !== "Space" || !S.buf || /INPUT|BUTTON/.test(document.activeElement.tagName)) return;
+  e.preventDefault(); if (src) stop(); else playAll();
+});
+
+/* ---------- Écoute ---------- */
+function stop() {
+  queue = null;
+  if (src) { src.onended = null; try { src.stop(); } catch (_) {} src = null; }
+  cancelAnimationFrame(raf); if (playIdx >= 0) { playIdx = -1; if (S.buf) { renderList(); draw(); } }
+  $("playall").querySelector("span").textContent = "Tout écouter";
+}
+function playSeg(i, from, chain) {
+  if (src) { src.onended = null; try { src.stop(); } catch (_) {} }
+  const sr = S.buf.sampleRate, g = S.segs[i]; if (!g) return stop();
+  const a = from != null ? from : g.start;
+  const ac = audio(); src = ac.createBufferSource(); src.buffer = S.buf; src.connect(ac.destination);
+  src.start(0, a / sr, (g.end - a) / sr);
+  playStart = ac.currentTime; playFrom = a; playUntil = g.end; playIdx = i;
+  if (chain) queue = queue || { all: false };
+  src.onended = () => { src = null; if (queue && queue.all && i + 1 < S.segs.length) playSeg(i + 1, null); else stop(); };
+  renderList(); tick();
+  const row = $("list").querySelector(`[data-i="${i}"]`); if (row) row.scrollIntoView({ block: "nearest" });
+}
+function tick() { cancelAnimationFrame(raf); const f = () => { if (!src) return; const p = playFrom + (audio().currentTime - playStart) * S.buf.sampleRate; draw(Math.min(p, playUntil)); raf = requestAnimationFrame(f); }; f(); }
+function playAll() { if (!S.segs.length) return; queue = { all: true }; playSeg(0, null); queue = { all: true }; $("playall").querySelector("span").textContent = "Stop"; }
+$("playall").onclick = () => { if (src && queue && queue.all) stop(); else playAll(); };
+
+/* ---------- Export ---------- */
+// Morceau du son avec fondus d'entrée et de sortie (évite les clics)
+function clip(g, fadeMs) {
+  const b = S.buf, n = g.end - g.start, f = Math.min(Math.round(fadeMs * b.sampleRate / 1000), n >> 1), out = [];
+  for (let c = 0; c < b.numberOfChannels; c++) {
+    const d = b.getChannelData(c).slice(g.start, g.end);
+    for (let i = 0; i < f; i++) { const k = i / f; d[i] *= k; d[n - 1 - i] *= k; }
+    out.push(d);
+  }
+  return out;
+}
+function wav(chs, sr) {
+  const n = chs[0].length, nc = chs.length, bytes = n * nc * 2, v = new DataView(new ArrayBuffer(44 + bytes));
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + bytes, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, nc, true); v.setUint32(24, sr, true); v.setUint32(28, sr * nc * 2, true); v.setUint16(32, nc * 2, true); v.setUint16(34, 16, true);
+  w(36, "data"); v.setUint32(40, bytes, true);
+  let o = 44;
+  for (let i = 0; i < n; i++) for (let c = 0; c < nc; c++) { const s = Math.max(-1, Math.min(1, chs[c][i])); v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); o += 2; }
+  return new Uint8Array(v.buffer);
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xffffffff; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+// .zip sans compression (le WAV se compresse mal de toute façon)
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(12, 0x5988, true);
+    h.setUint32(14, crc, true); h.setUint32(18, f.data.length, true); h.setUint32(22, f.data.length, true); h.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(h.buffer), name, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x5988, true);
+    c.setUint32(16, crc, true); c.setUint32(20, f.data.length, true); c.setUint32(24, f.data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), name);
+    off += 30 + name.length + f.data.length;
+  }
+  const size = central.reduce((a, u) => a + u.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: "application/zip" });
+}
+function save(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+$("zip").onclick = () => {
+  busy(true, "Fabrication du .zip…");
+  setTimeout(() => {
+    const names = fileNames(), sr = S.buf.sampleRate;
+    const files = S.segs.map((g, i) => ({ name: `${names[i]}.wav`, data: wav(clip(g, 5), sr) }));
+    const csv = "nom;debut_s;fin_s;duree_s\n" + S.segs.map((g, i) => `${names[i]}.wav;${(g.start / sr).toFixed(3)};${(g.end / sr).toFixed(3)};${((g.end - g.start) / sr).toFixed(3)}`).join("\n") + "\n";
+    files.push({ name: "liste_sons.csv", data: new TextEncoder().encode(csv) });
+    save(zip(files), `${S.title}.zip`); busy(false);
+    toast(`${S.segs.length} sons dans ${S.title}.zip`);
+  }, 30);
+};
+$("wav").onclick = () => {
+  busy(true, "Fabrication du WAV…");
+  setTimeout(() => {
+    const b = S.buf, sr = b.sampleRate, x = Math.round(0.01 * sr);
+    const total = S.segs.reduce((a, g) => a + g.end - g.start, 0) - x * Math.max(0, S.segs.length - 1);
+    const out = []; for (let c = 0; c < b.numberOfChannels; c++) out.push(new Float32Array(Math.max(1, total)));
+    let pos = 0;
+    S.segs.forEach((g, i) => {
+      const parts = clip(g, 0), n = g.end - g.start, start = i ? pos - x : 0;
+      for (let c = 0; c < parts.length; c++) {
+        const d = parts[c], o = out[c];
+        for (let k = 0; k < n; k++) {
+          let v = d[k];
+          if (i && k < x) { const t = k / x; o[start + k] = o[start + k] * Math.cos(t * Math.PI / 2) + v * Math.sin(t * Math.PI / 2); continue; }
+          o[start + k] = v;
+        }
+      }
+      pos = start + n;
+    });
+    save(new Blob([wav(out, sr)], { type: "audio/wav" }), `${S.title}_sans_blancs.wav`); busy(false);
+    toast(`Fichier prêt : ${clock(total / sr)} au lieu de ${clock(b.duration)}.`);
+  }, 30);
+};
+</script>
+</body>
+</html>
