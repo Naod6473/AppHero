@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'usine à jeux Python · Apphéro</title>
+<meta name="description" content="Choisis un mini-jeu, règle-le : le code Python complet s'écrit sous tes yeux. Joue tout de suite dans la page, puis copie le fichier pour le lancer chez toi.">
+<meta name="theme-color" content="#ffd83d">
+<link rel="icon" href="../media/favicon.png">
+<link rel="preload" href="/plateau/fonts/bagel-fat-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Bagel Fat One";font-display:swap;src:url(/plateau/fonts/bagel-fat-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:500;font-display:swap;src:url(/plateau/fonts/rubik-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:700;font-display:swap;src:url(/plateau/fonts/rubik-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:400;font-display:swap;src:url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:600;font-display:swap;src:url(fonts/jetbrains-mono-latin-600-normal.woff2) format("woff2")}
+:root{--jaune:#ffd83d;--bleu:#306998;--nuit:#14161f;--ink:#15112b;--carte:#fff8e1;--rose:#ff3d9a;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:500 16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;background:#ffd83d;min-height:100vh}
+.rayons{position:fixed;left:50%;top:30%;width:300vmax;height:300vmax;margin:-150vmax 0 0 -150vmax;border-radius:50%;z-index:-1;
+ background:repeating-conic-gradient(#ffd83d 0deg 10deg,#ffc21a 10deg 20deg);animation:tourne 20s linear infinite;will-change:transform}
+.halo{position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 30%,#fff8e1aa 0,#fff8e122 30%,transparent 60%)}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+.haut{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.marque{font:400 22px/1 "Bagel Fat One",system-ui;text-decoration:none;background:var(--ink);color:var(--jaune);padding:8px 16px 6px;border-radius:99px}
+.retour{font-weight:700;color:var(--ink)}
+h1{font:400 clamp(36px,6vw,60px)/1.02 "Bagel Fat One",system-ui;margin:0;color:var(--bleu);text-shadow:3px 3px 0 var(--ink);text-wrap:balance}
+.sous{font-size:17px;max-width:62ch;margin:10px 0 0}
+.carts{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px;margin-top:22px}
+.cart{appearance:none;border:3px solid var(--ink);background:var(--carte);color:var(--ink);border-radius:12px 12px 6px 6px;padding:8px 6px 10px;cursor:pointer;
+ font:700 13px/1.2 Rubik,sans-serif;text-align:center;box-shadow:0 4px 0 var(--ink);min-height:96px;transition:transform .12s}
+.cart svg{display:block;margin:2px auto 6px;width:40px;height:40px}
+.cart:hover{transform:translateY(-3px)}
+.cart[aria-pressed=true]{background:var(--bleu);color:#fff;transform:translateY(-4px)}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.atelier{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;margin-top:26px;align-items:start}
+.borne{background:var(--ink);border-radius:22px;padding:14px;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.ecran{background:#05060a;border-radius:12px;min-height:320px;display:grid;place-items:center;overflow:hidden;position:relative}
+.ecran canvas{display:block;max-width:100%;height:auto;outline:none;touch-action:none}
+.attente{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#e9e6da;padding:20px;font-size:15px;background:#05060a}
+.attente[hidden]{display:none}
+.gros{appearance:none;border:0;background:var(--jaune);color:var(--ink);font:400 22px "Bagel Fat One",sans-serif;padding:12px 26px;border-radius:14px;box-shadow:0 5px 0 #b8901a;cursor:pointer;min-height:48px}
+.gros:active{transform:translateY(3px);box-shadow:0 2px 0 #b8901a}
+.gros[hidden]{display:none}
+.jauge{width:min(260px,80%);height:8px;border-radius:9px;background:#2b3140;margin:14px auto 0;overflow:hidden}
+.jauge i{display:block;height:100%;width:0;background:var(--jaune);transition:width .3s}
+.barre{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;color:#cfcab8;font-size:13px;flex-wrap:wrap}
+.barre button{appearance:none;border:2px solid #cfcab8;background:transparent;color:#f3f1e8;border-radius:10px;padding:8px 12px;font:500 14px Rubik;cursor:pointer;min-height:40px}
+.pad{display:none;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(2,52px);gap:6px;justify-content:center;margin-top:12px;user-select:none;-webkit-user-select:none}
+.pad button{appearance:none;border:0;border-radius:10px;background:#2b3140;color:#fff;font:700 20px Rubik;touch-action:none}
+.pad button:active,.pad button.on{background:var(--bleu)}
+.pad .esp{font-size:13px}
+@media(pointer:coarse){.pad.actif{display:grid}}
+.reglages{background:var(--carte);border:3px solid var(--ink);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px 18px;box-shadow:0 4px 0 var(--ink)}
+.reglages h2{grid-column:1/-1;margin:0;font:400 20px "Bagel Fat One",sans-serif}
+.reglages label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.reglages output{font:400 13px "JetBrains Mono",monospace;opacity:.8}
+.reglages input[type=range]{width:100%;accent-color:var(--bleu);height:28px}
+.reglages select{font:500 16px Rubik;padding:6px 8px;border-radius:8px;border:2px solid var(--ink);background:#fff;color:var(--ink);min-height:40px}
+.palettes{display:flex;gap:8px;flex-wrap:wrap}
+.pal{appearance:none;border:3px solid transparent;border-radius:10px;padding:3px;background:none;cursor:pointer;display:flex}
+.pal span{width:16px;height:28px}.pal span:first-child{border-radius:6px 0 0 6px}.pal span:last-child{border-radius:0 6px 6px 0}
+.pal[aria-pressed=true]{border-color:var(--ink)}
+.code{margin-top:16px;background:var(--nuit);color:#e6e3d6;border-radius:16px;overflow:hidden;border:3px solid var(--ink)}
+.code header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0c0e15;flex-wrap:wrap}
+.code header b{font:600 14px "JetBrains Mono",monospace;color:var(--jaune)}
+.code header small{color:#8d8a80;flex:1}
+.code header button{appearance:none;border:0;border-radius:9px;padding:8px 14px;font:700 14px Rubik;cursor:pointer;min-height:40px;background:var(--jaune);color:var(--ink)}
+.code header button.sec{background:#2b3140;color:#e6e3d6}
+pre{margin:0;max-height:560px;overflow:auto;font:13px/1.6 "JetBrains Mono",monospace;padding:10px 0;counter-reset:l;tab-size:4}
+pre .l{display:block;padding:0 14px 0 0;white-space:pre}
+pre .l::before{counter-increment:l;content:counter(l);display:inline-block;width:3.2em;padding-right:1em;text-align:right;color:#4d5263;user-select:none}
+pre .l.flash{animation:fl 1.6s ease-out}
+@keyframes fl{from{background:rgba(255,216,61,.35)}to{background:transparent}}
+.k{color:#ff8fa3}.s{color:#9ee493}.c{color:#7f869a;font-style:italic}.n{color:#ffd83d}.f{color:#8fc7ff}
+.pip{margin-top:12px;font-size:14px;font-weight:700}
+.pip code{font:400 13px "JetBrains Mono",monospace;background:var(--ink);color:var(--jaune);padding:2px 8px;border-radius:6px;white-space:nowrap}
+@media(max-width:900px){.carts{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:96px;overflow-x:auto;padding:10px 2px 12px;scroll-snap-type:x mandatory}.cart{scroll-snap-align:start}.atelier{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.rayons{animation:none}*{transition:none!important}pre .l.flash{animation:none}}
+</style>
+</head>
+<body>
+<div class="rayons" aria-hidden="true"></div><div class="halo" aria-hidden="true"></div>
+<main class="band"><div class="wrap">
+  <div class="haut"><a class="marque" href="/">Apphéro</a><a class="retour" href="../">App 23/30 · défi Python</a></div>
+  <h1>L'usine à jeux Python</h1>
+  <p class="sous">Choisis un mini-jeu, règle-le à ta sauce : le code Python complet s'écrit sous tes yeux. Joue tout de suite ici, puis copie le fichier pour le lancer chez toi.</p>
+
+  <div class="carts" id="carts" role="toolbar" aria-label="Mini-jeux"></div>
+
+  <section class="atelier">
+    <div>
+      <div class="borne">
+        <div class="ecran" id="ecran">
+          <canvas id="canvas" tabindex="0" aria-label="Écran du jeu"></canvas>
+          <div class="attente" id="attente"><div>
+            <p id="msg" style="margin:0 0 14px">Python démarre dans ton navigateur au premier lancement<br>(environ 10 Mo, une seule fois).</p>
+            <button class="gros" id="jouer">Jouer</button>
+            <div class="jauge" id="jauge" hidden><i id="jauge-i"></i></div>
+          </div></div>
+        </div>
+        <div class="pad" id="pad" aria-label="Manette tactile">
+          <button data-k="ArrowUp" data-c="38" style="grid-column:2" aria-label="Haut">▲</button>
+          <button class="esp" data-k="Space" data-c="32" style="grid-column:3;grid-row:1" id="pad-esp">Espace</button>
+          <button data-k="ArrowLeft" data-c="37" style="grid-row:2" aria-label="Gauche">◀</button>
+          <button data-k="ArrowDown" data-c="40" style="grid-row:2" aria-label="Bas">▼</button>
+          <button data-k="ArrowRight" data-c="39" style="grid-row:2" aria-label="Droite">▶</button>
+        </div>
+        <div class="barre"><span id="etat"></span><button id="relancer">Relancer</button></div>
+      </div>
+      <p class="pip">Chez toi : <code>pip install pygame-ce</code> puis <code id="cmd">python snake.py</code></p>
+    </div>
+
+    <div>
+      <div class="reglages" id="reglages"></div>
+      <div class="code">
+        <header><b id="nomfichier">snake.py</b><small id="infos"></small>
+          <button class="sec" id="telecharger">Télécharger</button><button id="copier">Copier le code</button></header>
+        <pre id="listing" aria-label="Code Python" tabindex="0"></pre>
+      </div>
+    </div>
+  </section>
+</div></main>
+<script src="usine.js"></script>
+</body>
+</html>
