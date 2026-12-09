@@ -1,0 +1,18 @@
+{
+  "num": 22,
+  "title": "Seed phrase",
+  "tagline": "Une vraie phrase de récupération de 24 mots, tirée au hasard dans ton navigateur. Rien ne bouge, rien n'est envoyé.",
+  "publishAt": "2026-12-09T18:00:00+01:00",
+  "color": "#111112",
+  "tags": [
+    "html",
+    "bip39",
+    "crypto",
+    "sans animation"
+  ],
+  "status": "prêt",
+  "making": {
+    "tool": "Claude Code",
+    "note": "Défi « Sans aucune animation » : une page qui s'affiche d'un coup et ne bouge plus. Trois idées refusées avant la bonne, puis 24 mots pour tenir face au quantique."
+  }
+}
