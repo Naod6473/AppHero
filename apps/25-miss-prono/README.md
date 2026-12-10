@@ -25,4 +25,4 @@ Jour 25/30 du défi [Apphéro](https://apphero.cloud), sortie le samedi 12 déce
 - `shared/missprono.js` : candidates, paris bonus et calcul des points.
 - `shared/missprono-resultats.json` : les résultats officiels (top 15, top 5, classement final), mis à jour pendant l'émission puis redéployés. Les scores se recalculent à chaque lecture.
 
-Photos officielles des candidates © Miss France / TF1, recadrées en 300 × 400 dans `site/public/missprono/photos/` (numéro = index de la candidate).
+Carte : départements simplifiés de [france-geojson](https://github.com/gregoiredavid/france-geojson) (données IGN / INSEE, Licence Ouverte), regroupés par région Miss France dans `site/public/missprono/carte.js` (le Var est compté en Provence). Photos officielles des candidates © Miss France / TF1, recadrées en 300 × 400 dans `site/public/missprono/photos/` (numéro = index de la candidate).

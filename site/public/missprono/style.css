@@ -126,3 +126,26 @@ input[type=text]:focus,button:focus-visible{outline:2px solid var(--gold);outlin
 .tele .x{position:absolute;top:12px;right:12px}
 @media(max-width:700px){.tele{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.st,.shoot,.num{animation:none}.shoot{display:none}}
+/* Carte de France */
+.map{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:8px}
+.map svg{display:block;width:100%;height:auto}
+.rg{cursor:pointer;outline:none}
+.rg .o{fill:none;stroke:#8fa8ff;stroke-width:2.4;stroke-linejoin:round}
+.rg .f{fill:#1a2c6e;stroke:#1a2c6e;stroke-width:1;stroke-linejoin:round;transition:fill .2s}
+.rg:hover .f,.rg:focus-visible .f{fill:#2a4296;stroke:#2a4296}
+.rg.sel .f{fill:#8a6c14;stroke:#8a6c14}
+.rg.pk .o{stroke:var(--gold);stroke-width:5}
+.rg.pk .f{fill:#3550b0;stroke:#3550b0}
+.rg.sel.pk .f{fill:#b08a1a;stroke:#b08a1a}
+.rg circle{fill:var(--gold)}
+.rg text{fill:var(--bg);font:700 14px Lora;text-anchor:middle;pointer-events:none}
+.om{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.omt{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:0 0 4px;overflow:hidden;font-size:11px;line-height:1.2;text-align:center}
+.omt img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 12%}
+.omt span:last-child{display:block;padding:4px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.omt.sel{border-color:var(--gold)}
+.omt.pk{box-shadow:0 0 0 3px var(--gold)}
+.omt .num{min-width:22px;height:22px;line-height:22px;font-size:12px}
+.pick{display:flex;gap:14px;align-items:center;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.pick img{width:110px;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;flex:none}
+.pick>div{flex:1}

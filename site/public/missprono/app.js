@@ -122,7 +122,31 @@
     return `<h2>Ton pronostic</h2><p class="sub">Choisis un format, puis tape les candidates dans l'ordre : la première est ta Miss France. Retape une candidate pour l'enlever.</p>${fmts}
       <div class="bar"><span>${state}</span><span>${k}/${f}</span><button class="lnk" data-clear>Effacer</button></div>
       ${k ? `<ol class="mylist">${draft.map((id, i) => `<li><b>${i + 1}</b> ${esc(cand(id).region)}</li>`).join("")}</ol>` : ""}
-      ${filterBar()}<div class="grid" id="grid">${S.cfg.candidates.map((c) => cardHtml(c.id, draft.indexOf(c.id), false)).join("")}</div><p class="sub center" id="none" hidden>Aucune candidate ne correspond.</p>${CREDIT}`;
+      <div class="tabs"><button data-view="photos" class="${S.view !== "carte" ? "on" : ""}">Photos</button><button data-view="carte" class="${S.view === "carte" ? "on" : ""}">Carte de France</button></div>
+      ${S.view === "carte" ? mapHtml(draft) + CREDIT : ""}<div ${S.view === "carte" ? "hidden" : ""}>${filterBar()}<div class="grid" id="grid">${S.cfg.candidates.map((c) => cardHtml(c.id, draft.indexOf(c.id), false)).join("")}</div><p class="sub center" id="none" hidden>Aucune candidate ne correspond.</p>${CREDIT}</div>`;
+  }
+
+  const OM = [10, 11, 16, 17, 21, 26, 29, 30];
+  function mapHtml(draft) {
+    const M = window.MP_MAP;
+    if (!M) return "";
+    const pick = S.pick ?? null;
+    const regs = Object.entries(M.r).map(([id, r]) => {
+      const n = draft.indexOf(+id);
+      return `<g class="rg ${n >= 0 ? "sel" : ""} ${+id === pick ? "pk" : ""}" data-mp="${id}" role="button" tabindex="0" aria-label="Miss ${esc(cand(+id).region)}"><path class="o" d="${r.d}"/><path class="f" d="${r.d}"/>${n >= 0 ? `<circle cx="${r.x}" cy="${r.y}" r="13"/><text x="${r.x}" y="${r.y + 5}">${n + 1}</text>` : ""}</g>`;
+    }).join("");
+    const om = OM.map((id) => {
+      const n = draft.indexOf(id);
+      return `<button class="omt ${n >= 0 ? "sel" : ""} ${id === pick ? "pk" : ""}" data-mp="${id}"><img src="${photo(id)}" alt="" loading="lazy">${n >= 0 ? `<span class="num">${n + 1}</span>` : ""}<span>${esc(cand(id).region)}</span></button>`;
+    }).join("");
+    let panel = `<p class="sub center" style="margin:10px 0 0">Touche une région ou une photo d'outre-mer pour voir sa Miss.</p>`;
+    if (pick !== null) {
+      const c = cand(pick);
+      const n = draft.indexOf(pick);
+      const full = draft.length >= S.fmt;
+      panel = `<div class="pick" id="pick"><img src="${photo(pick)}" alt="${esc(c.name)}, Miss ${esc(c.region)}" width="300" height="400"><div><p class="small" style="margin:0">Miss ${esc(c.region)}</p><h3 style="margin:2px 0 10px;color:var(--ink)">${esc(c.name)}</h3>${n >= 0 ? `<p style="margin:0 0 10px">Dans ton top, en <b style="color:var(--gold)">n° ${n + 1}</b>.</p><button class="cta ghost" data-c="${pick}">La retirer</button>` : full ? `<p class="small">Ton top ${S.fmt} est complet : retire une candidate d'abord.</p>` : `<button class="cta" data-c="${pick}">La choisir en n° ${draft.length + 1}</button>`}</div></div>`;
+    }
+    return `<div class="map"><svg viewBox="0 0 ${M.w} ${M.h}" role="group" aria-label="Carte des régions">${regs}</svg></div>${panel}<p class="small" style="margin:12px 0 6px">Outre-mer</p><div class="om">${om}</div>`;
   }
 
   function filterBar() {
@@ -514,6 +538,13 @@
   });
 
   document.addEventListener("click", async (e) => {
+    const mp = e.target.closest("[data-mp]");
+    if (mp) {
+      S.pick = +mp.dataset.mp;
+      keep(render);
+      $("pick")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      return;
+    }
     const t = e.target.closest("button,[data-tab]");
     if (!t) return;
     const d = t.dataset;
@@ -534,6 +565,10 @@
         keep(render);
         if (dr.length === f) savePicks(f);
         return;
+      }
+      if (d.view) {
+        S.view = d.view;
+        return keep(render);
       }
       if (d.zone !== undefined) {
         S.zone = S.zone === d.zone ? "" : d.zone;
@@ -624,6 +659,12 @@
     }
   });
 
+  document.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("g[data-mp]")) {
+      e.preventDefault();
+      e.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    }
+  });
   document.addEventListener("input", (e) => {
     if (e.target.id !== "q") return;
     S.q = e.target.value;
