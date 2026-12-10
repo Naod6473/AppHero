@@ -3,7 +3,6 @@
 import RESULTS from "../../shared/missprono-resultats.json";
 import { CANDIDATES, FORMATS, LOCK_AT, BONUS, POINTS, score, bonusScore, stage } from "../../shared/missprono.js";
 
-const APP = "25";
 const NAME_RE = /^[\p{L}\p{N}][\p{L}\p{N} .'’_-]{0,17}$/u;
 const ROOM_RE = /^[A-HJ-NP-Z2-9]{5}$/;
 const CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -105,7 +104,7 @@ async function board(env, fmt) {
 }
 
 export async function missprono(request, env, now, route, h) {
-  if (!h.released(APP, now) && !(await h.preview(request, env, now))) return h.json({ error: "Pas encore sorti." }, 404);
+  // Miss Prono vit aussi hors du calendrier (apphero.cloud/missprono/) : l'API est ouverte dès maintenant.
   const day = h.parisDate(now);
 
   if (route === "GET /api/missprono/config")

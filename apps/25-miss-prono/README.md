@@ -20,9 +20,9 @@ Jour 25/30 du défi [Apphéro](https://apphero.cloud), sortie le samedi 12 déce
 
 ## Comment c'est fait
 
-- `app/` : HTML, CSS et JavaScript sans framework. QR code par qrcode-generator (MIT). Polices Playfair Display et Lora (OFL).
+- `site/public/missprono/` (en ligne sur https://apphero.cloud/missprono/, à part du calendrier) : HTML, CSS et JavaScript sans framework. QR code par qrcode-generator (MIT). Polices Playfair Display et Lora (OFL).
 - `worker/src/missprono.js` : l'API (`/api/missprono/`), tables D1 `mp_*` (voir `worker/schema.sql`).
 - `shared/missprono.js` : candidates, paris bonus et calcul des points.
 - `shared/missprono-resultats.json` : les résultats officiels (top 15, top 5, classement final), mis à jour pendant l'émission puis redéployés. Les scores se recalculent à chaque lecture.
 
-Photos officielles des candidates © Miss France / TF1, recadrées en 300 × 400 dans `app/photos/` (numéro = index de la candidate).
+Photos officielles des candidates © Miss France / TF1, recadrées en 300 × 400 dans `site/public/missprono/photos/` (numéro = index de la candidate).

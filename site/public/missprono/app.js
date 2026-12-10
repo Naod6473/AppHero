@@ -300,7 +300,7 @@
     g.fillText(locked() && sc ? `${sc.pts} pts` : "Et toi, ton top ?", W / 2, H - 110);
     g.fillStyle = "#b8c2e8";
     g.font = "600 34px Lora";
-    g.fillText("apphero.cloud/25 · Miss Prono", W / 2, H - 55);
+    g.fillText("apphero.cloud/missprono", W / 2, H - 55);
     const url = cv.toDataURL("image/png");
     img.src = url;
     const dl = $("cardDl");
@@ -337,7 +337,7 @@
       const r = res();
       const head = r.final ? `Miss France 2027 : Miss ${esc(cand(r.final[0]).region)} !` : locked() ? "En direct" : "Faites vos pronos !";
       T.innerHTML = `<button class="lnk x" data-telex>Fermer</button><div><p class="sub">Miss Prono · ${esc(v.name)} · top ${v.fmt}</p><h1>${head}</h1>
-        ${!locked() ? `<p class="sub">Flashe le QR code ou va sur apphero.cloud/25 avec le code</p><div class="qr" style="margin:1vw 0">${qrSvg(roomLink(v.code))}</div><div class="bigcode" style="text-align:left">${esc(v.code)}</div>` : `<p class="sub">${r.top5 ? "Le top 5 est tombé." : r.top15 ? "Le top 15 est tombé." : "Les pronos sont verrouillés. Que la meilleure gagne !"}</p>`}</div>
+        ${!locked() ? `<p class="sub">Flashe le QR code ou va sur apphero.cloud/missprono avec le code</p><div class="qr" style="margin:1vw 0">${qrSvg(roomLink(v.code))}</div><div class="bigcode" style="text-align:left">${esc(v.code)}</div>` : `<p class="sub">${r.top5 ? "Le top 5 est tombé." : r.top15 ? "Le top 15 est tombé." : "Les pronos sont verrouillés. Que la meilleure gagne !"}</p>`}</div>
         <div>${v.players.map((p, i) => `<div class="rank"><span class="n">${rankOf(v.players, i)}</span><span class="w">${esc(p.name)}</span><span class="p">${locked() ? p.pts + " pts" : p.ready ? "✓ prêt" : "…"}</span></div>`).join("")}</div>`;
     };
     await draw();
@@ -578,7 +578,7 @@
       if (d.sharecard !== undefined) {
         const blob = await new Promise((ok) => S.cardCanvas.toBlob(ok, "image/png"));
         const file = new File([blob], "miss-prono.png", { type: "image/png" });
-        if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file], text: "Mon pronostic Miss France 2027 sur apphero.cloud/25 #MissFrance2027" }).catch(() => {});
+        if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file], text: "Mon pronostic Miss France 2027 sur apphero.cloud/missprono #MissFrance2027" }).catch(() => {});
         $("cardDl").click();
       }
     } catch (err) {
