@@ -174,3 +174,39 @@ CREATE TABLE IF NOT EXISTS wrapped_stats (
 );
 CREATE INDEX IF NOT EXISTS wrapped_stats_ia ON wrapped_stats (ia);
 CREATE INDEX IF NOT EXISTS wrapped_stats_mot ON wrapped_stats (mot);
+
+-- Miss Prono (app 25) : pronostics de l'élection Miss France 2027, entre amis (salons) et au classement général.
+-- Un joueur = un pseudo + un jeton gardé dans son navigateur (seule son empreinte est stockée).
+CREATE TABLE IF NOT EXISTS mp_players (
+  id TEXT PRIMARY KEY,
+  token_hash TEXT NOT NULL,
+  name TEXT NOT NULL,
+  bets TEXT NOT NULL DEFAULT '{}',
+  ip_hash TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+-- Un pronostic par joueur et par format (top 3, 5, 10 ou 15) : la liste ordonnée des candidates.
+CREATE TABLE IF NOT EXISTS mp_picks (
+  player TEXT NOT NULL,
+  fmt INTEGER NOT NULL,
+  picks TEXT NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (player, fmt)
+);
+CREATE INDEX IF NOT EXISTS mp_picks_fmt ON mp_picks (fmt);
+-- Un salon : un code à 5 lettres, un format choisi par l'hôte, les paris bonus validés par l'hôte.
+CREATE TABLE IF NOT EXISTS mp_rooms (
+  code TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  fmt INTEGER NOT NULL,
+  host TEXT NOT NULL,
+  outcome TEXT NOT NULL DEFAULT '{}',
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS mp_members (
+  room TEXT NOT NULL,
+  player TEXT NOT NULL,
+  joined_at INTEGER NOT NULL,
+  PRIMARY KEY (room, player)
+);
+CREATE INDEX IF NOT EXISTS mp_members_player ON mp_members (player);

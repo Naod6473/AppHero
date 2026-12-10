@@ -7,6 +7,7 @@ import { CRITERIA, criterionLabel, drawCalendar } from "../../shared/criteria.js
 import { bubble } from "./bubble.js";
 import { coffre } from "./coffre.js";
 import { pile10 } from "./pile10.js";
+import { missprono } from "./missprono.js";
 import { quantique } from "./quantique.js";
 import { wrapped } from "./wrapped.js";
 
@@ -183,6 +184,9 @@ async function api(request, env, ctx, url, now) {
   // Pile 10 (app 10) : le classement du jour.
   if (url.pathname.startsWith("/api/pile10/"))
     return pile10(request, env, now, route.replace(/\/$/, ""), { json, readJson, ipHashFor, hit, parisDate, released: releasedApp, preview: isPreview });
+  // Miss Prono (app 25) : salons, pronostics Miss France et classement général.
+  if (url.pathname.startsWith("/api/missprono/"))
+    return missprono(request, env, now, route.replace(/\/$/, ""), { json, readJson, ipHashFor, hit, parisDate, sha256, released: releasedApp, preview: isPreview });
   // IA Wrapped (app 18) : liens de partage et classement.
   if (url.pathname.startsWith("/api/wrapped/"))
     return wrapped(request, env, now, route.replace(/\/$/, ""), { json, readJson, ipHashFor, hit, parisDate, released: releasedApp, preview: isPreview });
