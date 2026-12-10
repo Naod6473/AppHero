@@ -58,6 +58,15 @@
   }
   const cand = (id) => S.cfg.candidates[id];
   const photo = (id) => `photos/${String(id).padStart(2, "0")}.jpg`;
+  const ZONES = [
+    ["nord", "Nord", ["Nord-Pas-de-Calais", "Picardie", "Normandie", "Île-de-France", "Champagne-Ardenne"]],
+    ["est", "Est", ["Alsace", "Lorraine", "Franche-Comté", "Bourgogne", "Rhône-Alpes", "Auvergne"]],
+    ["ouest", "Ouest", ["Bretagne", "Pays de la Loire", "Centre-Val de Loire", "Poitou-Charentes", "Limousin", "Aquitaine"]],
+    ["sud", "Sud", ["Midi-Pyrénées", "Languedoc", "Roussillon", "Provence", "Côte d'Azur", "Corse"]],
+    ["om", "Outre-mer", ["Guadeloupe", "Guyane", "Martinique", "Mayotte", "Nouvelle-Calédonie", "Réunion", "Saint-Martin et Saint-Barthélemy", "Tahiti"]],
+  ];
+  const zoneOf = (region) => (ZONES.find((z) => z[2].includes(region)) || ["", ""])[0];
+  const fold = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const CREDIT = '<p class="small center" style="margin-top:14px">Photos officielles des candidates © Miss France / TF1.</p>';
   const locked = () => S.cfg && (S.cfg.locked || Date.now() >= Date.parse(S.cfg.lockAt));
   const res = () => S.cfg?.results || {};
@@ -113,7 +122,27 @@
     return `<h2>Ton pronostic</h2><p class="sub">Choisis un format, puis tape les candidates dans l'ordre : la première est ta Miss France. Retape une candidate pour l'enlever.</p>${fmts}
       <div class="bar"><span>${state}</span><span>${k}/${f}</span><button class="lnk" data-clear>Effacer</button></div>
       ${k ? `<ol class="mylist">${draft.map((id, i) => `<li><b>${i + 1}</b> ${esc(cand(id).region)}</li>`).join("")}</ol>` : ""}
-      <div class="grid">${S.cfg.candidates.map((c) => cardHtml(c.id, draft.indexOf(c.id), false)).join("")}</div>${CREDIT}`;
+      ${filterBar()}<div class="grid" id="grid">${S.cfg.candidates.map((c) => cardHtml(c.id, draft.indexOf(c.id), false)).join("")}</div><p class="sub center" id="none" hidden>Aucune candidate ne correspond.</p>${CREDIT}`;
+  }
+
+  function filterBar() {
+    const z = S.zone || "";
+    return `<div class="filters"><input type="search" id="q" placeholder="Rechercher un nom ou une région" value="${esc(S.q || "")}" aria-label="Rechercher une candidate" autocomplete="off"><div class="chips">${[["", "Toutes"], ...ZONES.map((x) => [x[0], x[1]]), ["mine", "Mes choix"]].map(([k, l]) => `<button data-zone="${k}" class="${z === k ? "on" : ""}" aria-pressed="${z === k}">${l}</button>`).join("")}</div></div>`;
+  }
+  // Filtre sans redessiner la page (le champ garde le focus).
+  function applyFilter() {
+    const grid = $("grid");
+    if (!grid) return;
+    const q = fold(S.q || "");
+    const z = S.zone || "";
+    let shown = 0;
+    grid.querySelectorAll(".cand").forEach((b) => {
+      const c = cand(+b.dataset.c);
+      const ok = (!q || fold(`${c.name} ${c.region}`).includes(q)) && (!z || (z === "mine" ? b.classList.contains("sel") : zoneOf(c.region) === z));
+      b.hidden = !ok;
+      if (ok) shown++;
+    });
+    $("none").hidden = shown > 0;
   }
 
   function cardHtml(id, pos, ro) {
@@ -367,6 +396,7 @@
     const V = { pronos: viewPronos, salons: viewSalons, bonus: viewBonus, classement: viewBoard, carte: viewCard };
     $("main").innerHTML = V[S.tab]();
     if (S.tab === "carte") drawCard();
+    if (S.tab === "pronos") applyFilter();
   }
   function keep(fn) {
     const y = window.scrollY;
@@ -505,6 +535,14 @@
         if (dr.length === f) savePicks(f);
         return;
       }
+      if (d.zone !== undefined) {
+        S.zone = S.zone === d.zone ? "" : d.zone;
+        document.querySelectorAll("[data-zone]").forEach((b) => {
+          b.classList.toggle("on", b.dataset.zone === S.zone);
+          b.setAttribute("aria-pressed", String(b.dataset.zone === S.zone));
+        });
+        return applyFilter();
+      }
       if (d.clear !== undefined) {
         S.drafts[S.fmt] = [];
         return keep(render);
@@ -584,6 +622,12 @@
     } catch (err) {
       toast(err.message);
     }
+  });
+
+  document.addEventListener("input", (e) => {
+    if (e.target.id !== "q") return;
+    S.q = e.target.value;
+    applyFilter();
   });
 
   // ---------------------------------------------------------------- démarrage
