@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vivarium · Apphéro 23/30</title>
+<meta name="description" content="Vivarium : dessine quelques cellules, lance, et regarde la vie se débrouiller. Une infection qui ronge un tissu, le Jeu de la vie, Lenia. Tout est calculé en Python.">
+<meta name="theme-color" content="#ffd83d">
+<meta property="og:title" content="Vivarium · Apphéro 23/30">
+<meta property="og:url" content="https://apphero.cloud/apps/23-vivarium/">
+<meta property="og:description" content="Dessine quelques cellules, lance, et regarde la vie se débrouiller : une infection qui ronge un tissu, le Jeu de la vie, Lenia. Tout est calculé en Python.">
+<meta property="og:image" content="https://apphero.cloud/apps/23-vivarium/media/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/favicon.png">
+<link rel="apple-touch-icon" href="media/apple-touch-icon.png">
+<link rel="preload" href="/plateau/fonts/bagel-fat-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/plateau/plateau.css">
+<script src="/plateau/plateau.js" defer></script>
+</head>
+<!-- Gabarit « plateau » : fond jaune ou nuit dans data-plateau, couleur de l'app dans --accent. -->
+<body data-plateau="jaune" style="--accent: #ff4d6d">
+<div class="pl">
+
+<nav class="pl-nav" aria-label="Apphéro">
+  <a class="pl-brand" href="/">Apphéro</a>
+  <div class="pl-links">
+    <a href="/#apps">Le calendrier</a>
+    <a class="pl-hide-sm" href="/roue/">La roue</a>
+    <a class="pl-x" href="https://x.com/ZeroE24661">Suivre sur X</a>
+  </div>
+</nav>
+
+<header class="pl-head">
+  <span class="pl-tag" data-plateau-tag>App 23/30 · Python</span>
+  <div class="pl-title">
+    <img class="pl-icon" src="logo.svg" alt="" width="100" height="100">
+    <h1>Vivarium</h1>
+  </div>
+  <p class="pl-tagline">Dessine quelques cellules, lance, et regarde la vie se débrouiller : une infection qui ronge un tissu, le Jeu de la vie, Lenia. Tout est calculé en Python.</p>
+</header>
+
+<figure class="pl-screen">
+  <div class="pl-video">
+    <img src="media/poster.jpg" width="1920" height="1080" alt="Une boîte de culture vue au microscope : trois parasites, vert, violet et orange, rongent une chair rouge et laissent une nécrose noire au centre. À droite, les outils et le code Python.">
+  </div>
+</figure>
+
+<p class="pl-pitch">Une grille, quelques règles toutes simples, et des formes qui naissent, rampent, se battent et meurent sans que personne ne les ait programmées. Pose un patient zéro et regarde trois parasites ronger un tissu vivant en labyrinthe. Ou repars aux classiques : le Jeu de la vie et son canon à planeurs, des couleurs qui se mélangent, et Lenia, où nagent des créatures molles. Chaque génération est calculée par un vrai programme Python, dans ton navigateur.</p>
+
+<div class="pl-actions">
+  <a class="pl-cta" href="app/">Ouvrir l'app
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+  <a class="pl-ghost" href="https://github.com/Naod6473/AppHero/tree/main/apps/23-vivarium">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.7 11.7 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>Le code</a>
+</div>
+<p class="pl-note">Le premier lancement prend quelques secondes : ton navigateur télécharge Python et NumPy.</p>
+
+<section class="pl-cards" aria-label="L'app en bref">
+  <div class="pl-card">
+    <h2>Au programme</h2>
+    <ul>
+      <li>Infection : trois parasites qui rongent un tissu et s'affrontent.</li>
+      <li>Le Jeu de la vie, Couleurs, Labyrinthe et Lenia.</li>
+      <li>Dessin au doigt, formes célèbres, antidote.</li>
+      <li>Capture en image ou en GIF de 3 secondes.</li>
+    </ul>
+  </div>
+  <div class="pl-card">
+    <h2>Les coulisses</h2>
+    <div data-plateau-making><p style="margin:0;font-size:18px">Les chiffres arrivent bientôt.</p></div>
+  </div>
+  <div class="pl-card">
+    <h2>Ton avis</h2>
+    <div class="pl-votes" role="group" aria-label="Ton avis sur Vivarium">
+      <button type="button" data-v="1" aria-pressed="false">J'aime<span data-plateau-likes></span></button>
+      <button type="button" data-v="-1" aria-pressed="false">Bof</button>
+    </div>
+    <small>Vote de la semaine le dimanche à 18 h.</small>
+    <button class="pl-share" type="button">Partager</button>
+  </div>
+</section>
+
+<section class="pl-tech" aria-labelledby="tech-title">
+  <h2 id="tech-title">Sous le capot</h2>
+  <dl>
+    <div><dt>Python dans la page</dt><dd>Pyodide, l'interpréteur Python compilé en WebAssembly, fait tourner le fichier <a href="app/moteur.py">moteur.py</a> directement dans ton navigateur, avec NumPy. Rien n'est calculé sur un serveur.</dd></div>
+    <div><dt>Compter les voisines</dt><dd>Toute la grille est un tableau NumPy. On le décale dans les 8 directions et on additionne : chaque case connaît ses voisines d'un seul coup, sans boucle.</dd></div>
+    <div><dt>L'infection</dt><dd>Chaque parasite suit une règle de labyrinthe (naissance à 3 voisines, survie de 1 à 5 pour le Ver, de 1 à 4 pour le Lierre, de 2 à 8 pour le Corail). Il mange la chair, meurt de faim, et la chair saine autour peut le tuer.</dd></div>
+    <div><dt>Lenia</dt><dd>La version continue : chaque case regarde un anneau de 13 cases de rayon, calculé par transformée de Fourier (np.fft). L'Orbium, la créature qui nage, vient du catalogue de Bert Chan, l'inventeur de Lenia.</dd></div>
+  </dl>
+  <p>Le code est sur <a href="https://github.com/Naod6473/AppHero/tree/main/apps/23-vivarium">GitHub</a>.</p>
+</section>
+<section class="pl-strip" aria-label="La suite">
+  <div>
+    <b data-plateau-next>Demain, 18 h : l'app 24</b>
+    <p data-plateau-next-text>Une nouvelle app tous les jours à 18 h.</p>
+  </div>
+  <a class="pl-follow" href="https://x.com/ZeroE24661">Suivre @ZeroE24661</a>
+</section>
+
+<footer class="pl-foot">
+  <a href="/apps/22-seed-phrase/" data-plateau-prev>← App 22</a>
+  <a href="/">Toutes les apps</a>
+</footer>
+
+</div>
+</body>
+</html>
