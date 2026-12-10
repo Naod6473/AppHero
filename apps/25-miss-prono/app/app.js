@@ -6,7 +6,6 @@
   const NAMEKEY = "mp_name";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const ini = (n) => n.split(/[ -]/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("");
   const store = {
     get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
     set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
@@ -58,6 +57,8 @@
     return data;
   }
   const cand = (id) => S.cfg.candidates[id];
+  const photo = (id) => `photos/${String(id).padStart(2, "0")}.jpg`;
+  const CREDIT = '<p class="small center" style="margin-top:14px">Photos officielles des candidates © Miss France / TF1.</p>';
   const locked = () => S.cfg && (S.cfg.locked || Date.now() >= Date.parse(S.cfg.lockAt));
   const res = () => S.cfg?.results || {};
   const roomLink = (code) => `${location.origin}${location.pathname}?salon=${code}`;
@@ -112,7 +113,7 @@
     return `<h2>Ton pronostic</h2><p class="sub">Choisis un format, puis tape les candidates dans l'ordre : la première est ta Miss France. Retape une candidate pour l'enlever.</p>${fmts}
       <div class="bar"><span>${state}</span><span>${k}/${f}</span><button class="lnk" data-clear>Effacer</button></div>
       ${k ? `<ol class="mylist">${draft.map((id, i) => `<li><b>${i + 1}</b> ${esc(cand(id).region)}</li>`).join("")}</ol>` : ""}
-      <div class="grid">${S.cfg.candidates.map((c) => cardHtml(c.id, draft.indexOf(c.id), false)).join("")}</div>`;
+      <div class="grid">${S.cfg.candidates.map((c) => cardHtml(c.id, draft.indexOf(c.id), false)).join("")}</div>${CREDIT}`;
   }
 
   function cardHtml(id, pos, ro) {
@@ -121,7 +122,7 @@
     const sel = pos >= 0;
     const num = ro ? pos + 1 : sel ? pos + 1 : 0;
     const tag = st === "miss" ? '<span class="tagx">Miss France</span>' : st === "in" ? `<span class="tagx">${res().top5 ? "Top 5" : "Top 15"}</span>` : "";
-    return `<button class="cand ${sel || ro ? "sel" : ""} ${st === "out" ? "out" : ""} ${st === "in" || st === "miss" ? "in" : ""}" ${ro ? "disabled" : `data-c="${id}"`} aria-pressed="${sel}" aria-label="${esc(c.name)}, Miss ${esc(c.region)}${num ? `, n° ${num}` : ""}">${tag}${num ? `<span class="num ${num === 1 ? "crown" : ""}">${num}</span>` : ""}<span class="av">${esc(ini(c.name))}</span><span class="nm">${esc(c.name)}</span><span class="sash">${esc(c.region)}</span></button>`;
+    return `<button class="cand ${sel || ro ? "sel" : ""} ${st === "out" ? "out" : ""} ${st === "in" || st === "miss" ? "in" : ""}" ${ro ? "disabled" : `data-c="${id}"`} aria-pressed="${sel}" aria-label="${esc(c.name)}, Miss ${esc(c.region)}${num ? `, n° ${num}` : ""}">${tag}${num ? `<span class="num ${num === 1 ? "crown" : ""}">${num}</span>` : ""}<span class="ph"><img src="${photo(id)}" alt="" loading="lazy" width="300" height="400"><span class="sash">${esc(c.region)}</span></span><span class="nm">${esc(c.name)}</span></button>`;
   }
 
   function viewSalons() {
@@ -242,6 +243,12 @@
     g.fillText(fit(g, `${S.me.name} · Miss France 2027`, 900), W / 2, 300);
     const top = 360, bottom = H - 190;
     const rowH = Math.min(170, (bottom - top) / picks.length);
+    const imgs = await Promise.all(picks.map((id) => new Promise((ok) => {
+      const im = new Image();
+      im.onload = () => ok(im);
+      im.onerror = () => ok(null);
+      im.src = photo(id);
+    })));
     const gap = rowH * 0.12;
     const y0 = top + Math.max(0, (bottom - top - rowH * picks.length) * 0.4);
     picks.forEach((id, i) => {
@@ -263,15 +270,25 @@
       g.fillStyle = "#ffd54a";
       g.font = `800 ${Math.round(rowH * 0.42)}px 'Playfair Display'`;
       g.fillText(String(i + 1), 150, mid + rowH * 0.15);
+      const r0 = (rowH - gap) / 2 - 10;
+      const tx = imgs[i] && rowH > 70 ? 230 + r0 * 2 + 10 : 220;
+      if (imgs[i] && rowH > 70) {
+        g.save();
+        g.beginPath();
+        g.arc(220 + r0, mid, r0, 0, Math.PI * 2);
+        g.clip();
+        g.drawImage(imgs[i], 30, 0, 240, 240, 220, mid - r0, r0 * 2, r0 * 2);
+        g.restore();
+      }
       g.textAlign = "left";
       g.fillStyle = "#f7f3e6";
       const big = Math.round(Math.min(52, rowH * 0.33));
       g.font = `600 ${big}px Lora`;
-      g.fillText(fit(g, c.name, W - 400), 220, mid - (rowH > 90 ? big * 0.12 : -big * 0.35));
+      g.fillText(fit(g, c.name, W - tx - 160), tx, mid - (rowH > 90 ? big * 0.12 : -big * 0.35));
       if (rowH > 90) {
         g.fillStyle = "#e8cf86";
         g.font = `italic 600 ${Math.round(big * 0.72)}px 'Playfair Display'`;
-        g.fillText(fit(g, "Miss " + c.region, W - 400), 220, mid + big * 0.85);
+        g.fillText(fit(g, "Miss " + c.region, W - tx - 160), tx, mid + big * 0.85);
       }
       if (st === "miss" || (i === 0 && !res().final)) star(W - 140, mid, Math.min(28, rowH * 0.22), 1);
       g.restore();
