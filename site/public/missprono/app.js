@@ -172,7 +172,6 @@
       ${S.view === "carte" ? (window.MP_MAP ? mapHtml(draft) : (needThen("carte.js"), '<p class="sub center">Chargement de la carte…</p>')) + CREDIT : ""}<div ${S.view === "carte" ? "hidden" : ""}>${filterBar()}<div class="grid" id="grid">${S.cfg.candidates.map((c) => cardHtml(c.id, draft.indexOf(c.id), false)).join("")}</div><p class="sub center" id="none" hidden>Aucune candidate ne correspond.</p>${CREDIT}</div>`;
   }
 
-  const OM = [10, 11, 16, 17, 21, 26, 29, 30];
   function mapHtml(draft) {
     const M = window.MP_MAP;
     if (!M) return "";
@@ -181,18 +180,19 @@
       const n = draft.indexOf(+id);
       return `<g class="rg ${n >= 0 ? "sel" : ""} ${+id === pick ? "pk" : ""}" data-mp="${id}" role="button" tabindex="0" aria-label="Miss ${esc(cand(+id).region)}"><path class="o" d="${r.d}"/><path class="f" d="${r.d}"/>${n >= 0 ? `<circle cx="${r.x}" cy="${r.y}" r="13"/><text x="${r.x}" y="${r.y + 5}">${n + 1}</text>` : ""}</g>`;
     }).join("");
-    const om = OM.map((id) => {
-      const n = draft.indexOf(id);
-      return `<button class="omt ${n >= 0 ? "sel" : ""} ${id === pick ? "pk" : ""}" data-mp="${id}"><img src="${photo(id)}" alt="" loading="lazy">${n >= 0 ? `<span class="num">${n + 1}</span>` : ""}<span>${esc(cand(id).region)}</span></button>`;
+    const om = Object.entries(M.om || {}).map(([id, r]) => {
+      const n = draft.indexOf(+id);
+      const [bx, by, bw, bh] = r.b;
+      return `<g class="rg ${n >= 0 ? "sel" : ""} ${+id === pick ? "pk" : ""}" data-mp="${id}" role="button" tabindex="0" aria-label="Miss ${esc(cand(+id).region)}"><rect class="box" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10"/><path class="o" d="${r.d}"/><path class="f" d="${r.d}"/><text class="lb" x="${bx + bw / 2}" y="${by + bh - 9}">${esc(r.l)}</text>${n >= 0 ? `<circle cx="${r.x}" cy="${r.y}" r="13"/><text x="${r.x}" y="${r.y + 5}">${n + 1}</text>` : ""}</g>`;
     }).join("");
-    let panel = `<p class="sub center" style="margin:10px 0 0">Touche une région ou une photo d'outre-mer pour voir sa Miss.</p>`;
+    let panel = `<p class="sub center" style="margin:10px 0 0">Touche une région, en métropole ou en outre-mer, pour voir sa Miss.</p>`;
     if (pick !== null) {
       const c = cand(pick);
       const n = draft.indexOf(pick);
       const full = draft.length >= S.fmt;
       panel = `<div class="pick" id="pick"><img src="${photo(pick)}" alt="${esc(c.name)}, Miss ${esc(c.region)}" width="300" height="400"><div><p class="small" style="margin:0">Miss ${esc(c.region)}</p><h3 style="margin:2px 0 10px;color:var(--ink)">${esc(c.name)}</h3>${n >= 0 ? `<p style="margin:0 0 10px">Dans ton top, en <b style="color:var(--gold)">n° ${n + 1}</b>.</p><button class="cta ghost" data-c="${pick}">La retirer</button>` : full ? `<p class="small">Ton top ${S.fmt} est complet : retire une candidate d'abord.</p>` : `<button class="cta" data-c="${pick}">La choisir en n° ${draft.length + 1}</button>`}</div></div>`;
     }
-    return `<div class="map"><svg viewBox="0 0 ${M.w} ${M.h}" role="group" aria-label="Carte des régions">${regs}</svg></div>${panel}<p class="small" style="margin:12px 0 6px">Outre-mer</p><div class="om">${om}</div>`;
+    return `<div class="map"><svg viewBox="0 0 ${M.w} ${M.H || M.h}" role="group" aria-label="Carte des régions et de l'outre-mer">${regs}${om}</svg></div>${panel}`;
   }
 
   function filterBar() {
