@@ -157,7 +157,7 @@
     if (locked()) {
       const sc = S.me.scores[f];
       const list = saved || [];
-      return `<h2>Ton top ${f}</h2>${fmts}${saved ? `<p class="sub">Pronostic verrouillé à 21 h 10. ${sc ? `<b style="color:var(--gold)">${sc.pts} pts</b> pour l'instant.` : ""} Les candidates éliminées s'effacent au fil de la soirée.</p><div class="grid">${list.map((id, i) => cardHtml(id, i, true)).join("")}</div>` : `<p class="sub">Tu n'as pas fait de top ${f} avant 21 h 10. Regarde le classement général, ou un autre format.</p>`}`;
+      return `<h2>Ton top ${f}</h2>${fmts}${saved ? `<p class="sub">Pronostic verrouillé à 21 h 10. ${sc ? `<b style="color:var(--gold)">${sc.pts} pts</b> pour l'instant.` : ""} Les candidates éliminées s'effacent au fil de la soirée.</p><div class="row"><button class="cta" data-myimg="${f}">Mes pronostics en image</button></div><div class="grid">${list.map((id, i) => cardHtml(id, i, true)).join("")}</div>` : `<p class="sub">Tu n'as pas fait de top ${f} avant 21 h 10. Regarde le classement général, ou un autre format.</p>`}`;
     }
     const k = draft.length;
     const done = k === f;
@@ -167,7 +167,7 @@
     const keepOld = saved && !done && saved.join() !== draft.join() ? `<p class="small">Ton top ${f} enregistré reste valable tant que tu n'en as pas complété un nouveau.</p>` : "";
     return `${codeNote}${ctx}<h2>Ton pronostic</h2><p class="sub">Choisis un format, puis tape les candidates dans l'ordre : la première est ta Miss France. Retape une candidate pour l'enlever.</p>${fmts}
       <div class="bar"><span>${state}</span><span>${k}/${f}</span><button class="lnk" data-clear>Effacer</button></div>
-      ${keepOld}${k ? `<ol class="mylist">${draft.map((id, i) => `<li><b>${i + 1}</b> ${esc(cand(id).region)}</li>`).join("")}</ol>` : ""}
+      ${keepOld}${done && saved && saved.join() === draft.join() ? `<div class="row"><button class="cta" data-myimg="${f}">Mes pronostics en image</button></div>` : ""}${k ? `<ol class="mylist">${draft.map((id, i) => `<li><b>${i + 1}</b> ${esc(cand(id).region)}</li>`).join("")}</ol>` : ""}
       <div class="tabs"><button data-view="photos" class="${S.view !== "carte" ? "on" : ""}">Photos</button><button data-view="carte" class="${S.view === "carte" ? "on" : ""}">Carte de France</button></div>
       ${S.view === "carte" ? (window.MP_MAP ? mapHtml(draft) : (needThen("carte.js"), '<p class="sub center">Chargement de la carte…</p>')) + CREDIT : ""}<div ${S.view === "carte" ? "hidden" : ""}>${filterBar()}<div class="grid" id="grid">${S.cfg.candidates.map((c) => cardHtml(c.id, draft.indexOf(c.id), false)).join("")}</div><p class="sub center" id="none" hidden>Aucune candidate ne correspond.</p>${CREDIT}</div>`;
   }
@@ -283,7 +283,8 @@
     return `<h2>Ma carte</h2><p class="sub">${locked() ? "Ton pronostic et tes points, à partager." : "Poste-la avant 21 h 10 : comme ça, tu auras des preuves."}</p>
       <div class="tabs">${fmts.map((n) => `<button data-cf="${n}" class="${n === S.cardFmt ? "on" : ""}">Top ${n}</button>`).join("")}</div>
       <img class="cardprev" id="cardImg" alt="Ma carte Miss Prono">
-      <div class="row"><button class="cta" data-sharecard>Partager</button><a class="cta ghost" id="cardDl" download="miss-prono.png">Enregistrer</a></div>`;
+      <div class="row"><button class="cta" data-sharecard>Partager</button><a class="cta ghost" id="cardDl" download="miss-prono-top${S.cardFmt}.png">Enregistrer</a></div>
+      <p class="small center">Sur téléphone, tu peux aussi appuyer longtemps sur l'image puis « Enregistrer dans Photos ».</p>`;
   }
 
   // ---------------------------------------------------------------- carte à partager (1080×1920)
@@ -751,13 +752,17 @@
         await loadBoard();
         return keep(render);
       }
+      if (d.myimg) {
+        S.cardFmt = +d.myimg;
+        return go("carte");
+      }
       if (d.cf) {
         S.cardFmt = +d.cf;
         return keep(render);
       }
       if (d.sharecard !== undefined) {
         const blob = await new Promise((ok) => S.cardCanvas.toBlob(ok, "image/png"));
-        const file = new File([blob], "miss-prono.png", { type: "image/png" });
+        const file = new File([blob], `miss-prono-top${S.cardFmt}.png`, { type: "image/png" });
         if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file], text: "Mon pronostic Miss France 2027 sur apphero.cloud/missprono #MissFrance2027" }).catch(() => {});
         $("cardDl").click();
       }
