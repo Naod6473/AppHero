@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1847">
+<title>Miss Prono · Résultats officiels</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="resultats.css">
+</head>
+<body>
+<div class="sky" id="sky" aria-hidden="true"></div>
+<div class="shell">
+  <header class="top"><h1 class="brand"><a href="../">Miss <i>Prono</i></a></h1></header>
+  <main class="res">
+    <h2>Résultats officiels</h2>
+    <p class="sub">Réservé à l'organisateur. Saisis les résultats au fil de l'émission : les points de tout le monde se mettent à jour en quelques secondes.</p>
+    <form class="box" id="login">
+      <label for="tok">Code organisateur</label>
+      <input type="password" id="tok" autocomplete="off" required>
+      <div class="row"><button class="cta" type="submit">Ouvrir</button></div>
+      <p class="small" style="margin:0">Le code n'est pas gardé : il faut le retaper à chaque visite.</p>
+    </form>
+    <div id="app" hidden>
+      <div class="box" id="state"></div>
+      <section class="box"><h3>1. Top 15 <span id="n15" class="pill"></span></h3><p class="small">Touche les 15 qualifiées (l'ordre ne compte pas).</p><div class="grid" id="g15"></div></section>
+      <section class="box"><h3>2. Top 5 <span id="n5" class="pill"></span></h3><p class="small">Parmi le top 15.</p><div class="grid" id="g5"></div></section>
+      <section class="box"><h3>3. Classement final <span id="nf" class="pill"></span></h3><p class="small">Touche dans l'ordre : Miss France d'abord, puis 1re dauphine, 2e… Retouche pour retirer.</p><div class="grid" id="gf"></div></section>
+      <div class="box">
+        <label for="src">Source (facultatif)</label>
+        <input type="text" id="src" maxlength="200" placeholder="TF1, direct de 22 h 40">
+        <div class="row"><button class="cta" id="save" type="button">Enregistrer</button><button class="cta ghost" id="reload" type="button">Recharger</button></div>
+        <div class="row"><button class="cta ghost" id="reset" type="button">Tout effacer (revenir au fichier)</button></div>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+<script src="resultats.js"></script>
+</body>
+</html>

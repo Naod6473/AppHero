@@ -10,7 +10,7 @@
     // Le Worker passe devant les pages, l'API, les apps (sortie à 18 h) et les liens courts /05.
     // Les fichiers du site lui-même (scripts, styles, polices, images, vidéos) sont servis directement :
     // ils ne dévoilent rien et ne comptent pas dans le quota de requêtes du Worker.
-    "run_worker_first": ["/*", "!/assets/*", "!/plateau/*", "!/media/*", "!/icon-192.png", "!/icon-512.png", "!/favicon.svg", "!/og.jpg", "!/t.js", "!/fiche.js", "!/manifest.webmanifest"]
+    "run_worker_first": ["/*", "!/assets/*", "!/plateau/*", "!/media/*", "!/icon-192.png", "!/icon-512.png", "!/favicon.svg", "!/og.jpg", "!/t.js", "!/fiche.js", "!/manifest.webmanifest", "!/missprono/photos/*", "!/missprono/fonts/*", "!/missprono/carte.js", "!/missprono/qrcode.js", "!/missprono/og.png", "!/missprono/apple-touch-icon.png", "!/missprono/icon.svg"]
   },
   // Le domaine du défi. www redirige vers le domaine nu (voir worker/src/index.js).
   "routes": [

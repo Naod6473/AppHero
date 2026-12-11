@@ -9,6 +9,18 @@
 <meta property="og:title" content="Miss Prono · Miss France 2027 entre amis">
 <meta property="og:description" content="Fais ton top 3, 5, 10 ou 15, défie ta famille dans un salon privé et grimpe au classement général.">
 <meta property="og:url" content="https://apphero.cloud/missprono/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Miss Prono">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://apphero.cloud/missprono/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Miss Prono : qui sera Miss France 2027 ? Samedi 12 décembre, 21 h 10, TF1.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Miss Prono · Miss France 2027 entre amis">
+<meta name="twitter:description" content="Fais ton top 3, 5, 10 ou 15, défie ta famille dans un salon privé et grimpe au classement général.">
+<meta name="twitter:image" content="https://apphero.cloud/missprono/og.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/playfair-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -17,7 +29,7 @@
 <div class="sky" id="sky" aria-hidden="true"></div>
 <div class="shell">
   <header class="top">
-    <a class="brand" href="./">Miss <i>Prono</i></a>
+    <h1 class="brand"><a href="./">Miss <i>Prono</i></a></h1>
     <div class="meta"><span id="when">Sam. 12 déc. · 21 h 10 · TF1</span><button class="who" id="who" hidden></button></div>
     <div class="stage" id="stage"></div>
   </header>
@@ -26,8 +38,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="tele" id="tele" hidden></div>
-<script src="qrcode.js"></script>
-<script src="carte.js"></script>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
 <script src="app.js"></script>
 </body>
 </html>
