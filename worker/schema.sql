@@ -210,3 +210,20 @@ CREATE TABLE IF NOT EXISTS mp_members (
   PRIMARY KEY (room, player)
 );
 CREATE INDEX IF NOT EXISTS mp_members_player ON mp_members (player);
+-- Miss Prono : jetons supplémentaires (compte retrouvé sur un autre navigateur) et codes de récupération.
+CREATE TABLE IF NOT EXISTS mp_tokens (
+  token_hash TEXT PRIMARY KEY,
+  player TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS mp_recovery (
+  player TEXT PRIMARY KEY,
+  code_hash TEXT NOT NULL UNIQUE,
+  created_at INTEGER NOT NULL
+);
+-- Résultats officiels saisis par l'organisateur (remplacent shared/missprono-resultats.json quand la ligne existe).
+CREATE TABLE IF NOT EXISTS mp_results (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  data TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);

@@ -1,0 +1,7 @@
+.res h3{font-family:var(--serif);font-size:20px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.res .grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.res .grid button{font:inherit;font-size:14px;min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.res .grid button.on{background:var(--gold);color:#0b1847;border-color:var(--gold);font-weight:700}
+.res .grid button b{margin-right:4px}
+.res .grid:empty::after{content:"Remplis l'étape précédente.";color:var(--mute);font-size:13px}
+.res #state p{margin:2px 0}

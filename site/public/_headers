@@ -7,3 +7,19 @@
   Cache-Control: public, max-age=31536000, immutable
 /plateau/fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Miss Prono : photos, polices et bibliothèques qui ne changent pas pendant la soirée (1 jour).
+/missprono/photos/*
+  Cache-Control: public, max-age=86400
+/missprono/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/missprono/carte.js
+  Cache-Control: public, max-age=86400
+/missprono/qrcode.js
+  Cache-Control: public, max-age=86400
+/missprono/og.png
+  Cache-Control: public, max-age=86400
+/missprono/apple-touch-icon.png
+  Cache-Control: public, max-age=86400
+/missprono/icon.svg
+  Cache-Control: public, max-age=86400

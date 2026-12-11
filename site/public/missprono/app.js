@@ -12,7 +12,7 @@
   };
   const params = new URLSearchParams(location.search);
   const S = {
-    cfg: null, me: null, token: store.get(KEY), tab: "pronos", fmt: 5, drafts: {}, saving: false,
+    cfg: null, me: null, token: store.get(KEY), tab: "pronos", fmt: 5, drafts: {}, saving: false, skew: 0, saveErr: {}, ctxRoom: null, newCode: null, recover: false,
     room: null, roomCode: null, roomView: null, boardFmt: 5, board: null, pending: null, creating: false, cardFmt: null,
   };
 
@@ -40,13 +40,18 @@
     t.textContent = m;
     t.hidden = false;
     clearTimeout(toast.h);
-    toast.h = setTimeout(() => (t.hidden = true), 2600);
+    toast.h = setTimeout(() => (t.hidden = true), m.length > 60 ? 3800 : 2200);
   }
   async function api(path, opts = {}) {
     const headers = { accept: "application/json" };
     if (S.token) headers["x-mp-token"] = S.token;
     if (opts.body !== undefined) headers["content-type"] = "application/json";
-    const res = await fetch(API + path, { method: opts.method || "GET", headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined });
+    let res;
+    try {
+      res = await fetch(API + path, { method: opts.method || "GET", headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined });
+    } catch {
+      throw Object.assign(new Error("Pas de réseau pour l'instant, réessaie dans un instant."), { status: 0 });
+    }
     const data = await res.json().catch(() => ({}));
     if (res.status === 401 && S.token && path !== "/players") {
       S.token = null;
@@ -68,10 +73,34 @@
   const zoneOf = (region) => (ZONES.find((z) => z[2].includes(region)) || ["", ""])[0];
   const fold = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const CREDIT = '<p class="small center" style="margin-top:14px">Photos officielles des candidates © Miss France / TF1.</p>';
-  const locked = () => S.cfg && (S.cfg.locked || Date.now() >= Date.parse(S.cfg.lockAt));
+  // Heure du serveur (le téléphone peut être en avance ou en retard).
+  const serverNow = () => Date.now() + S.skew;
+  const locked = () => S.cfg && (S.cfg.locked || serverNow() >= Date.parse(S.cfg.lockAt));
+  const DRAFT = (f) => `mp_draft_${f}`;
+  const inApp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Snapchat|TikTok|musical_ly|Line\/|LinkedInApp|Twitter/i.test(navigator.userAgent);
+  const INAPP_TIP = inApp ? '<p class="note">Pour ne pas perdre ta partie, ouvre ce lien dans Safari ou Chrome (menu ⋯ puis « Ouvrir dans le navigateur »).</p>' : "";
+  // Bibliothèques chargées seulement quand on en a besoin (carte de France, QR codes).
+  const libs = {};
+  function need(src) {
+    if (!libs[src]) libs[src] = new Promise((ok, ko) => {
+      const el = document.createElement("script");
+      el.src = src;
+      el.onload = ok;
+      el.onerror = () => { delete libs[src]; ko(new Error("Chargement impossible, vérifie ta connexion.")); };
+      document.head.appendChild(el);
+    });
+    return libs[src];
+  }
+  function needThen(src) {
+    need(src).then(() => keep(render)).catch((e) => toast(e.message));
+  }
   const res = () => S.cfg?.results || {};
   const roomLink = (code) => `${location.origin}${location.pathname}?salon=${code}`;
   function qrSvg(text) {
+    if (!window.qrcode) {
+      need("qrcode.js").then(() => { keep(render); if (!$("tele").hidden && tele.draw) tele.draw(); }).catch(() => {});
+      return '<p class="small center" style="color:#333">QR code…</p>';
+    }
     try {
       const q = qrcode(0, "M");
       q.addData(text);
@@ -96,19 +125,33 @@
     const live = locked() && now === 0;
     $("stage").innerHTML = [["Avant", 0], ["Top 15", 1], ["Top 5", 2], ["Couronne", 3]]
       .map(([t, k]) => `<span class="${k === now && !live ? "on" : k < now || (live && k === 0) ? "done" : ""}">${t}</span>`).join("");
-    $("when").textContent = locked() ? (S.cfg.stage === "couronne" ? "C'est fini, bravo à la Miss !" : "En direct sur TF1") : "Sam. 12 déc. · 21 h 10 · TF1";
+    let when = "Sam. 12 déc. · 21 h 10 · TF1";
+    if (locked()) when = S.cfg.stage === "couronne" ? "C'est fini, bravo à la Miss !" : "En direct sur TF1";
+    else {
+      const left = Date.parse(S.cfg.lockAt) - serverNow();
+      if (left < 24 * 3600e3) {
+        const hh = Math.floor(left / 3600e3), mm = Math.floor((left % 3600e3) / 60e3);
+        when = `Pronos fermés dans ${hh ? `${hh} h ${String(mm).padStart(2, "0")}` : `${Math.max(1, mm)} min`}`;
+      }
+    }
+    $("when").textContent = when;
   }
 
   function viewName() {
     const p = S.pending;
     return `${p ? `<div class="box center"><p class="small" style="margin:0">Tu rejoins le salon</p><h2 style="margin:4px 0">${esc(p.name)}</h2><span class="pill">Top ${p.fmt}</span></div>` : `<h2>Qui sera Miss France 2027 ?</h2><p class="sub">Fais ton top 3, 5, 10 ou 15 avant 21 h 10, défie ta famille dans un salon privé, et grimpe au classement général. Les points tombent pendant l'émission.</p>`}
-    <form class="box" id="nameForm"><label for="name">Ton pseudo</label><input type="text" id="name" maxlength="18" autocomplete="nickname" required placeholder="Tonton Bruno" value="${esc(store.get(NAMEKEY) || "")}"><div class="row"><button class="cta" type="submit">${p ? "Rejoindre le salon" : "C'est parti"}</button></div><p class="small" style="margin:0">Ton pseudo apparaît dans les classements. Rien d'autre n'est demandé, et ton navigateur se souvient de toi.</p></form>`;
+    <form class="box" id="nameForm"><label for="name">Ton pseudo</label><input type="text" id="name" maxlength="18" autocomplete="nickname" required placeholder="Tonton Bruno" value="${esc(store.get(NAMEKEY) || "")}"><div class="row"><button class="cta" type="submit">${p ? "Rejoindre le salon" : "C'est parti"}</button></div><p class="small" style="margin:0">Ton pseudo apparaît dans les classements. Rien d'autre n'est demandé, et ton navigateur se souvient de toi.</p></form>
+    ${S.recover ? `<form class="box" id="recoverForm"><label for="rcode">Ton code de récupération</label><input type="text" id="rcode" class="code-in" maxlength="9" autocomplete="off" placeholder="ABCD-2345" required><div class="row"><button class="cta" type="submit">Retrouver mon compte</button></div></form>` : `<button class="linkbtn" data-recover>Déjà joué sur un autre navigateur ? Retrouver mon compte</button>`}
+    ${INAPP_TIP}`;
   }
 
   function viewPronos() {
     const f = S.fmt;
     const saved = S.me.picks[f];
-    const draft = S.drafts[f] ?? (saved ? [...saved] : []);
+    let stored = null;
+    try { stored = JSON.parse(store.get(DRAFT(f)) || "null"); } catch {}
+    if (!Array.isArray(stored) || stored.some((x) => !Number.isInteger(x) || !S.cfg.candidates[x]) || stored.length > f) stored = null;
+    const draft = S.drafts[f] ?? stored ?? (saved ? [...saved] : []);
     S.drafts[f] = draft;
     const fmts = `<div class="fmt">${S.cfg.formats.map((n) => `<button data-fmt="${n}" class="${n === f ? "on" : ""}" aria-pressed="${n === f}"><b>Top ${n}</b><span>${S.me.picks[n] ? "✓ fait" : "à faire"}</span></button>`).join("")}</div>`;
     if (locked()) {
@@ -118,12 +161,15 @@
     }
     const k = draft.length;
     const done = k === f;
-    const state = done ? (saved && saved.join() === draft.join() ? "Enregistré ✓" : "Enregistrement…") : `Tape ta n° <b>${k + 1}</b>`;
-    return `<h2>Ton pronostic</h2><p class="sub">Choisis un format, puis tape les candidates dans l'ordre : la première est ta Miss France. Retape une candidate pour l'enlever.</p>${fmts}
+    const state = S.saveErr[f] ? `<span class="saveerr">Non enregistré</span> <button class="lnk" data-retry>Réessayer</button>` : done ? (saved && saved.join() === draft.join() ? "Enregistré ✓" : "Enregistrement…") : `Tape ta n° <b>${k + 1}</b>`;
+    const ctx = S.ctxRoom && S.ctxRoom.fmt === f ? `<p class="note">Tu joues dans « ${esc(S.ctxRoom.name)} » · Top ${S.ctxRoom.fmt}</p>` : "";
+    const codeNote = S.newCode ? `<div class="note">Garde ton code de récupération : <b style="letter-spacing:.08em">${esc(S.newCode)}</b>. Il te permet de retrouver ta partie sur un autre téléphone ou navigateur.<div class="row"><button class="cta" data-copycode="${esc(S.newCode)}">Copier</button><button class="cta ghost" data-dismiss>C'est noté</button></div></div>` : "";
+    const keepOld = saved && !done && saved.join() !== draft.join() ? `<p class="small">Ton top ${f} enregistré reste valable tant que tu n'en as pas complété un nouveau.</p>` : "";
+    return `${codeNote}${ctx}<h2>Ton pronostic</h2><p class="sub">Choisis un format, puis tape les candidates dans l'ordre : la première est ta Miss France. Retape une candidate pour l'enlever.</p>${fmts}
       <div class="bar"><span>${state}</span><span>${k}/${f}</span><button class="lnk" data-clear>Effacer</button></div>
-      ${k ? `<ol class="mylist">${draft.map((id, i) => `<li><b>${i + 1}</b> ${esc(cand(id).region)}</li>`).join("")}</ol>` : ""}
+      ${keepOld}${k ? `<ol class="mylist">${draft.map((id, i) => `<li><b>${i + 1}</b> ${esc(cand(id).region)}</li>`).join("")}</ol>` : ""}
       <div class="tabs"><button data-view="photos" class="${S.view !== "carte" ? "on" : ""}">Photos</button><button data-view="carte" class="${S.view === "carte" ? "on" : ""}">Carte de France</button></div>
-      ${S.view === "carte" ? mapHtml(draft) + CREDIT : ""}<div ${S.view === "carte" ? "hidden" : ""}>${filterBar()}<div class="grid" id="grid">${S.cfg.candidates.map((c) => cardHtml(c.id, draft.indexOf(c.id), false)).join("")}</div><p class="sub center" id="none" hidden>Aucune candidate ne correspond.</p>${CREDIT}</div>`;
+      ${S.view === "carte" ? (window.MP_MAP ? mapHtml(draft) : (needThen("carte.js"), '<p class="sub center">Chargement de la carte…</p>')) + CREDIT : ""}<div ${S.view === "carte" ? "hidden" : ""}>${filterBar()}<div class="grid" id="grid">${S.cfg.candidates.map((c) => cardHtml(c.id, draft.indexOf(c.id), false)).join("")}</div><p class="sub center" id="none" hidden>Aucune candidate ne correspond.</p>${CREDIT}</div>`;
   }
 
   const OM = [10, 11, 16, 17, 21, 26, 29, 30];
@@ -226,8 +272,8 @@
     if (!B || B.fmt !== f) return `<h2>Classement général</h2>${tabs}<p class="sub">Chargement…</p>`;
     const P = S.cfg.points;
     return `<h2>Classement général</h2>${tabs}<p class="sub">Tous les joueurs de Miss Prono · ${B.total} pronostic${B.total > 1 ? "s" : ""} top ${f}. ${P.top15} pts par candidate dans le top 15, ${P.top5} de plus dans le top 5, ${P.miss} pour la bonne Miss France, ${P.place} par dauphine bien placée.</p>
-      ${B.favorites.length ? `<h3>La projection : qui va gagner ?</h3>${B.favorites.slice(0, 6).map((x) => `<div class="fav"><span class="l">${esc(cand(x.id).region)}</span><span class="t"><span class="f" style="width:${Math.max(3, x.pct)}%"></span></span><span class="pc">${x.pct} %</span></div>`).join("")}` : ""}
-      <h3>Les meilleurs pronostiqueurs</h3>${B.top.length ? B.top.map((r) => `<div class="rank ${r.name === S.me.name ? "me" : ""}"><span class="n">${r.rank}</span><span class="w">${esc(r.name)}</span><span class="p">${r.pts} pts</span></div>`).join("") : `<p class="sub">Personne encore. Sois le premier !</p>`}`;
+      ${B.favorites.length ? `<h3>${res().final ? "Ce que les joueurs avaient pronostiqué" : "La projection : qui va gagner ?"}</h3>${B.favorites.slice(0, 6).map((x) => `<div class="fav"><span class="l">${esc(cand(x.id).region)}</span><span class="t"><span class="f" style="width:${Math.max(3, x.pct)}%"></span></span><span class="pc">${x.pct} %</span></div>`).join("")}` : ""}
+      <h3>Les meilleurs pronostiqueurs</h3>${B.top.length ? B.top.map((r) => `<div class="rank ${r.k === S.me.k ? "me" : ""}"><span class="n">${r.rank}</span><span class="w">${esc(r.name)}</span><span class="p">${r.pts} pts</span></div>`).join("") : `<p class="sub">Personne encore. Sois le premier !</p>`}`;
   }
 
   function viewCard() {
@@ -393,12 +439,15 @@
         ${!locked() ? `<p class="sub">Flashe le QR code ou va sur apphero.cloud/missprono avec le code</p><div class="qr" style="margin:1vw 0">${qrSvg(roomLink(v.code))}</div><div class="bigcode" style="text-align:left">${esc(v.code)}</div>` : `<p class="sub">${r.top5 ? "Le top 5 est tombé." : r.top15 ? "Le top 15 est tombé." : "Les pronos sont verrouillés. Que la meilleure gagne !"}</p>`}</div>
         <div>${v.players.map((p, i) => `<div class="rank"><span class="n">${rankOf(v.players, i)}</span><span class="w">${esc(p.name)}</span><span class="p">${locked() ? p.pts + " pts" : p.ready ? "✓ prêt" : "…"}</span></div>`).join("")}</div>`;
     };
+    tele.draw = draw;
     await draw();
-    clearInterval(tele.h);
-    tele.h = setInterval(async () => {
-      await loadCfg();
-      draw();
-    }, 15000);
+    clearTimeout(tele.h);
+    const loop = async () => {
+      await loadCfg().catch(() => {});
+      await draw();
+      tele.h = setTimeout(loop, locked() ? 10000 : 15000);
+    };
+    tele.h = setTimeout(loop, locked() ? 10000 : 15000);
   }
 
   // ---------------------------------------------------------------- rendu et données
@@ -429,7 +478,9 @@
   }
   async function loadCfg() {
     try {
+      const t0 = Date.now();
       S.cfg = await api("/config");
+      if (typeof S.cfg.now === "number") S.skew = S.cfg.now - (t0 + Date.now()) / 2;
     } catch (e) {
       if (!S.cfg) throw e;
     }
@@ -481,20 +532,41 @@
   async function joinRoom(code) {
     const r = await api(`/rooms/${code}/join`, { method: "POST", body: {} });
     await loadMe();
-    if (!S.me.picks[r.fmt]) S.fmt = r.fmt;
+    S.ctxRoom = { code, name: r.name, fmt: r.fmt };
+    S.fmt = r.fmt;
     await openRoom(code);
-    toast("Bienvenue dans le salon !");
+    toast(`Bienvenue dans « ${r.name} » · Top ${r.fmt}`);
   }
   async function savePicks(f) {
     const picks = S.drafts[f];
     try {
       await api("/picks", { method: "PUT", body: { fmt: f, picks } });
       S.me.picks[f] = [...picks];
+      delete S.saveErr[f];
+      store.set(DRAFT(f), null);
       toast(`Top ${f} enregistré ! Partage ta carte ou invite tes amis.`);
     } catch (e) {
-      toast(e.message);
+      S.saveErr[f] = true;
+      toast(navigator.onLine === false ? "Pas de réseau : ton top sera enregistré dès qu'il revient." : e.message);
     }
-    keep(render);
+    if (S.tab === "pronos") keep(render);
+  }
+
+  // Fenêtre « Mon compte » : pseudo + code de récupération.
+  function account() {
+    const sh = $("sheet");
+    sh.innerHTML = `<div class="in"><h2 id="sheetTitle">Mon compte</h2>
+      <p>Tu joues sous le pseudo <b>${esc(S.me.name)}</b>.</p>
+      <p class="small">Ton code de récupération te permet de retrouver ta partie sur un autre téléphone ou navigateur (bouton « Retrouver mon compte » à l'accueil).</p>
+      <div id="sheetCode"><div class="row"><button class="cta" data-showcode>Afficher mon code</button></div></div>
+      ${INAPP_TIP}
+      <div class="row"><button class="cta ghost" data-sheetx>Fermer</button></div></div>`;
+    sh.hidden = false;
+    sh.querySelector("[data-showcode]").focus();
+  }
+  function closeSheet() {
+    $("sheet").hidden = true;
+    $("who").focus();
   }
 
   // ---------------------------------------------------------------- événements
@@ -507,16 +579,25 @@
         const r = await api("/players", { method: "POST", body: { name } });
         S.token = r.token;
         store.set(KEY, r.token);
+        S.newCode = r.code;
         await loadMe();
         if (S.pending) {
           const code = S.pending.code;
           S.pending = null;
           await joinRoom(code);
-          if (!S.me.picks[S.roomView?.fmt] && !locked()) {
-            S.fmt = S.roomView.fmt;
-            S.tab = "pronos";
-            render();
-          }
+        } else render();
+      }
+      if (id === "recoverForm") {
+        const r = await api("/recover", { method: "POST", body: { code: $("rcode").value } });
+        S.token = r.token;
+        store.set(KEY, r.token);
+        S.recover = false;
+        await loadMe();
+        toast(`Content de te revoir, ${r.name} !`);
+        if (S.pending) {
+          const code = S.pending.code;
+          S.pending = null;
+          await joinRoom(code);
         } else render();
       }
       if (id === "joinForm") {
@@ -545,6 +626,7 @@
       $("pick")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
       return;
     }
+    if (e.target.id === "sheet") return closeSheet();
     const t = e.target.closest("button,[data-tab]");
     if (!t) return;
     const d = t.dataset;
@@ -562,6 +644,7 @@
         if (j >= 0) dr.splice(j, 1);
         else if (dr.length < f) dr.push(i);
         else return toast(`Ton top ${f} est complet : retape une candidate pour l'enlever.`);
+        store.set(DRAFT(f), JSON.stringify(dr));
         keep(render);
         if (dr.length === f) savePicks(f);
         return;
@@ -579,10 +662,33 @@
         return applyFilter();
       }
       if (d.clear !== undefined) {
+        if (!S.drafts[S.fmt]?.length || !confirm(`Effacer ton top ${S.fmt} ?`)) return;
         S.drafts[S.fmt] = [];
+        store.set(DRAFT(S.fmt), "[]");
         return keep(render);
       }
       if (d.room) return openRoom(d.room);
+      if (d.recover !== undefined) {
+        S.recover = true;
+        render();
+        return $("rcode")?.focus();
+      }
+      if (d.copycode) {
+        await navigator.clipboard.writeText(d.copycode).catch(() => {});
+        return toast("Code copié !");
+      }
+      if (d.dismiss !== undefined) {
+        S.newCode = null;
+        return keep(render);
+      }
+      if (d.retry !== undefined) return savePicks(S.fmt);
+      if (t.id === "who") return account();
+      if (d.showcode !== undefined) {
+        const r = await api("/me/code", { method: "POST", body: {} });
+        $("sheetCode").innerHTML = `<div class="rcode">${esc(r.code)}</div><div class="row"><button class="cta" data-copycode="${esc(r.code)}">Copier</button></div><p class="small">Ce nouveau code remplace l'ancien.</p>`;
+        return;
+      }
+      if (d.sheetx !== undefined) return closeSheet();
       if (d.back !== undefined) {
         S.roomCode = null;
         S.roomView = null;
@@ -607,12 +713,13 @@
       }
       if (d.tele !== undefined) return tele(S.roomView.code);
       if (d.telex !== undefined) {
-        clearInterval(tele.h);
+        clearTimeout(tele.h);
         $("tele").hidden = true;
         if (params.get("tele")) history.replaceState(null, "", location.pathname);
         return render();
       }
       if (d.leave !== undefined) {
+        if (!confirm(`Quitter le salon « ${S.roomView.name} » ?`)) return;
         await api(`/rooms/${S.roomView.code}/leave`, { method: "POST", body: {} });
         S.roomCode = null;
         S.roomView = null;
@@ -660,6 +767,7 @@
   });
 
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("sheet").hidden) return closeSheet();
     if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("g[data-mp]")) {
       e.preventDefault();
       e.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -691,10 +799,6 @@
       history.replaceState(null, "", location.pathname);
       if (S.me) {
         await joinRoom(code).catch((e) => toast(e.message));
-        if (!S.me.picks[S.roomView?.fmt] && !locked() && S.roomView) {
-          S.fmt = S.roomView.fmt;
-          S.tab = "pronos";
-        }
       } else {
         try {
           const v = await api(`/rooms/${code}`);
@@ -705,18 +809,29 @@
       }
     }
     render();
-    // Les résultats officiels arrivent pendant l'émission : on rafraîchit régulièrement.
-    setInterval(async () => {
-      if (document.hidden || !S.me) return;
-      const before = S.cfg?.stage + String(S.cfg?.locked);
-      await loadCfg();
-      const changed = before !== S.cfg?.stage + String(S.cfg?.locked);
-      if (changed) await loadMe();
-      if (S.tab === "salons" && S.roomCode) await loadRoom();
-      if (S.tab === "classement") await loadBoard();
-      if (changed || S.tab === "salons" || S.tab === "classement") keep(render);
-      if (changed && S.cfg.stage !== "avant") toast(S.cfg.stage === "couronne" ? "Miss France 2027 est élue !" : `Le ${S.cfg.stage === "top5" ? "top 5" : "top 15"} est tombé !`);
-    }, 30000);
+    // Les résultats officiels arrivent pendant l'émission : on rafraîchit (10 s une fois les pronos fermés).
+    const tick = async () => {
+      try {
+        if (!document.hidden && S.me) {
+          const before = S.cfg?.stage + String(locked());
+          await loadCfg();
+          const changed = before !== S.cfg?.stage + String(locked());
+          if (changed || locked()) await loadMe();
+          if (S.tab === "salons" && S.roomCode) await loadRoom();
+          if (S.tab === "classement") await loadBoard();
+          const busy = document.activeElement?.matches?.("input,textarea");
+          if (!busy && (changed || (S.tab === "salons" && S.roomCode) || S.tab === "classement" || (locked() && S.tab === "pronos"))) keep(render);
+          else stageBar();
+          if (changed && S.cfg.stage !== "avant") toast(S.cfg.stage === "couronne" ? "Miss France 2027 est élue !" : `Le ${S.cfg.stage === "top5" ? "top 5" : "top 15"} est tombé !`);
+        }
+      } catch {}
+      setTimeout(tick, locked() ? 10000 : 30000);
+    };
+    setTimeout(tick, locked() ? 10000 : 30000);
+    // Dès que le réseau revient, on renvoie les tops pas encore enregistrés.
+    window.addEventListener("online", () => {
+      for (const f of Object.keys(S.saveErr)) if (S.drafts[f]?.length === +f) savePicks(+f);
+    });
   }
   start();
 }
