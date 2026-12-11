@@ -142,13 +142,11 @@ input[type=text]:focus,button:focus-visible{outline:2px solid var(--gold);outlin
 .rg.sel.pk .f{fill:#b08a1a;stroke:#b08a1a}
 .rg circle{fill:var(--gold)}
 .rg text{fill:var(--bg);font:700 14px Lora;text-anchor:middle;pointer-events:none}
-.om{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.omt{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:0 0 4px;overflow:hidden;font-size:12px;line-height:1.2;text-align:center}
-.omt img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 12%}
-.omt span:last-child{display:block;padding:4px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.omt.sel{border-color:var(--gold)}
-.omt.pk{box-shadow:0 0 0 3px var(--gold)}
-.omt .num{min-width:22px;height:22px;line-height:22px;font-size:12px}
+.rg .box{fill:rgba(255,255,255,.03);stroke:var(--line);stroke-width:1.2}
+.rg:hover .box,.rg:focus-visible .box{fill:rgba(255,255,255,.07)}
+.rg.pk .box{stroke:var(--gold);stroke-width:2.5}
+.rg text.lb{fill:var(--mute);font:600 18px Lora}
+.rg.sel text.lb,.rg.pk text.lb{fill:var(--gold)}
 .pick{display:flex;gap:14px;align-items:center;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
 .pick img{width:110px;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;flex:none}
 .pick>div{flex:1}
