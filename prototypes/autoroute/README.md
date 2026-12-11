@@ -14,7 +14,17 @@ npm run dev
 
 Puis ouvrir `http://localhost:5173` (sur le téléphone : l'adresse « Network », même Wi-Fi).
 
-La caméra (pilote qui imite le joueur) ne marche que sur `localhost` ou en https : c'est une règle des navigateurs.
+Pour essayer la caméra (le pilote qui imite le joueur) comme elle tournera en ligne, lancer plutôt la version construite :
+
+```
+npm run build
+npm run preview
+```
+
+Puis ouvrir `http://localhost:4173`. Avec `npm run dev`, la caméra marche aussi, mais le suivi du visage tourne
+dans la page au lieu du worker (le serveur de développement ne sait pas servir ce worker), donc moins souvent.
+
+La caméra ne marche que sur `localhost` ou en https : c'est une règle des navigateurs.
 Sur un téléphone, il faut donc une adresse https (le site en ligne), pas l'adresse « Network ».
 
 ## Ce qu'il y a
