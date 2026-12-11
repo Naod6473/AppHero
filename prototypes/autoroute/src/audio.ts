@@ -25,6 +25,7 @@ export class Audio {
   private timer: number | null = null;
   muted = false;
   musicOn = true;
+  private intensity = 0; // 0..1 : suit le multiplicateur, la musique s'étoffe quand le combo monte
 
   start() {
     if (this.ctx) {
@@ -119,9 +120,10 @@ export class Audio {
   }
 
   /** Mise à jour continue : vitesse (m/s), régime (0..8), direction, pluie, frottement. */
-  update(o: { speed: number; rpm: number; steerRate: number; steer: number; rain: number; scrape: number; running: boolean; slow: number }) {
+  update(o: { speed: number; rpm: number; steerRate: number; steer: number; rain: number; scrape: number; running: boolean; slow: number; intensity?: number }) {
     const ctx = this.ctx;
     if (!ctx) return;
+    this.intensity = o.intensity ?? 0;
     const t = ctx.currentTime;
     const on = o.running ? 1 : 0;
     const f = 28 + o.rpm * 16;
@@ -173,20 +175,39 @@ export class Audio {
     this.burst(0.06, "highpass", 2500, 1800, 1, 0.05);
   }
 
-  combo(level: number) {
-    const ctx = this.ctx;
-    if (!ctx) return;
-    const t = ctx.currentTime;
+  private blip(f: number, when: number, dur: number, vol: number, type: OscillatorType = "triangle") {
+    const ctx = this.ctx!;
+    const t = ctx.currentTime + when;
     const o = ctx.createOscillator();
-    o.type = "triangle";
-    o.frequency.setValueAtTime(NOTE(76 + Math.min(level, 8) * 2), t);
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.08, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(this.sfx);
     o.start(t);
-    o.stop(t + 0.3);
+    o.stop(t + dur + 0.05);
+  }
+
+  /** Frôlement réussi : la note monte avec le multiplicateur, et s'enrichit quand c'est passé très près. */
+  combo(level: number, tier = 0) {
+    if (!this.ctx) return;
+    const scale = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22];
+    const n = 69 + scale[Math.max(0, Math.min(scale.length - 1, level - 1))];
+    this.blip(NOTE(n), 0, 0.26, 0.085);
+    if (tier >= 1) this.blip(NOTE(n + 7), 0.06, 0.24, 0.07);
+    if (tier >= 2) {
+      this.blip(NOTE(n + 12), 0.12, 0.3, 0.07);
+      this.blip(NOTE(n + 19), 0.18, 0.36, 0.05, "sine");
+    }
+  }
+
+  /** Le multiplicateur est retombé. */
+  lost() {
+    if (!this.ctx) return;
+    this.blip(NOTE(64), 0, 0.2, 0.06, "sawtooth");
+    this.blip(NOTE(57), 0.11, 0.34, 0.06, "sawtooth");
   }
 
   crash() {
@@ -234,14 +255,18 @@ export class Audio {
     // batterie
     if (s % 4 === 0) this.kick(t);
     if (s === 4 || s === 12) this.snare(t);
-    if (s % 2 === 1 || (section >= 2 && s % 2 === 0)) this.hat(t, s % 4 === 2 ? 0.05 : 0.03);
+    const hot = this.intensity;
+    if (s % 2 === 1 || ((section >= 2 || hot > 0.3) && s % 2 === 0)) this.hat(t, s % 4 === 2 ? 0.05 : 0.03);
+    if (hot > 0.55 && (s === 10 || s === 14)) this.snare(t, 0.14);
     // basse en croches
     if (s % 2 === 0) this.tone("sawtooth", NOTE(ch[0] - 24 + (s % 8 === 6 ? 12 : 0)), t, sd * 1.8, 0.16, 700, false);
     // arpège
     if (section !== 1 || s % 2 === 0) {
       const seq = [0, 1, 2, 1, 2, 0, 1, 2];
       const n = ch[seq[s % 8]] + 12 + (s >= 8 && section >= 2 ? 12 : 0);
-      this.tone("square", NOTE(n), t, sd * 0.9, 0.035, 2400, true);
+      this.tone("square", NOTE(n), t, sd * 0.9, 0.035, 2400 + hot * 1800, true);
+      // quand le combo est haut, une deuxième voix à l'octave vient doubler l'arpège
+      if (hot > 0.4 && s % 2 === 0) this.tone("sawtooth", NOTE(n + 12), t, sd * 0.7, 0.012 + hot * 0.012, 3600, true);
     }
     // nappe au début de chaque mesure
     if (s === 0) for (const n of ch) this.pad(NOTE(n), t, sd * 16);
@@ -302,7 +327,7 @@ export class Audio {
     o.stop(t + 0.32);
   }
 
-  private snare(t: number) {
+  private snare(t: number, vol = 0.32) {
     const ctx = this.ctx!;
     const src = ctx.createBufferSource();
     src.buffer = this.noise;
@@ -311,7 +336,7 @@ export class Audio {
     flt.frequency.value = 1800;
     flt.Q.value = 0.7;
     const g = ctx.createGain();
-    g.gain.setValueAtTime(0.32, t);
+    g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
     src.connect(flt).connect(g).connect(this.musicBus);
     g.connect(this.reverb);

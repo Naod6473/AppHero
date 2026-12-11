@@ -92,8 +92,8 @@ export class Input {
     const l = this.keys.has("ArrowLeft") || this.keys.has("KeyA") || this.keys.has("KeyQ");
     const r = this.keys.has("ArrowRight") || this.keys.has("KeyD");
     const target = (r ? 1 : 0) - (l ? 1 : 0);
-    // le clavier monte en douceur pour rester « analogique »
-    const rate = target === 0 ? 7 : 3.2;
+    // le clavier monte en douceur pour rester « analogique », mais vite : il faut pouvoir slalomer
+    const rate = target === 0 ? 9 : target * this.keySteer < 0 ? 12 : 5.5;
     this.keySteer += Math.max(-rate * dt, Math.min(rate * dt, target - this.keySteer));
     let s = this.keySteer;
 

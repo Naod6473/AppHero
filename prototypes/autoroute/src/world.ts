@@ -2,6 +2,7 @@
 // Le joueur reste à z = 0 : c'est le monde qui défile vers +z (pas de souci de précision sur les longues parties).
 import * as THREE from "three";
 import { Env } from "./env";
+import { glowTexture } from "./lowpoly";
 
 export const LANE_W = 3.6;
 export const LANES = [-1.5, -0.5, 0.5, 1.5].map((k) => k * LANE_W);
@@ -101,6 +102,36 @@ function unitBox() {
   return g;
 }
 
+/** Écrit une matrice « échelle + translation » directement dans le tableau d'un InstancedMesh. */
+function setST(a: ArrayLike<number> & { [i: number]: number }, o: number, sx: number, sy: number, sz: number, x: number, y: number, z: number) {
+  a[o] = sx; a[o + 1] = 0; a[o + 2] = 0; a[o + 3] = 0;
+  a[o + 4] = 0; a[o + 5] = sy; a[o + 6] = 0; a[o + 7] = 0;
+  a[o + 8] = 0; a[o + 9] = 0; a[o + 10] = sz; a[o + 11] = 0;
+  a[o + 12] = x; a[o + 13] = y; a[o + 14] = z; a[o + 15] = 1;
+}
+
+/** Faisceau des phares : fort au ras du capot, il s'estompe au loin et sur les côtés. */
+function beamTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const x = c.getContext("2d")!;
+  const img = x.createImageData(64, 64);
+  for (let j = 0; j < 64; j++)
+    for (let i = 0; i < 64; i++) {
+      const u = (i + 0.5) / 64 - 0.5, v = 1 - (j + 0.5) / 64; // v = 0 près, 1 loin
+      const side = Math.max(0, 1 - Math.pow(Math.abs(u) * 2, 2.2));
+      const two = 0.75 + 0.25 * Math.cos(u * Math.PI * 4); // deux phares
+      const a = Math.pow(1 - v, 1.6) * Math.min(1, v * 12) * side * two;
+      const o = (j * 64 + i) * 4;
+      img.data[o] = img.data[o + 1] = img.data[o + 2] = 255;
+      img.data[o + 3] = Math.round(a * 255);
+    }
+  x.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 /** Texture de panneau d'autoroute. */
 function signTexture(num: number) {
   const c = document.createElement("canvas");
@@ -133,11 +164,11 @@ export class World {
   roadMat = lambert("#4a4258");
   groundMat = lambert("#4a3a52");
   lampHeadMat = new THREE.MeshBasicMaterial({ color: "#ffe2a8" });
-  poolMat = new THREE.MeshBasicMaterial({ color: "#ffcf8a", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  poolMat = new THREE.MeshBasicMaterial({ color: "#ffcf8a", map: glowTexture(64), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
   cloudMat = new THREE.MeshBasicMaterial({ color: "#fff", fog: false, transparent: true, opacity: 0.9, depthWrite: false });
   starMat = new THREE.PointsMaterial({ color: "#fff", size: 2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false });
   rainMat = new THREE.LineBasicMaterial({ color: "#a8c4ff", transparent: true, opacity: 0, depthWrite: false });
-  headBeamMat = new THREE.MeshBasicMaterial({ color: "#ffeec8", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  headBeamMat = new THREE.MeshBasicMaterial({ color: "#ffeec8", map: beamTexture(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
   trainWinMat = new THREE.MeshBasicMaterial({ color: "#ffe6b0" });
   fog = new THREE.Fog("#000", 40, 520);
 
@@ -146,7 +177,7 @@ export class World {
   private lamps: { poles: THREE.InstancedMesh; arms: THREE.InstancedMesh; heads: THREE.InstancedMesh; pools: THREE.InstancedMesh; z: number[] };
   private gantry = new THREE.Group();
   private gantryZ = -420;
-  private gantryNum = 3;
+  private gantryNum = 0;
   private signMat: THREE.MeshBasicMaterial;
   private buildings: { mesh: THREE.InstancedMesh; z: number[]; x: number[]; s: THREE.Vector3[]; side: number }[] = [];
   private train = new THREE.Group();
@@ -157,6 +188,9 @@ export class World {
   private rainPos: Float32Array;
   private stars: THREE.Points;
   private dummy = new THREE.Object3D();
+  private fogCol = new THREE.Color();
+  private tmpCol = new THREE.Color();
+  private signTex: THREE.Texture[] = [];
   headBeam: THREE.Mesh;
 
   constructor() {
@@ -296,7 +330,8 @@ export class World {
     legR.position.x = BARRIER_X + 0.3;
     const beam = new THREE.Mesh(new THREE.BoxGeometry(BARRIER_X * 2 + 1, 0.5, 0.5), gMat);
     beam.position.set(0, 6.9, 0);
-    this.signMat = new THREE.MeshBasicMaterial({ map: signTexture(this.gantryNum) });
+    for (const n of [3, 7, 12, 18, 24]) this.signTex.push(signTexture(n));
+    this.signMat = new THREE.MeshBasicMaterial({ map: this.signTex[0] });
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 2.0), this.signMat);
     sign.position.set(LANES[3] - 0.4, 5.9, 0.3);
     const sign2 = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.7), new THREE.MeshBasicMaterial({ map: (() => {
@@ -404,12 +439,16 @@ export class World {
     this.train.position.set(-17, 0, 9999);
     s.add(this.train);
 
-    // Phares du joueur : une nappe de lumière devant la voiture (la nuit)
-    const beamGeo = new THREE.BufferGeometry();
-    beamGeo.setAttribute("position", new THREE.Float32BufferAttribute([-1.0, 0, -2, 1.0, 0, -2, -4.5, 0, -32, 4.5, 0, -32], 3));
-    beamGeo.setIndex([0, 2, 1, 1, 2, 3]);
+    // Phares du joueur : une nappe de lumière devant la voiture (la nuit), qui s'évase et s'estompe
+    const beamGeo = new THREE.PlaneGeometry(1, 1, 6, 8);
+    const bp = beamGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < bp.count; i++) {
+      const u = bp.getX(i), v = bp.getY(i) + 0.5; // v : 0 au ras du capot, 1 au loin
+      bp.setXYZ(i, u * (2.4 + v * 9), 0, -2.2 - v * 40);
+    }
     this.headBeam = new THREE.Mesh(beamGeo, this.headBeamMat);
     this.headBeam.position.y = 0.02;
+    this.headBeam.frustumCulled = false;
     s.add(this.headBeam);
 
     // Pluie : des traits qui tombent autour de la caméra
@@ -436,6 +475,14 @@ export class World {
     b.s[i].set(rand(10, 26), far ? rand(25, 90) : rand(8, 32), rand(12, 28));
   }
 
+  /** Lumière d'un lampadaire qui passe au-dessus de nous (0..1), pour éclairer l'habitacle la nuit. */
+  lampPulse(playerX: number) {
+    let best = 99;
+    for (const z of this.lamps.z) if (Math.abs(z + 2) < best) best = Math.abs(z + 2);
+    const dx = (playerX + BARRIER_X - 4.3) / 7;
+    return Math.exp(-(best * best) / 60) / (1 + dx * dx);
+  }
+
   /** dz = distance parcourue par le joueur pendant la frame. */
   update(dt: number, dz: number, dist: number, playerX: number, env: Env, playerSpeed: number) {
     // Couleurs
@@ -446,7 +493,7 @@ export class World {
     u.sunDir.value.copy(env.sunDir);
     u.night.value = env.night;
     u.rain.value = env.rain;
-    const fogCol = new THREE.Color().copy(env.fog).lerp(new THREE.Color("#6a6a7a").multiplyScalar(0.5 + 0.5 * (1 - env.night)), env.rain * 0.4);
+    const fogCol = this.fogCol.copy(env.fog).lerp(this.tmpCol.set("#6a6a7a").multiplyScalar(0.5 + 0.5 * (1 - env.night)), env.rain * 0.4);
     this.fog.color.copy(fogCol);
     this.fog.near = 30 - env.rain * 15;
     this.fog.far = 560 - env.night * 80 - env.rain * 200;
@@ -469,12 +516,12 @@ export class World {
     bu.night.value = env.night;
     this.roadMat.color.copy(env.road).multiplyScalar(1 - env.rain * 0.3);
     this.groundMat.color.copy(env.ground);
-    this.cloudMat.color.copy(env.cloud).lerp(new THREE.Color("#888"), env.rain * 0.5);
+    this.cloudMat.color.copy(env.cloud).lerp(this.tmpCol.set("#888"), env.rain * 0.5);
     this.starMat.opacity = Math.max(0, env.night - 0.4) * 1.6 * (1 - env.rain);
     this.lampHeadMat.color.setRGB(1, 0.85, 0.6).multiplyScalar(0.55 + env.night * 0.8);
-    this.poolMat.opacity = env.night * 0.33;
-    this.headBeamMat.opacity = env.night * 0.16;
-    this.trainWinMat.color.setRGB(0.55, 0.55, 0.6).lerp(new THREE.Color(1.2, 1.0, 0.7), env.night);
+    this.poolMat.opacity = env.night * 0.13;
+    this.headBeamMat.opacity = env.night * 0.2;
+    this.trainWinMat.color.setRGB(0.55, 0.55, 0.6).lerp(this.tmpCol.setRGB(1.2, 1.0, 0.7), env.night);
     this.headBeam.position.x = playerX;
 
     // Défilement périodique
@@ -483,28 +530,15 @@ export class World {
 
     // Lampadaires
     const L = this.lamps;
+    const pa = L.poles.instanceMatrix.array, aa = L.arms.instanceMatrix.array, ha = L.heads.instanceMatrix.array, oa = L.pools.instanceMatrix.array;
     for (let i = 0; i < L.z.length; i++) {
       L.z[i] += dz;
       if (L.z[i] > 40) L.z[i] -= L.z.length * 48;
-      const z = L.z[i];
-      const d = this.dummy;
-      d.rotation.set(0, 0, 0);
-      d.position.set(-BARRIER_X, 0.9, z);
-      d.scale.set(0.22, 8.6, 0.22);
-      d.updateMatrix();
-      L.poles.setMatrixAt(i, d.matrix);
-      d.position.set(-BARRIER_X + 2.2, 9.3, z);
-      d.scale.set(4.6, 0.18, 0.18);
-      d.updateMatrix();
-      L.arms.setMatrixAt(i, d.matrix);
-      d.position.set(-BARRIER_X + 4.3, 9.3, z);
-      d.scale.set(1, 1, 1);
-      d.updateMatrix();
-      L.heads.setMatrixAt(i, d.matrix);
-      d.position.set(-BARRIER_X + 4.6, 0.02, z);
-      d.scale.set(5.5, 1, 7);
-      d.updateMatrix();
-      L.pools.setMatrixAt(i, d.matrix);
+      const z = L.z[i], o = i * 16;
+      setST(pa, o, 0.22, 8.6, 0.22, -BARRIER_X, 0.9, z);
+      setST(aa, o, 4.6, 0.18, 0.18, -BARRIER_X + 2.2, 9.3, z);
+      setST(ha, o, 1, 1, 1, -BARRIER_X + 4.3, 9.3, z);
+      setST(oa, o, 5.5, 1, 7, -BARRIER_X + 4.6, 0.02, z);
     }
     for (const m of [L.poles, L.arms, L.heads, L.pools]) m.instanceMatrix.needsUpdate = true;
 
@@ -512,26 +546,22 @@ export class World {
     this.gantryZ += dz;
     if (this.gantryZ > 40) {
       this.gantryZ = -rand(560, 700);
-      this.gantryNum = (this.gantryNum % 39) + 1;
-      this.signMat.map?.dispose();
-      this.signMat.map = signTexture(this.gantryNum);
-      this.signMat.needsUpdate = true;
+      this.gantryNum = (this.gantryNum + 1) % this.signTex.length;
+      this.signMat.map = this.signTex[this.gantryNum];
     }
     this.gantry.position.z = this.gantryZ;
 
     // Immeubles
     for (const b of this.buildings) {
+      const arr = b.mesh.instanceMatrix.array;
       for (let i = 0; i < b.z.length; i++) {
         b.z[i] += dz;
         if (b.z[i] > 60) {
           b.z[i] -= FAR + 60;
           this.respawnBuilding(b, i);
         }
-        this.dummy.position.set(b.x[i], 0, b.z[i]);
-        this.dummy.scale.copy(b.s[i]);
-        this.dummy.rotation.set(0, 0, 0);
-        this.dummy.updateMatrix();
-        b.mesh.setMatrixAt(i, this.dummy.matrix);
+        const sc = b.s[i];
+        setST(arr, i * 16, sc.x, sc.y, sc.z, b.x[i], 0, b.z[i]);
       }
       b.mesh.instanceMatrix.needsUpdate = true;
     }

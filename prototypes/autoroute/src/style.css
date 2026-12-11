@@ -19,5 +19,26 @@ h1 { margin: 0; font-size: clamp(40px, 10vw, 58px); line-height: 1; letter-spaci
 .best { font-size: 14px; color: #ffcf8a; margin: 10px 0 0; min-height: 1em; }
 .kicker { margin: 0; text-transform: uppercase; letter-spacing: 0.18em; font-size: 12px; opacity: 0.7; }
 .score { margin: 6px 0 0; font-size: 64px; font-weight: 900; font-style: italic; color: #ffcf8a; line-height: 1; font-variant-numeric: tabular-nums; }
-.line { margin: 10px 0 0; opacity: 0.85; }
+.rule { font-size: 13px; opacity: 0.8; margin: 8px 0 0; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 0; }
+.stats div { background: rgba(255, 255, 255, 0.07); border-radius: 12px; padding: 8px 6px; }
+.stats dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.65; }
+.stats dd { margin: 2px 0 0; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff3e2; }
 #over .big { margin-top: 20px; }
+
+/* Téléphone à l'horizontale : peu de hauteur, on resserre tout */
+@media (max-height: 480px) {
+  .panel { top: 50%; padding: 14px 20px 16px; width: min(560px, calc(100% - 32px)); }
+  h1 { font-size: 38px; }
+  .sub { margin: 6px 0 12px; font-size: 14px; }
+  .big { font-size: 17px; padding: 10px 32px; }
+  .modes { margin-top: 12px; }
+  .hint { margin-top: 10px; font-size: 12px; }
+  .rule { font-size: 12px; margin-top: 4px; }
+  .score { font-size: 44px; margin-top: 2px; }
+  .stats { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .stats dt { font-size: 9px; letter-spacing: 0.06em; }
+  .stats dd { font-size: 16px; }
+  #over .big { margin-top: 12px; }
+  .best { margin-top: 6px; }
+}

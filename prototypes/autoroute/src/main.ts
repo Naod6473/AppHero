@@ -1,38 +1,56 @@
 // Voie rapide : la boucle de jeu.
 import * as THREE from "three";
 import { Env } from "./env";
-import { World, BARRIER_X } from "./world";
-import { Traffic, lightMat } from "./traffic";
-import { Cockpit, EYE } from "./cockpit";
-import { Fx } from "./fx";
+import { World, BARRIER_X, LANES } from "./world";
+import { Traffic } from "./traffic";
+import { Cockpit, OFF } from "./cockpit";
+import { Fx, Quality } from "./fx";
 import { Input } from "./input";
 import { Audio } from "./audio";
+import { Score, TIERS } from "./rules";
+import { CARS } from "./cars";
 
 const KEY = "voierapide_";
 const $ = (id: string) => document.getElementById(id)!;
+const store = {
+  get: (k: string) => { try { return localStorage.getItem(KEY + k); } catch { return null; } },
+  set: (k: string, v: string) => { try { localStorage.setItem(KEY + k, v); } catch { /* stockage indisponible */ } },
+};
+const debug = location.search.includes("debug");
 
 const canvas = $("c") as HTMLCanvasElement;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", stencil: false });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
+const touch = Input.touchDevice();
+const quality = new Quality(!location.search.includes("fixe"));
+{
+  // on repart du réglage trouvé la dernière fois sur cet appareil
+  const [qs, ql] = (store.get("q") || "").split("|").map(Number);
+  if (quality.auto && qs >= 0.55 && qs <= 1 && ql >= 0 && ql <= 2) {
+    quality.scale = qs;
+    quality.level = ql;
+  }
+}
+let car = CARS[Math.max(0, CARS.findIndex((c) => c.id === store.get("car")))] ?? CARS[0];
 const env = new Env();
 const world = new World();
 const traffic = new Traffic(world.scene);
-const cockpit = new Cockpit(world.scene);
-const fx = new Fx();
+const cockpit = new Cockpit(world.scene, car);
+const fx = new Fx(quality.samples);
 const input = new Input(canvas);
 const audio = new Audio();
+const score = new Score();
 cockpit.onWipe = () => audio.wiperClick();
 
 type State = "menu" | "play" | "crash" | "over";
 let state: State = "menu";
-let speed = 34; // m/s
+const V0 = 130 / 3.6;
+const VREF = 265 / 3.6;
+let baseSpeed = 34; // vitesse « de croisière », qui monte avec le temps
+let speed = 34; // vitesse réelle (avec l'élan des frôlements)
 let dist = 0;
-let score = 0;
-let combo = 1;
-let comboTimer = 0;
-let nearCount = 0;
-let playerX = 1.8;
+let playerX = LANES[2];
 let vx = 0;
 let steer = 0;
 let prevSteer = 0;
@@ -42,52 +60,64 @@ let shake = 0;
 let nearFx = 0;
 let flash = 0;
 let crashT = 0;
-let radioTimer = 0;
-let radioMsg = "";
-let radioMsgT = 0;
+let scrapeSlow = 0;
+let hudTimer = 0;
+let label = "";
+let labelPts = 0;
+let labelTier = 0;
+let labelAge = 9;
 let exterior = false;
 let paused = false;
-let frame = 0;
-let best = Number(localStorage.getItem(KEY + "best") || 0);
+let warm = 3;
+let baseFov = 60;
+let best = Number(store.get("best") || 0);
 
-const START_SPEED = 130 / 3.6;
-const MAX_SPEED = 265 / 3.6;
-const PLAYER_LIMIT = BARRIER_X - 0.3 - 0.91;
+const baseAt = (t: number) => Math.min(car.vmax / 3.6, V0 + 0.2 * car.accel * t);
+const trafficAt = (base: number) => 68 / 3.6 + 0.3 * (base - V0);
+const difficultyAt = (base: number) => Math.max(0, Math.min(1.2, (base - V0) / (VREF - V0)));
 
-function resize() {
+function applyQuality() {
   const w = innerWidth, h = innerHeight;
-  const dpr = Math.min(devicePixelRatio || 1, w * h > 1.5e6 ? 1.25 : 1.75);
+  // plafond de pixels : inutile de calculer du 4K sur un téléphone
+  const cap = Math.sqrt((touch ? 2.6e6 : 4.2e6) / (w * h));
+  const dpr = Math.max(0.6, Math.min(devicePixelRatio || 1, 2, cap) * quality.scale);
   renderer.setPixelRatio(dpr);
   renderer.setSize(w, h, false);
-  const aspect = w / h;
-  // champ horizontal ~80° en paysage ; en portrait on limite le champ vertical
-  const hfov = exterior ? 72 : 96;
-  let vfov = (2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(hfov / 2)) / aspect) * 180) / Math.PI;
-  vfov = aspect < 1 ? 78 : Math.max(56, Math.min(84, vfov));
-  cockpit.camera.fov = vfov;
-  cockpit.camera.aspect = aspect;
-  cockpit.camera.updateProjectionMatrix();
+  fx.setSamples(quality.samples);
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   fx.setSize(size.x, size.y);
+  cockpit.mirrorEnabled = quality.mirror;
+}
+
+function resize() {
+  applyQuality();
+  const aspect = innerWidth / innerHeight;
+  // champ horizontal large en paysage ; en portrait on borne le champ vertical
+  const hfov = exterior ? 74 : 96;
+  let vfov = (2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(hfov / 2)) / aspect) * 180) / Math.PI;
+  vfov = aspect < 1 ? 78 : Math.max(58, Math.min(84, vfov));
+  baseFov = vfov;
+  cockpit.camera.aspect = aspect;
+  cockpit.layout(aspect);
 }
 addEventListener("resize", resize);
 resize();
 
 // ---------- interface ----------
 const menu = $("menu"), over = $("over");
+const fr = (n: number) => Math.round(n).toLocaleString("fr-FR");
 function showBest() {
-  $("bestMenu").textContent = best > 0 ? `Record : ${best.toLocaleString("fr-FR")}` : "";
+  $("bestMenu").textContent = best > 0 ? `Record : ${fr(best)}` : "";
 }
 showBest();
-if (Input.touchDevice()) {
+if (touch) {
   $("modes").hidden = false;
   $("hint").textContent = "Glisse le doigt à gauche ou à droite, ou incline le téléphone.";
-  const saved = localStorage.getItem(KEY + "mode");
-  if (saved === "tilt") setMode("tilt", false);
+  if (store.get("mode") === "tilt") setMode("tilt", false);
 }
 function setMode(m: "touch" | "tilt", ask: boolean) {
   input.mode = m;
-  localStorage.setItem(KEY + "mode", m);
+  store.set("mode", m);
   document.querySelectorAll<HTMLButtonElement>("#modes button").forEach((b) => b.classList.toggle("on", b.dataset.mode === m));
   if (m === "tilt" && ask) input.requestTilt().then((ok) => { if (!ok) setMode("touch", false); });
 }
@@ -103,23 +133,24 @@ async function startGame() {
   menu.hidden = true;
   over.hidden = true;
   state = "play";
-  speed = START_SPEED;
-  dist = 0;
-  score = 0;
-  combo = 1;
-  comboTimer = 0;
-  nearCount = 0;
   gameTime = 0;
   envTime = 0;
-  playerX = 1.8;
+  baseSpeed = V0;
+  speed = V0;
+  dist = 0;
+  score.reset();
+  playerX = LANES[2];
   vx = 0;
   steer = 0;
   shake = 0;
   flash = 0;
+  scrapeSlow = 0;
+  label = "";
+  labelAge = 9;
   cockpit.clearCrack();
   cockpit.clearDrops();
-  traffic.reset();
-  traffic.prefill(speed, 0);
+  traffic.reset(2, 58);
+  traffic.fill(0, V0 - trafficAt(V0));
 }
 $("btnPlay").addEventListener("click", startGame);
 $("btnAgain").addEventListener("click", startGame);
@@ -131,9 +162,9 @@ const btnSound = $("btnSound");
 function toggleMute() {
   audio.setMuted(!audio.muted);
   btnSound.classList.toggle("off", audio.muted);
-  localStorage.setItem(KEY + "muted", audio.muted ? "1" : "0");
+  store.set("muted", audio.muted ? "1" : "0");
 }
-if (localStorage.getItem(KEY + "muted") === "1") {
+if (store.get("muted") === "1") {
   audio.muted = true;
   btnSound.classList.add("off");
 }
@@ -161,19 +192,22 @@ function crash(hitX: number) {
   nearFx = 1;
   audio.crash();
   cockpit.crack(Math.max(-1, Math.min(1, (hitX - playerX) / 1.6)));
-  if (score > best) {
-    best = Math.floor(score);
-    localStorage.setItem(KEY + "best", String(best));
+  if (score.score > best) {
+    best = Math.floor(score.score);
+    store.set("best", String(best));
   }
   if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
 }
 
 function showOver() {
   state = "over";
-  const s = Math.floor(score);
-  $("oScore").textContent = s.toLocaleString("fr-FR");
-  $("oLine").textContent = `${(dist / 1000).toFixed(1).replace(".", ",")} km · ${nearCount} frôlement${nearCount > 1 ? "s" : ""}`;
-  $("oBest").textContent = s >= best && s > 0 ? "Nouveau record !" : `Record : ${best.toLocaleString("fr-FR")}`;
+  const s = Math.floor(score.score);
+  $("oScore").textContent = fr(s);
+  $("oDist").textContent = `${(dist / 1000).toFixed(1).replace(".", ",")} km`;
+  $("oSpeed").textContent = `${Math.round(score.topKmh)} km/h`;
+  $("oNear").textContent = String(score.nears);
+  $("oCombo").textContent = `×${score.bestMult}`;
+  $("oBest").textContent = s >= best && s > 0 ? "Nouveau record !" : `Record : ${fr(best)}`;
   over.hidden = false;
   showBest();
 }
@@ -181,14 +215,47 @@ function showOver() {
 // ---------- boucle ----------
 let last = performance.now();
 const tmp = new THREE.Vector3();
+const forced: THREE.Object3D[] = [];
 
 function tick(now: number) {
   requestAnimationFrame(tick);
-  let rdt = Math.min(0.05, (now - last) / 1000);
+  const real = (now - last) / 1000;
+  const rdt = Math.min(0.05, real);
   last = now;
   if (paused) return;
-  frame++;
+  if (warm === 0 && quality.tick(real)) {
+    applyQuality();
+    store.set("q", `${quality.scale.toFixed(2)}|${quality.level}`);
+  }
+  step(rdt, now / 1000);
+  draw(now / 1000);
+}
 
+/** Pilote automatique : écran titre, et essais automatiques (?debug). Vise la voie du passage garanti. */
+function autopilot(risky: boolean) {
+  const rows = traffic.rows;
+  let i = 0;
+  while (i < rows.length && rows[i].zFront > 1.5) i++;
+  if (i >= rows.length) return Math.max(-1, Math.min(1, -vx * 0.1));
+  const r0 = rows[i], r1 = rows[i + 1];
+  let tx = LANES[r0.path];
+  if (risky) {
+    // frôle un voisin de la prochaine rangée, du côté où il faudra aller ensuite
+    const want = r1 ? Math.sign(r1.path - r0.path) : 0;
+    let hug: (typeof traffic.vehicles)[number] | null = null;
+    for (const v of traffic.vehicles) {
+      if (!v.active || v.z - v.L / 2 > r0.zRear + 1 || v.z + v.L / 2 < r0.zFront - 1) continue;
+      const side = Math.sign(v.x - tx);
+      const dx = Math.abs(v.x - tx);
+      if (dx < 1.5 || dx > 4.4 || (want !== 0 && side !== want)) continue;
+      if (!hug || dx < Math.abs(hug.x - tx)) hug = v;
+    }
+    if (hug) tx = hug.x - Math.sign(hug.x - tx) * ((hug.W + car.width) / 2 + 0.3);
+  }
+  return Math.max(-1, Math.min(1, (tx - playerX) * 1.1 - vx * 0.1));
+}
+
+function step(rdt: number, tt: number) {
   // ralenti au crash
   let timeScale = 1;
   if (state === "crash") {
@@ -204,35 +271,45 @@ function tick(now: number) {
   // vitesse et difficulté
   if (state === "play") {
     gameTime += dt;
-    speed = Math.min(MAX_SPEED, START_SPEED + gameTime * 0.2);
+    baseSpeed = baseAt(gameTime);
+    scrapeSlow = Math.max(0, scrapeSlow - dt * 0.15);
+    speed = baseSpeed * (1 + 0.1 * score.boost) * (1 - scrapeSlow);
   } else if (state === "menu") {
-    speed += (34 - speed) * Math.min(1, rdt);
+    baseSpeed += (V0 * 0.95 - baseSpeed) * Math.min(1, rdt);
+    speed = baseSpeed;
   }
-  const difficulty = Math.max(0, Math.min(1, (speed - START_SPEED) / (MAX_SPEED - START_SPEED)));
+  const kmh = speed * 3.6;
+  const d = state === "menu" ? 0.2 : difficultyAt(baseSpeed);
+  const vTraffic = trafficAt(baseSpeed);
+  const vRel = Math.max(4, speed - vTraffic);
+  const vRelDesign = baseAt(gameTime + 5) * 1.05 - trafficAt(baseAt(gameTime + 5));
   envTime += dt;
   env.update(envTime);
 
   // direction
   let target = 0;
-  if (state === "play") target = input.steer(rdt);
+  if (state === "play") target = bot ? autopilot(bot === 2) : input.steer(rdt);
   else if (state === "menu") {
     input.steer(rdt); // garde la manette réactive
-    const want = traffic.bestLane(playerX);
-    target = Math.max(-0.6, Math.min(0.6, (want - playerX) * 0.35 - vx * 0.08));
+    target = autopilot(false) * 0.7;
   }
   prevSteer = steer;
-  steer += (target - steer) * Math.min(1, dt * 9);
+  steer += (target - steer) * Math.min(1, dt * 12);
   const steerRate = dt > 0 ? (steer - prevSteer) / dt : 0;
-  const maxLat = 6 + speed * 0.085;
-  vx += (steer * maxLat - vx) * Math.min(1, dt * 5);
+  const maxLat = (6.5 + speed * 0.085) * car.grip;
+  vx += (steer * maxLat - vx) * Math.min(1, dt * 7.5 * car.grip);
   playerX += vx * dt;
   let scrape = 0;
-  if (Math.abs(playerX) > PLAYER_LIMIT) {
-    playerX = Math.sign(playerX) * PLAYER_LIMIT;
+  const limit = BARRIER_X - 0.3 - car.width / 2;
+  if (Math.abs(playerX) > limit) {
+    playerX = Math.sign(playerX) * limit;
     if (Math.abs(vx) > 0.5 && Math.sign(vx) === Math.sign(playerX)) {
       scrape = 1;
       shake = Math.max(shake, 0.25);
-      if (state === "play") speed *= 1 - 0.25 * dt;
+      if (state === "play") {
+        scrapeSlow = Math.min(0.3, scrapeSlow + dt * 0.6);
+        if (score.scrape()) audio.lost();
+      }
     }
     vx *= 0.5;
   }
@@ -241,84 +318,129 @@ function tick(now: number) {
   dist += dz;
   world.update(dt, dz, dist, playerX, env, speed);
 
-  // trafic
-  const events = traffic.update(dt, speed, playerX, difficulty, state === "play" || state === "menu");
+  // trafic, frôlements, collision
+  traffic.setLook(env.night, env.rain);
+  const events = traffic.update(dt, vRel, playerX, car.width, d, vRelDesign, state === "play" || state === "menu");
   for (const e of events) {
-    const big = e.kind === "truck" || e.kind === "van";
-    audio.whoosh(e.side, e.near, big);
-    if (e.near && state === "play") {
-      combo = comboTimer > 0 ? Math.min(8, combo + 1) : 1;
-      comboTimer = 2.6;
-      const pts = 150 * combo * (1 + difficulty);
-      score += pts;
-      nearCount++;
-      nearFx = 1;
-      shake = Math.max(shake, 0.18);
-      radioMsg = combo > 1 ? `FRÔLÉ x${combo}` : "FRÔLÉ !";
-      radioMsgT = 1.1;
-      audio.combo(combo);
-    } else if (e.near) nearFx = Math.max(nearFx, 0.6);
+    const res = state === "play" ? score.near(e.gap, e.side, kmh) : null;
+    audio.whoosh(e.side, !!res || (state === "menu" && e.gap < 0.8), e.heavy);
+    if (res) {
+      labelTier = 2 - TIERS.indexOf(res.tier);
+      label = res.extra || res.label;
+      labelPts = res.pts;
+      labelAge = 0;
+      hudTimer = 0;
+      nearFx = Math.max(nearFx, 0.5 + labelTier * 0.25);
+      shake = Math.max(shake, 0.1 + labelTier * 0.07);
+      audio.combo(score.mult, labelTier);
+      if (navigator.vibrate) navigator.vibrate(12 + labelTier * 10);
+    }
   }
   if (state === "play") {
-    comboTimer -= dt;
-    if (comboTimer <= 0) combo = 1;
-    score += dz * 0.5 * (1 + difficulty);
-    const hit = traffic.hit(playerX);
-    if (hit) crash(hit.x);
+    if (score.frame(dt, dz, kmh)) audio.lost();
+    const hit = traffic.hit(playerX, car.width);
+    if (hit && !godMode) crash(hit.x);
   }
 
-  // sensations
-  nearFx = Math.max(0, nearFx - rdt * 1.6);
+  // sensations : caméra, secousses, inclinaison
+  nearFx = Math.max(0, nearFx - rdt * 1.5);
   flash = Math.max(0, flash - rdt * 1.8);
   shake = Math.max(0, shake - rdt * (state === "crash" ? 0.6 : 2.2));
-  const g = cockpit.group;
-  g.position.set(playerX, 0, -0.75);
-  g.rotation.set(0, -vx * 0.012, -vx * 0.0055 - steer * 0.012);
-  cockpit.exterior.position.copy(g.position);
-  cockpit.exterior.rotation.y = -vx * 0.03;
-  const sn = speed / MAX_SPEED;
-  const amp = 0.0018 + sn * 0.0035 + Math.abs(steerRate) * 0.0006 + shake * 0.05;
-  const tt = now / 1000;
-  const portrait = innerWidth < innerHeight;
-  const base = exterior ? tmp.set(0, 3.1, 8.2) : portrait ? tmp.set(EYE.x + 0.12, EYE.y + 0.02, EYE.z + 0.1) : tmp.copy(EYE);
-  cockpit.camera.position.set(
-    base.x + (Math.sin(tt * 37) + Math.sin(tt * 23.3)) * amp,
-    base.y + (Math.sin(tt * 41.7) + Math.sin(tt * 29.1)) * amp * 1.2,
-    base.z,
+  labelAge += rdt;
+  const sn = speed / VREF;
+  const amp = 0.0016 + sn * 0.003 + Math.abs(steerRate) * 0.0005 + shake * 0.045;
+  const rig = cockpit.rig;
+  rig.position.set(playerX - OFF, car.eyeY, 0);
+  const cam = cockpit.camera;
+  if (exterior) {
+    rig.rotation.set(0, 0, 0);
+    tmp.set(OFF, 3.1 - car.eyeY, 8.2);
+  } else {
+    rig.rotation.set(0, -vx * 0.012, -vx * 0.0055 - steer * 0.012);
+    tmp.set(-vx * 0.002, 0, 0);
+  }
+  cam.position.set(
+    tmp.x + (Math.sin(tt * 37) + Math.sin(tt * 23.3)) * amp,
+    tmp.y + (Math.sin(tt * 41.7) + Math.sin(tt * 29.1)) * amp * 1.2,
+    tmp.z,
   );
-  cockpit.camera.rotation.z = Math.sin(tt * 19) * amp * 0.6;
+  cam.rotation.z = Math.sin(tt * 19) * amp * 0.6;
+  const fov = baseFov + score.boost * 5 + nearFx * 1.5;
+  if (Math.abs(cam.fov - fov) > 0.01) {
+    cam.fov = fov;
+    cam.updateProjectionMatrix();
+  }
+  cockpit.exterior.position.set(playerX, 0, -0.75);
+  cockpit.exterior.rotation.y = -vx * 0.03;
 
-  // tableau de bord
-  const kmh = speed * 3.6;
-  const gearSpan = [0, 60, 100, 145, 190, 235, 300];
+  // tableau de bord et affichage tête haute
+  const gears = [0, 60, 100, 145, 190, 235, 320];
   let gi = 1;
-  while (gi < gearSpan.length - 1 && kmh > gearSpan[gi]) gi++;
-  const rpm = 2.2 + ((kmh - gearSpan[gi - 1]) / (gearSpan[gi] - gearSpan[gi - 1])) * 4.4 + Math.sin(tt * 30) * 0.04;
-  cockpit.update(dt, { steer, kmh: state === "over" ? 0 : kmh, rpm: state === "over" ? 0.8 : rpm, rain: env.rain, night: env.night, speed });
-  lightMat.color.setScalar(0.6 + env.night * 0.9);
-
-  radioTimer -= rdt;
-  radioMsgT -= rdt;
-  if (radioTimer <= 0) {
-    radioTimer = 0.1;
+  while (gi < gears.length - 1 && kmh > gears[gi]) gi++;
+  const rpm = 2.2 + ((kmh - gears[gi - 1]) / (gears[gi] - gears[gi - 1])) * 4.4 + Math.sin(tt * 30) * 0.04;
+  const stopped = state === "over";
+  cockpit.update(dt, { steer, kmh: stopped ? 0 : kmh, rpm: stopped ? 0.8 : rpm, rain: env.rain, night: env.night, speed, chain: score.chain, cabin: world.lampPulse(playerX) });
+  hudTimer -= rdt;
+  if (hudTimer <= 0) {
+    hudTimer = 0.1;
+    cockpit.drawHud({ score: score.score, mult: score.mult, kmh, label, pts: labelPts, tier: labelTier, labelAge }, state === "play" || state === "crash");
     if (state === "menu") cockpit.drawRadio("88.4 FM", "VOIE RAPIDE");
-    else if (radioMsgT > 0) cockpit.drawRadio(radioMsg, `+${Math.round(150 * combo * (1 + difficulty))}`, Math.max(0, radioMsgT - 0.5) * 2);
-    else cockpit.drawRadio(String(Math.floor(score)).padStart(7, "0"), `${(dist / 1000).toFixed(1)} KM${combo > 1 ? "  x" + combo : ""}`);
+    else cockpit.drawRadio("88.4 FM", `${(dist / 1000).toFixed(1)} KM`);
   }
 
-  audio.update({ speed, rpm, steerRate, steer, rain: env.rain, scrape, running: state !== "over", slow: state === "crash" ? 0.6 : state === "over" ? 0.3 : 1 });
+  audio.update({ speed, rpm: rpm * car.engine, steerRate, steer, rain: env.rain, scrape, running: state !== "over", slow: state === "crash" ? 0.6 : state === "over" ? 0.3 : 1, intensity: (score.mult - 1) / 9 });
 
-  // rendu
+}
+
+function draw(tt: number) {
+  const sn = speed / VREF;
+  const rig = cockpit.rig, cam = cockpit.camera;
   const u = fx.mat.uniforms;
   u.strength.value = nearFx;
-  u.speed.value = state === "play" ? sn : sn * 0.5;
+  u.speed.value = (state === "play" ? sn : sn * 0.5) + score.boost * 0.5;
   u.time.value = tt;
   u.flash.value = flash;
-  if (!exterior && frame % 2 === 0) cockpit.renderMirror(renderer, world.scene);
-  fx.render(renderer, world.scene, cockpit.camera);
+  // centre du flou = point de fuite de la route
+  tmp.set(rig.position.x, car.eyeY, -500).project(cam);
+  u.center.value.set(0.5 + tmp.x * 0.5, 0.5 + tmp.y * 0.5);
+  // Les toutes premières images affichent TOUT (pluie, halos, fissure…) derrière le menu :
+  // les shaders et les textures sont prêts d'avance, pas d'à-coup la première fois qu'il pleut.
+  if (warm > 0) world.scene.traverse((o) => { if (!o.visible) { o.visible = true; forced.push(o); } });
+  if (!exterior && cockpit.mirrorEnabled) cockpit.renderMirror(renderer, world.scene, playerX);
+  fx.render(renderer, world.scene, cam, exterior);
+  if (warm > 0) {
+    warm--;
+    for (const o of forced) o.visible = false;
+    forced.length = 0;
+  }
 }
-requestAnimationFrame(tick);
-traffic.prefill(speed, 0);
 
-// Outils de test : ?debug dans l'adresse
-if (location.search.includes("debug")) (window as any).__vr = { setTime: (t: number) => (envTime = t), god: () => ((traffic as any).hit = () => null) };
+let godMode = false;
+let bot = 0; // 0 : joueur · 1 : pilote automatique prudent · 2 : pilote automatique qui frôle
+if (debug) {
+  let simClock = 0;
+  (window as any).__vr = {
+    setTime: (t: number) => (envTime = t),
+    setGame: (t: number) => (gameTime = t),
+    god: (on = true) => (godMode = on),
+    bot: (mode: number) => (bot = mode),
+    /** Avance la simulation sans rien dessiner (essais rapides). */
+    advance: (sec: number) => { for (let i = 0; i < sec * 60 && state !== "over"; i++) step(1 / 60, (simClock += 1 / 60)); },
+    draw: () => draw(simClock),
+    info: () => ({ state, gameTime, dist, kmh: speed * 3.6, score: Math.floor(score.score), mult: score.mult, nears: score.nears, bestMult: score.bestMult, d: difficultyAt(baseSpeed), active: traffic.vehicles.filter((v) => v.active).length, rows: traffic.rows.length }),
+    state: () => ({ state, fps: quality.fps, scale: quality.scale, level: quality.level, score: score.score, mult: score.mult, kmh: speed * 3.6, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
+    score,
+    traffic,
+    renderer,
+    fx,
+    cockpit,
+    world,
+    quality,
+    applyQuality,
+    setX: (x: number) => (playerX = x),
+  };
+}
+
+traffic.reset(2, 60);
+traffic.fill(0.2, V0 - trafficAt(V0));
+requestAnimationFrame(tick);
