@@ -29,6 +29,14 @@
       </div>
       <button id="carNext" class="arrow" aria-label="Voiture suivante">›</button>
     </div>
+    <div class="retro">
+      <canvas id="pilotPreview" width="256" height="94" role="img" aria-label="Ton pilote, vu dans le rétroviseur"></canvas>
+      <button id="btnCam" class="cam" hidden>
+        <b id="camTitle">Mon visage anime le pilote</b>
+        <small id="camNote">Caméra : l'image reste sur ton appareil.</small>
+      </button>
+      <p id="pilotNote" class="pnote">Ton pilote, dans le rétro. Il réagit à ta conduite.</p>
+    </div>
     <p class="cap">Décor de départ</p>
     <div class="sceneries" id="sceneries" role="group" aria-label="Décor de départ"></div>
     <button id="btnPlay" class="big">Rouler</button>

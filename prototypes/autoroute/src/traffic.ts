@@ -331,8 +331,11 @@ export class Traffic {
     }
   }
 
+  /** Faux sur l'écran titre : la caméra y vole au-dessus des voies, un camion passant dessous boucherait l'image. */
+  heavies = true;
+
   private pickKind(lane: number, allowHeavy: boolean): number {
-    const heavyP = allowHeavy ? [0.05, 0.12, 0.3, 0.38][lane] : 0;
+    const heavyP = allowHeavy && this.heavies ? [0.05, 0.12, 0.3, 0.38][lane] : 0;
     const heavy = Math.random() < heavyP;
     let total = 0;
     for (const k of this.kinds) if (k.heavy === heavy && k.free.length) total += k.weight;

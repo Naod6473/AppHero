@@ -3,6 +3,16 @@
 import type { Model } from "./traffic";
 import { sedan, mini, pickup, sport } from "./traffic";
 
+/** Le pilote qu'on voit dans le rétroviseur : chaque voiture a le sien. */
+export type DriverStyle = {
+  skin: string;
+  hair: string;
+  top: string; // le haut qu'il porte
+  hat: "bandeau" | "bonnet" | "casquette" | "casque";
+  hatColor: string;
+  accent: string;
+};
+
 export type CarSpec = {
   id: string;
   name: string;
@@ -26,6 +36,7 @@ export type CarSpec = {
   engine: number; // hauteur du son moteur (1 = normal)
   model: () => Model;
   stats: { vitesse: number; agilite: number; gabarit: number }; // sur 5, pour l'écran de choix
+  driver: DriverStyle;
 };
 
 export const CARS: CarSpec[] = [
@@ -52,6 +63,7 @@ export const CARS: CarSpec[] = [
     engine: 1,
     model: sedan,
     stats: { vitesse: 3, agilite: 3, gabarit: 3 },
+    driver: { skin: "#c98d68", hair: "#4a2f22", top: "#efe6d2", hat: "bandeau", hatColor: "#e0483e", accent: "#ffcf5a" },
   },
   {
     id: "puce",
@@ -76,6 +88,7 @@ export const CARS: CarSpec[] = [
     engine: 1.25,
     model: mini,
     stats: { vitesse: 2, agilite: 5, gabarit: 5 },
+    driver: { skin: "#c98d68", hair: "#2a2030", top: "#4f7d9a", hat: "bonnet", hatColor: "#f2c230", accent: "#fff6dc" },
   },
   {
     id: "pickup",
@@ -100,6 +113,7 @@ export const CARS: CarSpec[] = [
     engine: 0.7,
     model: pickup,
     stats: { vitesse: 2, agilite: 2, gabarit: 1 },
+    driver: { skin: "#9a6444", hair: "#1e1a1c", top: "#b0473a", hat: "casquette", hatColor: "#2f8f83", accent: "#f4efe2" },
   },
   {
     id: "sportive",
@@ -124,5 +138,6 @@ export const CARS: CarSpec[] = [
     engine: 1.15,
     model: sport,
     stats: { vitesse: 5, agilite: 4, gabarit: 2 },
+    driver: { skin: "#e3b08c", hair: "#5a3a26", top: "#e8e2d4", hat: "casque", hatColor: "#f4f1ea", accent: "#f0641c" },
   },
 ];

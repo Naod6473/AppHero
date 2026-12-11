@@ -41,6 +41,15 @@ h1 { margin: 0; font-size: clamp(40px, 10vw, 58px); line-height: 1; letter-spaci
 .bars i { display: flex; gap: 2px; justify-content: center; margin-top: 4px; }
 .bars b { width: 11px; height: 6px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); }
 .bars b.on { background: #ff7a5c; }
+.retro { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; text-align: left; }
+.retro canvas { flex: 0 0 136px; width: 136px; height: 50px; border-radius: 7px; border: 3px solid #17141f; background: linear-gradient(180deg, #86aee0 0%, #f3cfa6 62%, #57525c 63%); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+.cam { flex: 1; min-width: 0; font: inherit; text-align: left; padding: 7px 10px; border-radius: 12px; border: 1px solid rgba(255, 207, 138, 0.4); background: transparent; color: #ffcf8a; cursor: pointer; }
+.cam b { display: block; font-size: 13px; line-height: 1.2; }
+.cam small { display: block; margin-top: 2px; font-size: 11px; line-height: 1.25; opacity: 0.8; color: #fff3e2; }
+.cam.on { background: #ffcf8a; color: #1a1030; }
+.cam.on small { color: #1a1030; }
+.cam.wait { opacity: 0.7; cursor: progress; }
+.pnote { flex: 1; margin: 0; font-size: 12px; line-height: 1.3; opacity: 0.75; }
 .cap { margin: 0 0 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.6; }
 .sceneries { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 18px; }
 .sceneries button { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255, 207, 138, 0.4); background: transparent; color: #ffcf8a; cursor: pointer; }
@@ -60,6 +69,36 @@ h1 { margin: 0; font-size: clamp(40px, 10vw, 58px); line-height: 1; letter-spaci
   .menu .rule { display: none; }
   .menu .hint { margin-top: 8px; font-size: 12px; }
 }
+
+/* Écran trop court pour le panneau : il se resserre tout seul (classes posées par fitMenu) pour laisser voir la voiture */
+.menu.tight { padding: 14px 14px 12px; }
+.menu.tight h1 { font-size: 32px; }
+.menu.tight .sub, .menu.tight .hint, .menu.tight .cap { display: none; }
+.menu.tight .pick { margin: 10px 0 8px; }
+.menu.tight .cblurb { min-height: 0; }
+.menu.tight .retro { margin-bottom: 10px; }
+.menu.tight .sceneries { margin-bottom: 12px; }
+.menu.tight .modes { margin-top: 12px; }
+.menu.tight .best { margin-top: 8px; }
+.menu.tighter { padding: 12px 12px 10px; }
+.menu.tighter h1 { font-size: 28px; }
+.menu.tighter .cblurb { display: none; }
+.menu.tighter .pick { margin: 8px 0; }
+.menu.tighter .car { padding: 6px 8px; }
+.menu.tighter .cname { font-size: 18px; }
+.menu.tighter .bars { margin-top: 5px; }
+.menu.tighter .retro { margin-bottom: 8px; gap: 8px; }
+.menu.tighter .retro canvas { flex-basis: 104px; width: 104px; height: 38px; }
+.menu.tighter .cam { padding: 5px 8px; }
+.menu.tighter .cam b { font-size: 12.5px; }
+.menu.tighter .cam small { font-size: 10.5px; }
+.menu.tighter .pnote { font-size: 11.5px; }
+.menu.tighter .sceneries { flex-wrap: nowrap; gap: 4px; margin-bottom: 10px; }
+.menu.tighter .sceneries button { flex: 1 1 auto; min-width: 0; padding: 6px 4px; font-size: 12px; white-space: nowrap; }
+.menu.tighter .big { font-size: 18px; padding: 11px 36px; }
+.menu.tighter .modes { margin-top: 10px; }
+.menu.tighter .modes button { padding: 6px 10px; font-size: 12px; }
+.menu.tighter .best { margin-top: 6px; font-size: 13px; }
 
 /* Téléphone à l'horizontale : peu de hauteur, on resserre tout */
 @media (max-height: 480px) {
@@ -84,5 +123,9 @@ h1 { margin: 0; font-size: clamp(40px, 10vw, 58px); line-height: 1; letter-spaci
   .cname { font-size: 18px; }
   .menu .sceneries { margin-bottom: 10px; }
   .sceneries button { padding: 5px 10px; font-size: 12px; }
+  .retro { margin-bottom: 8px; }
+  .retro canvas { flex-basis: 104px; width: 104px; height: 38px; }
+  .cam { padding: 4px 8px; }
+  .cam small { display: none; }
   .ghost { margin-top: 6px; font-size: 13px; padding: 4px 10px; }
 }

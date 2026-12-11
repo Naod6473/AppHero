@@ -8,6 +8,7 @@ import { LAYER_COCKPIT, LAYER_EXTERIOR } from "./world";
 import { Geo, paintMaterial, glowTexture } from "./lowpoly";
 import type { CarSpec } from "./cars";
 import { CHAIN_TIME, MAX_MULT } from "./rules";
+import { MIRROR_W, MIRROR_H } from "./avatar";
 
 export const PITCH = -0.16;
 export const OFF = 0.2; // le conducteur est assis un peu à gauche de l'axe de la voiture
@@ -91,8 +92,8 @@ export class Cockpit {
   rig = new THREE.Group(); // suit l'œil du conducteur (position, lacet, roulis)
   exterior = new THREE.Group();
   camera = new THREE.PerspectiveCamera(60, 1, 0.04, 2400);
-  mirrorCam = new THREE.PerspectiveCamera(24, 3.55, 0.6, 600);
-  mirrorRT = new THREE.WebGLRenderTarget(512, 144, { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace });
+  mirrorCam = new THREE.PerspectiveCamera(31, MIRROR_W / MIRROR_H, 0.6, 600);
+  mirrorRT = new THREE.WebGLRenderTarget(512, Math.round((512 * MIRROR_H) / MIRROR_W), { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace });
   spec!: CarSpec;
   mirrorEnabled = true;
   onWipe: (() => void) | null = null;
@@ -123,6 +124,8 @@ export class Cockpit {
   private hudKey = "";
   private centreMirror = new THREE.Group();
   private mirrorMat: THREE.MeshBasicMaterial;
+  // le pilote, posé devant la vue arrière (sa texture est prémultipliée, d'où le mélange « un / un moins alpha »)
+  private pilotMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
   private sideMirror!: THREE.Mesh;
   private glass = new THREE.Group();
   private drops: THREE.InstancedMesh;
@@ -222,7 +225,7 @@ export class Cockpit {
       this.interior.remove(c);
       c.traverse((o) => {
         const m = o as THREE.Mesh;
-        if (m.geometry && m.geometry !== this.mirrorPlaneGeo) m.geometry.dispose();
+        if (m.geometry && m.geometry !== this.mirrorPlaneGeo && m.geometry !== this.pilotPlaneGeo) m.geometry.dispose();
       });
     }
     this.gaugeMats.length = 0;
@@ -388,12 +391,15 @@ export class Cockpit {
 
     // Rétroviseur central (placé par layout) et miroir du rétro gauche
     for (const c of [...this.centreMirror.children]) this.centreMirror.remove(c);
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.115, 0.03), new THREE.MeshLambertMaterial({ color: spec.frame }));
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(MIRROR_W + 0.03, MIRROR_H + 0.025, 0.03), new THREE.MeshLambertMaterial({ color: spec.frame }));
     const mir = new THREE.Mesh(this.mirrorPlaneGeo, this.mirrorMat);
     mir.position.z = 0.017;
+    const pilot = new THREE.Mesh(this.pilotPlaneGeo, this.pilotMat);
+    pilot.position.z = 0.0185;
+    pilot.renderOrder = 5;
     const stem = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.1, 0.02), frame.material);
-    stem.position.set(0, 0.09, -0.01);
-    this.centreMirror.add(frame, mir, stem);
+    stem.position.set(0, (MIRROR_H + 0.025) / 2 + 0.045, -0.01);
+    this.centreMirror.add(frame, mir, pilot, stem);
     this.interior.add(this.centreMirror);
     this.sideMirror = new THREE.Mesh(mirrorPlane(0.22, 0.13, 0.62, 1.0, 0.0, 0.62), this.mirrorMat);
     this.sideMirror.position.set(L - 0.1, -0.2, -1.153);
@@ -427,17 +433,24 @@ export class Cockpit {
     this.layout(this.aspect);
   }
 
-  private mirrorPlaneGeo = mirrorPlane(0.32, 0.09, 0.02, 0.98, 0.0, 1.0);
+  private mirrorPlaneGeo = mirrorPlane(MIRROR_W, MIRROR_H, 0.02, 0.98, 0.0, 1.0);
+  private pilotPlaneGeo = mirrorPlane(MIRROR_W, MIRROR_H, 0, 1);
+
+  /** Branche la texture du pilote (avatar.ts) sur le rétroviseur central. */
+  setPilot(tex: THREE.Texture) {
+    this.pilotMat.map = tex;
+    this.pilotMat.needsUpdate = true;
+  }
 
   /** Place le rétroviseur central selon le format de l'écran (en portrait, il se recentre). */
   layout(aspect: number) {
     this.aspect = aspect;
     const m = this.centreMirror;
     if (aspect < 0.9) {
-      m.position.set(0.06, 0.262, -0.62);
+      m.position.set(0, 0.249, -0.62);
       m.scale.setScalar(0.92);
     } else {
-      m.position.set(0.38, 0.2, -0.67);
+      m.position.set(0.36, 0.186, -0.67);
       m.scale.setScalar(1);
     }
     this.aim(m, m.position.x * 0.45, 0, 0);

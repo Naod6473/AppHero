@@ -9,6 +9,8 @@ import { Input } from "./input";
 import { Audio } from "./audio";
 import { Score, TIERS } from "./rules";
 import { CARS } from "./cars";
+import { Avatar } from "./avatar";
+import { Selfie, type SelfieStatus } from "./selfie";
 
 const KEY = "voierapide_";
 const $ = (id: string) => document.getElementById(id)!;
@@ -37,6 +39,13 @@ const env = new Env();
 const world = new World();
 const traffic = new Traffic(world.scene);
 const cockpit = new Cockpit(world.scene, car);
+const avatar = new Avatar();
+avatar.setCar(car);
+cockpit.setPilot(avatar.rt.texture);
+const selfie = new Selfie();
+selfie.debug = debug;
+selfie.noWorker = debug && location.search.includes("noworker");
+selfie.badWorker = debug && location.search.includes("badworker");
 const fx = new Fx(quality.samples);
 const input = new Input(canvas);
 const audio = new Audio();
@@ -99,8 +108,22 @@ function applyQuality() {
   cockpit.mirrorEnabled = quality.mirror;
 }
 
+/** Sur un écran court, le panneau de l'écran titre se resserre par paliers pour que la voiture reste visible. */
+const sheetMq = matchMedia("(max-width: 699px), (max-aspect-ratio: 1/1)");
+const lowMq = matchMedia("(max-height: 480px)");
+function fitMenu() {
+  const m = $("menu");
+  m.classList.remove("tight", "tighter");
+  if (m.hidden) return;
+  // posé en bas, il ne doit pas dépasser les 3/5 de l'écran ; rangé sur le côté, il doit tenir en hauteur
+  const limit = sheetMq.matches && !lowMq.matches ? innerHeight * 0.62 : innerHeight - 16;
+  if (m.offsetHeight > limit) m.classList.add("tight");
+  if (m.offsetHeight > limit) m.classList.add("tighter");
+}
+
 function resize() {
   applyQuality();
+  fitMenu();
   const aspect = innerWidth / innerHeight;
   const showroom = state === "menu";
   // champ horizontal large en paysage ; en portrait on borne le champ vertical
@@ -164,6 +187,7 @@ function pickCar(stepBy: number) {
   car = CARS[(CARS.indexOf(car) + stepBy + CARS.length) % CARS.length];
   store.set("car", car.id);
   cockpit.setCar(car);
+  avatar.setCar(car);
   showCar();
   applyView();
 }
@@ -202,6 +226,33 @@ addEventListener("keydown", (e) => {
   }
 });
 
+// ---------- le pilote du rétroviseur, et la caméra qui l'anime si le joueur le veut ----------
+const pilotCanvas = $("pilotPreview") as HTMLCanvasElement;
+const btnCam = $("btnCam") as HTMLButtonElement;
+const CAM_TEXT: Record<SelfieStatus, [string, string]> = {
+  off: ["Mon visage anime le pilote", "Caméra : l'image reste sur ton appareil."],
+  loading: ["Démarrage de la caméra…", "La première fois, compte quelques secondes."],
+  on: ["Le pilote t'imite", "Appuie pour couper la caméra."],
+  denied: ["Caméra refusée", "Autorise-la dans le navigateur, puis réessaie."],
+  error: ["Caméra indisponible ici", "Le pilote continue tout seul."],
+};
+function showCam(st: SelfieStatus) {
+  $("camTitle").textContent = CAM_TEXT[st][0];
+  $("camNote").textContent = CAM_TEXT[st][1];
+  btnCam.classList.toggle("on", st === "on");
+  btnCam.classList.toggle("wait", st === "loading");
+  btnCam.setAttribute("aria-pressed", String(st === "on"));
+}
+if (Selfie.available()) {
+  btnCam.hidden = false;
+  $("pilotNote").hidden = true;
+  selfie.onStatus = showCam;
+  btnCam.addEventListener("click", () => {
+    if (selfie.status === "on") selfie.stop();
+    else if (selfie.status !== "loading") selfie.start();
+  });
+}
+
 /** Retour à l'écran titre, pour changer de voiture ou de décor. */
 function toMenu() {
   state = "menu";
@@ -210,6 +261,7 @@ function toMenu() {
   $("btnView").hidden = true;
   cockpit.clearCrack();
   cockpit.clearDrops();
+  traffic.heavies = false;
   traffic.reset(2, 60);
   traffic.fill(0.2, V0 - trafficAt(V0));
   world.reset(scenery);
@@ -222,6 +274,7 @@ function toMenu() {
   dark = 0.5;
   wasInTunnel = false;
   envTime = MENU_TIME;
+  avatar.react("start");
   applyView();
 }
 $("btnGarage").addEventListener("click", toMenu);
@@ -253,11 +306,13 @@ async function startGame() {
   labelAge = 9;
   cockpit.clearCrack();
   cockpit.clearDrops();
+  traffic.heavies = true;
   traffic.reset(2, 58);
   traffic.fill(0, V0 - trafficAt(V0));
   world.reset(scenery);
   wasInTunnel = false;
   dark = 0.5; // on ouvre les yeux au volant
+  avatar.react("start");
   applyView();
 }
 $("btnPlay").addEventListener("click", startGame);
@@ -287,6 +342,7 @@ input.onToggleView = toggleView;
 
 document.addEventListener("visibilitychange", () => {
   paused = document.hidden;
+  selfie.setVisible(!paused);
   if (paused) audio.suspend();
   else audio.resume();
 });
@@ -298,6 +354,7 @@ function crash(hitX: number) {
   flash = 0.85;
   nearFx = 1;
   audio.crash();
+  avatar.react("crash");
   cockpit.crack(Math.max(-1, Math.min(1, (hitX - playerX) / 1.6)));
   if (score.score > best) {
     best = Math.floor(score.score);
@@ -334,7 +391,8 @@ function tick(now: number) {
     applyQuality();
     store.set("q", `${quality.scale.toFixed(2)}|${quality.level}`);
   }
-  step(rdt, now / 1000);
+  selfie.tick(now);
+  if (!frozen) step(rdt, now / 1000);
   draw(now / 1000);
 }
 
@@ -416,7 +474,10 @@ function step(rdt: number, tt: number) {
       shake = Math.max(shake, 0.25);
       if (state === "play") {
         scrapeSlow = Math.min(0.3, scrapeSlow + dt * 0.6);
-        if (score.scrape()) audio.lost();
+        if (score.scrape()) {
+          audio.lost();
+          avatar.react("lost");
+        }
       }
     }
     vx *= 0.5;
@@ -452,11 +513,15 @@ function step(rdt: number, tt: number) {
       nearFx = Math.max(nearFx, 0.5 + labelTier * 0.25);
       shake = Math.max(shake, 0.1 + labelTier * 0.07);
       audio.combo(score.mult, labelTier);
+      avatar.react(labelTier === 2 ? "hair" : labelTier === 1 ? "close" : "near");
       if (navigator.vibrate) navigator.vibrate(12 + labelTier * 10);
     }
   }
   if (state === "play") {
-    if (score.frame(dt, dz, kmh)) audio.lost();
+    if (score.frame(dt, dz, kmh)) {
+      audio.lost();
+      avatar.react("lost");
+    }
     const hit = traffic.hit(playerX, car.width);
     if (hit && !godMode) crash(hit.x);
   }
@@ -510,6 +575,9 @@ function step(rdt: number, tt: number) {
   const rpm = 2.2 + ((kmh - gears[gi - 1]) / (gears[gi] - gears[gi - 1])) * 4.4 + Math.sin(tt * 30) * 0.04;
   const stopped = state === "over";
   cockpit.update(dt, { steer, kmh: stopped ? 0 : kmh, rpm: stopped ? 0.8 : rpm, rain, night, speed, chain: score.chain, cabin: world.lampPulse(playerX) });
+  // le pilote du rétroviseur
+  avatar.light(world.hemi, world.sunLight, night, world.lampPulse(playerX));
+  avatar.update(rdt, { steer, speed: sn, shake, mult: score.mult, alive: state === "play" }, selfie.pose);
   hudTimer -= rdt;
   if (hudTimer <= 0) {
     hudTimer = 0.1;
@@ -539,6 +607,12 @@ function draw(tt: number) {
   // les shaders et les textures sont prêts d'avance, pas d'à-coup la première fois qu'il pleut.
   if (warm > 0) world.scene.traverse((o) => { if (!o.visible) { o.visible = true; forced.push(o); } });
   const outside = exterior || state === "menu";
+  if (!outside || warm > 0) avatar.render(renderer, warm > 0);
+  else if (state === "menu") {
+    // écran titre : le pilote s'affiche dans un petit rétroviseur du panneau
+    avatar.render(renderer);
+    if (previewTick++ % 4 === 0) avatar.preview(renderer, pilotCanvas);
+  }
   if ((!outside || warm > 0) && cockpit.mirrorEnabled) cockpit.renderMirror(renderer, world.scene, playerX);
   fx.render(renderer, world.scene, cam, outside, warm > 0);
   if (warm > 0) {
@@ -548,6 +622,8 @@ function draw(tt: number) {
   }
 }
 
+let previewTick = 0;
+let frozen = false; // essais : la simulation n'avance plus toute seule, seulement avec advance()
 let godMode = false;
 let bot = 0; // 0 : joueur · 1 : pilote automatique prudent · 2 : pilote automatique qui frôle
 if (debug) {
@@ -556,6 +632,7 @@ if (debug) {
     setTime: (t: number) => (envTime = t),
     setGame: (t: number) => (gameTime = t),
     god: (on = true) => (godMode = on),
+    freeze: (on = true) => (frozen = on),
     bot: (mode: number) => (bot = mode),
     /** Avance la simulation sans rien dessiner (essais rapides). */
     advance: (sec: number) => { for (let i = 0; i < sec * 60 && state !== "over"; i++) step(1 / 60, (simClock += 1 / 60)); },
@@ -567,6 +644,8 @@ if (debug) {
     renderer,
     fx,
     cockpit,
+    avatar,
+    selfie,
     world,
     quality,
     applyQuality,
@@ -577,6 +656,7 @@ if (debug) {
   };
 }
 
+traffic.heavies = false;
 traffic.reset(2, 60);
 traffic.fill(0.2, V0 - trafficAt(V0));
 $("btnView").hidden = true;
