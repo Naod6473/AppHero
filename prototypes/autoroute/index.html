@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1a1430">
+  <title>Voie rapide</title>
+  <meta name="claude:search" content="Jeu de conduite arcade en vue cockpit, en 3D low-poly. On file sur une autoroute à quatre voies, on dirige à gauche et à droite pour frôler les voitures et les camions, pendant que le soleil se couche, que la nuit tombe et que la pluie arrive. Score projeté sur le pare-brise : distance × vitesse × combo de frôlements. Crash avec pare-brise fissuré.">
+  <meta name="description" content="Un jeu de conduite en vue cockpit : on file sur l'autoroute, on frôle les voitures, la nuit tombe.">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <canvas id="c" aria-label="Le jeu"></canvas>
+
+  <div class="top">
+    <button id="btnSound" class="chip" aria-label="Couper le son" title="Son (M)">♪</button>
+    <button id="btnView" class="chip" aria-label="Changer de vue" title="Vue (V)">👁</button>
+  </div>
+
+  <section id="menu" class="panel menu">
+    <h1>Voie rapide</h1>
+    <p class="sub">La route est longue, la nuit tombe. Frôle-les tous.</p>
+    <div class="pick" role="group" aria-label="Choix de la voiture">
+      <button id="carPrev" class="arrow" aria-label="Voiture précédente">‹</button>
+      <div class="car" aria-live="polite">
+        <p class="cname" id="carName"></p>
+        <p class="cblurb" id="carBlurb"></p>
+        <div class="bars" id="carBars"></div>
+      </div>
+      <button id="carNext" class="arrow" aria-label="Voiture suivante">›</button>
+    </div>
+    <div class="retro">
+      <canvas id="pilotPreview" width="256" height="94" role="img" aria-label="Ton pilote, vu dans le rétroviseur"></canvas>
+      <button id="btnCam" class="cam" hidden>
+        <b id="camTitle">Mon visage anime le pilote</b>
+        <small id="camNote">Caméra : l'image reste sur ton appareil.</small>
+      </button>
+      <p id="pilotNote" class="pnote">Ton pilote, dans le rétro. Il réagit à ta conduite.</p>
+    </div>
+    <p class="cap">Décor de départ</p>
+    <div class="sceneries" id="sceneries" role="group" aria-label="Décor de départ"></div>
+    <button id="btnPlay" class="big">Rouler</button>
+    <div id="modes" class="modes" hidden>
+      <button data-mode="touch" class="on">Glisser le doigt</button>
+      <button data-mode="tilt">Incliner le téléphone</button>
+    </div>
+    <p class="hint" id="hint">← → ou A / D pour diriger · V change de vue · M coupe le son</p>
+    <p class="rule">Distance × vitesse × combo. Plus tu frôles près, plus le combo grimpe.</p>
+    <p class="best" id="bestMenu"></p>
+  </section>
+
+  <section id="over" class="panel" hidden>
+    <p class="kicker">Fin de la route</p>
+    <p class="score" id="oScore">0</p>
+    <dl class="stats">
+      <div><dt>Distance</dt><dd id="oDist">0 km</dd></div>
+      <div><dt>Pointe</dt><dd id="oSpeed">0 km/h</dd></div>
+      <div><dt>Frôlements</dt><dd id="oNear">0</dd></div>
+      <div><dt>Meilleur combo</dt><dd id="oCombo">×1</dd></div>
+    </dl>
+    <p class="best" id="oBest"></p>
+    <button id="btnAgain" class="big">Rejouer</button>
+    <button id="btnGarage" class="ghost">Changer de voiture ou de décor</button>
+  </section>
+
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
