@@ -169,7 +169,7 @@
       <div class="bar"><span>${state}</span><span>${k}/${f}</span><button class="lnk" data-clear>Effacer</button></div>
       ${keepOld}${done && saved && saved.join() === draft.join() ? `<div class="row"><button class="cta" data-myimg="${f}">Mes pronostics en image</button></div>` : ""}${k ? `<ol class="mylist">${draft.map((id, i) => `<li><b>${i + 1}</b> ${esc(cand(id).region)}</li>`).join("")}</ol>` : ""}
       <div class="tabs"><button data-view="photos" class="${S.view !== "carte" ? "on" : ""}">Photos</button><button data-view="carte" class="${S.view === "carte" ? "on" : ""}">Carte de France</button></div>
-      ${S.view === "carte" ? (window.MP_MAP ? mapHtml(draft) : (needThen("carte.js"), '<p class="sub center">Chargement de la carte…</p>')) + CREDIT : ""}<div ${S.view === "carte" ? "hidden" : ""}>${filterBar()}<div class="grid" id="grid">${S.cfg.candidates.map((c) => cardHtml(c.id, draft.indexOf(c.id), false)).join("")}</div><p class="sub center" id="none" hidden>Aucune candidate ne correspond.</p>${CREDIT}</div>`;
+      ${S.view === "carte" ? (window.MP_MAP ? mapHtml(draft) : (needThen("carte.js?v=om"), '<p class="sub center">Chargement de la carte…</p>')) + CREDIT : ""}<div ${S.view === "carte" ? "hidden" : ""}>${filterBar()}<div class="grid" id="grid">${S.cfg.candidates.map((c) => cardHtml(c.id, draft.indexOf(c.id), false)).join("")}</div><p class="sub center" id="none" hidden>Aucune candidate ne correspond.</p>${CREDIT}</div>`;
   }
 
   function mapHtml(draft) {
