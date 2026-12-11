@@ -27,34 +27,36 @@ html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);transition:background .3s}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
-.wrap{max-width:480px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;min-height:100vh;min-height:100dvh}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .brand{font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit}
 .brand svg{flex:none}
 .iconbtn{width:44px;height:44px;border-radius:var(--r);border:var(--bw) solid var(--line);background:var(--panel);display:grid;place-items:center}
-.skins{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.skins{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px}
 .skins::-webkit-scrollbar{display:none}
-.skins button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:var(--bw) solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-size:13px;font-family:var(--font)}
+.skins button{flex:1 0 auto;min-height:44px;padding:0 8px;border-radius:999px;border:var(--bw) solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-size:13px;font-family:var(--font)}
 .skins button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+@media (max-width:379px){.skins button{padding:0 5px;font-size:12px}}
 
 .panel{background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--r);padding:12px 14px}
 .ppl{display:flex;flex-direction:column;gap:6px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
 .row .lab{display:flex;flex-direction:column;line-height:1.2}
 .row .lab b{font-size:15px}
-.row .lab small{font-size:12px;opacity:.7}
+.row .lab small{font-size:12px;opacity:.8}
 .step{display:flex;align-items:center;gap:6px}
 .step button{width:44px;height:44px;border-radius:var(--r);border:var(--bw) solid var(--line);background:var(--btn);font-size:22px;font-weight:700;line-height:1}
 .step output{width:34px;text-align:center;font-size:20px;font-weight:800;font-family:var(--num)}
-details summary{cursor:pointer;font-size:13px;font-weight:700;opacity:.8;min-height:32px;display:flex;align-items:center}
+details summary{cursor:pointer;font-size:13px;font-weight:700;opacity:.85;min-height:44px;display:flex;align-items:center}
 .sal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .sal label{display:flex;flex-direction:column;font-size:12px;gap:4px}
-.sal input{width:100%;height:40px;border-radius:calc(var(--r) * .6);border:var(--bw) solid var(--line);background:var(--btn);padding:0 10px;font-size:15px}
-.note{font-size:11.5px;opacity:.7;line-height:1.4;margin:8px 0 0}
+.sal input{width:100%;height:44px;border-radius:calc(var(--r) * .6);border:var(--bw) solid var(--line);background:var(--btn);padding:0 10px;font-size:15px}
+.note{font-size:12px;opacity:.8;line-height:1.4;margin:8px 0 0}
 
 .moments{display:flex;flex-wrap:wrap;gap:6px}
-.moments button{min-height:40px;padding:0 12px;border-radius:var(--r);border:var(--bw) solid var(--line);background:var(--btn);font-size:13px;font-weight:700}
-.moments p{width:100%;margin:0 0 2px;font-size:12px;opacity:.7}
+.moments button{min-height:44px;padding:0 12px;border-radius:var(--r);border:var(--bw) solid var(--line);background:var(--btn);font-size:13px;font-weight:700}
+.moments p{width:100%;margin:0 0 2px;font-size:12px;opacity:.8}
 
 .actions{display:flex;gap:10px;margin-top:auto}
 .actions button{flex:1;min-height:60px;border-radius:var(--r);font-weight:800;font-size:18px;font-family:var(--btnfont)}
@@ -63,20 +65,20 @@ details summary{cursor:pointer;font-size:13px;font-weight:700;opacity:.8;min-hei
 .actions .small{flex:0 0 auto;padding:0 18px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font:600 14px system-ui,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
-.foot{text-align:center;font-size:12px;opacity:.6}
+.foot{text-align:center;font-size:12px;opacity:.8}
 .foot a{color:inherit}
 
 /* ---------- Skin 1 : taximètre */
-body[data-skin=taxi]{--bg:#121212;--ink:#e9e4da;--panel:#1e1e1e;--btn:#2c2c2c;--line:#333;--accent:#ff3b2f;--on-accent:#fff;--r:14px;--bw:2px;--font:"Inter Tight",system-ui,sans-serif;--num:Orbitron,monospace;--btnfont:var(--font);--goshadow:0 6px 0 #9e1d15}
+body[data-skin=taxi]{--bg:#121212;--ink:#e9e4da;--panel:#1e1e1e;--btn:#2c2c2c;--line:#333;--accent:#e0281c;--on-accent:#fff;--r:14px;--bw:2px;--font:"Inter Tight",system-ui,sans-serif;--num:Orbitron,monospace;--btnfont:var(--font);--goshadow:0 6px 0 #9e1d15}
 .taxi .box{background:linear-gradient(#2a2a2a,#1a1a1a);border:2px solid #3a3a3a;border-radius:18px;padding:16px;box-shadow:inset 0 2px 0 #444,0 10px 30px #0008}
-.taxi .hd{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:2px;color:#8b857a}
+.taxi .hd{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:2px;color:#a8a297}
 .taxi .tarif{background:#ffcc00;color:#121212;padding:2px 8px;border-radius:4px;letter-spacing:1px}
 .taxi .led{background:#1a0302;border-radius:10px;margin-top:10px;padding:16px 12px;text-align:right;font:800 clamp(40px,13vw,60px)/1 Orbitron,monospace;color:#ff3b2f;text-shadow:0 0 14px #ff3b2faa;letter-spacing:1px;white-space:nowrap}
 .taxi .led.off{color:#4a1410;text-shadow:none}
 .taxi .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.taxi .two div{background:#0d1a0d;border-radius:8px;padding:9px 11px}
+.taxi .two div{background:#0d1a0d;border-radius:8px;padding:9px 11px;min-width:0}
 .taxi .two small{display:block;font-size:10px;letter-spacing:2px;color:#7c8a72;font-weight:700}
-.taxi .two b{font:600 20px Orbitron,monospace;color:#6dff7a;text-shadow:0 0 10px #6dff7a88}
+.taxi .two b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 20px Orbitron,monospace;color:#6dff7a;text-shadow:0 0 10px #6dff7a88}
 .taxi .eq{margin-top:12px;background:#1e1e1e;border-radius:14px;padding:12px 14px;font-size:15px}
 .taxi .eq b{color:#ffcc00}
 
@@ -91,9 +93,11 @@ body[data-skin=ticket]{--bg:#d9d4c7;--ink:#1d1d1b;--panel:#ece8dd;--btn:#fbfaf5;
 .ticket hr{border:0;border-top:2px dashed #999;margin:2px 0;width:100%}
 .ticket .ln{display:flex;justify-content:space-between;gap:10px}
 .ticket .ln span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ticket .ln span:last-child{flex:none;white-space:nowrap}
 .ticket .ln.m{color:#6b6b66}
-.ticket .tot{display:flex;justify-content:space-between;align-items:baseline}
-.ticket .tot b{font-size:clamp(30px,10vw,40px)}
+.ticket .tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ticket .tot span{flex:none;font-weight:700;font-size:15px;white-space:nowrap}
+.ticket .tot b{font-size:clamp(30px,10vw,40px);white-space:nowrap}
 .ticket .bar{height:36px;background:repeating-linear-gradient(90deg,#1d1d1b 0 2px,#0000 2px 4px,#1d1d1b 4px 7px,#0000 7px 9px,#1d1d1b 9px 10px,#0000 10px 13px)}
 
 /* ---------- Skin 3 : bourse */
@@ -105,19 +109,19 @@ body[data-skin=bourse]{--bg:#05070a;--ink:#d7dde6;--panel:#0b0f15;--btn:#121822;
 .bourse .live.off{color:#8a94a3}
 .bourse .ti{font-size:12.5px;color:#8a94a3;text-transform:uppercase}
 .bourse .px{display:flex;align-items:baseline;gap:10px}
-.bourse .px b{font-size:clamp(40px,13vw,54px);color:#fff;font-weight:600}
+.bourse .px b{font-size:clamp(40px,13vw,54px);color:#fff;font-weight:600;white-space:nowrap}
 .bourse .px span{color:#8a94a3}
 .bourse .var{font-size:15px;font-weight:600;color:#ff4d4d}
 .bourse svg{display:block;width:100%;height:170px;background:#0b0f15;border:1px solid #1c232e}
 .bourse .grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1c232e;border:1px solid #1c232e}
-.bourse .grid div{background:#05070a;padding:9px 10px}
+.bourse .grid div{background:#05070a;padding:9px 10px;min-width:0}
 .bourse .grid small{display:block;font-size:10px;color:#8a94a3}
 .bourse .grid b{font-size:18px;font-weight:600}
 .bourse .tick{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-top:1px solid #1c232e;border-bottom:1px solid #1c232e;padding:7px 0;font-size:12px}
 .bourse .up{color:#ff4d4d}.bourse .dn{color:#5fd35f}
 
 /* ---------- Skin 4 : plateau Apphéro */
-body[data-skin=plateau]{--bg:#ffc21a;--ink:#15112b;--panel:#fff8e1;--btn:#fff8e1;--line:#15112b;--accent:#ff3d9a;--on-accent:#fff8e1;--r:22px;--bw:4px;--font:Rubik,system-ui,sans-serif;--num:Rubik,sans-serif;--btnfont:Bagel,Rubik,sans-serif;--goshadow:5px 5px 0 #15112b}
+body[data-skin=plateau]{--bg:#ffc21a;--ink:#15112b;--panel:#fff8e1;--btn:#fff8e1;--line:#15112b;--accent:#ff3d9a;--on-accent:#15112b;--r:22px;--bw:4px;--font:Rubik,system-ui,sans-serif;--num:Rubik,sans-serif;--btnfont:Bagel,Rubik,sans-serif;--goshadow:5px 5px 0 #15112b}
 body[data-skin=plateau]{background:repeating-conic-gradient(from 0deg at 50% 30%,#ffd83d 0deg 10deg,#ffc21a 10deg 20deg) fixed}
 body[data-skin=plateau] .actions button{font-weight:400;font-size:22px}
 body[data-skin=plateau] .panel{box-shadow:5px 5px 0 #15112b}
@@ -137,12 +141,22 @@ body[data-skin=mail] .panel{border-width:2px 0;padding:10px 0}
 .mail .big{font-weight:900;font-size:clamp(70px,27vw,116px);line-height:.88;letter-spacing:-.055em;color:#e8361f;white-space:nowrap}
 .mail .big span{font-size:.45em;letter-spacing:-.03em}
 .mail .phr{font-size:20px;line-height:1.28;font-weight:700;margin:0}
-.mail .g3{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid #111;border-bottom:2px solid #111}
+.mail .g3{display:grid;grid-template-columns:1fr 1.25fr .75fr;border-top:2px solid #111;border-bottom:2px solid #111}
 .mail .g3 div{padding:10px 0 10px 10px;border-left:1px solid #111}
 .mail .g3 div:first-child{border-left:0;padding-left:0}
 .mail .g3 small{display:block;font-size:10.5px;font-weight:700;color:#555}
-.mail .g3 b{font-size:clamp(16px,5vw,21px);font-weight:900}
+.mail .g3 b{font-size:clamp(16px,5vw,21px);font-weight:900;white-space:nowrap}
 .mail .eq{font-size:15px;color:#333;margin:0}
+
+/* Les gros montants rétrécissent quand ils s'allongent : --em = largeur estimée du texte, en em (voir emw). */
+#screen{container-type:inline-size}
+@supports (width:1cqw){
+.taxi .led{font-size:min(clamp(40px,13vw,60px),calc((100cqw - 76px) / var(--em,5)))}
+.ticket .tot b{font-size:min(clamp(30px,10vw,40px),calc((100cqw - 140px) / var(--em,5)))}
+.bourse .px b{font-size:min(clamp(40px,13vw,54px),calc((100cqw - 48px) / var(--em,5)))}
+.plateau .card b{font-size:min(clamp(44px,15vw,70px),calc((100cqw - 48px) / var(--em,5)))}
+.mail .big{font-size:min(clamp(70px,27vw,116px),calc((100cqw - 4px) / var(--em,3.2)))}
+}
 </style>
 </head>
 <body data-skin="taxi">
@@ -197,16 +211,44 @@ const SKINS = [
 const THEME = { taxi: "#121212", ticket: "#d9d4c7", bourse: "#05070a", plateau: "#ffc21a", mail: "#f4f1ea" };
 
 const KEY = "apphero24";
-const fresh = () => ({ status: "idle", cost: 0, ms: 0, last: 0, start: 0, byP: {}, log: [], series: [], mark: 0 });
-let S;
-try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch { S = null; }
-if (!S || !S.m) S = { skin: "taxi", counts: { stag: 0, sal: 3, cad: 2, dir: 1 }, salaries: {}, m: fresh() };
+const fresh = () => ({ status: "idle", cost: 0, ms: 0, last: 0, start: 0, byP: {}, log: [], series: [], step: 2000, mark: 0 });
+const MAXPTS = 240; // points gardés pour la courbe ; au-delà on en garde un sur deux et on double le pas
+function thin(m) { while (m.series.length > MAXPTS) { m.series = m.series.filter((_, i) => i % 2 === 0); m.step *= 2; } }
+// Ce qui vient de localStorage peut être abîmé ou dater d'une autre version : on ne garde que ce qui est valide.
+function load() {
+  const def = { skin: "taxi", counts: { stag: 0, sal: 3, cad: 2, dir: 1 }, salaries: {}, m: fresh() };
+  let s;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch { s = null; }
+  if (!s || typeof s !== "object") return def;
+  const num = (v, max, d = 0) => (typeof v === "number" && isFinite(v) ? Math.max(0, Math.min(max, v)) : d);
+  const obj = (o) => (o && typeof o === "object" ? o : null);
+  const out = { skin: SKINS.some((k) => k.id === s.skin) ? s.skin : def.skin, counts: {}, salaries: {}, m: fresh() };
+  const c = obj(s.counts), sa = obj(s.salaries) || {}, m = obj(s.m);
+  for (const p of PROFILES) {
+    out.counts[p.id] = c ? Math.round(num(c[p.id], 99)) : def.counts[p.id];
+    if (typeof sa[p.id] === "number" && isFinite(sa[p.id])) out.salaries[p.id] = Math.round(num(sa[p.id], 1e7));
+  }
+  if (m && ["idle", "run", "pause", "done"].includes(m.status)) {
+    const o = out.m, b = obj(m.byP) || {};
+    o.status = m.status; o.cost = num(m.cost, 1e12); o.ms = num(m.ms, 1e12);
+    o.start = num(m.start, 8e15); o.last = num(m.last, 8e15) || Date.now(); o.mark = num(m.mark, o.cost);
+    for (const p of PROFILES) if (b[p.id]) o.byP[p.id] = num(b[p.id], 1e12);
+    if (Array.isArray(m.log)) o.log = m.log.filter((l) => obj(l) && typeof l.label === "string").slice(-200).map((l) => ({ label: l.label.slice(0, 60), cost: num(l.cost, 1e12), at: num(l.at, 1e12) }));
+    o.step = num(m.step, 1e9, 2000) || 2000;
+    // Ancien format : un coût toutes les 2 s. Nouveau : des couples [durée en ms, coût].
+    if (Array.isArray(m.series)) o.series = m.series.map((v, i) => (Array.isArray(v) ? [num(v[0], 1e12), num(v[1], 1e12)] : [i * 2000, num(v, 1e12)]));
+    thin(o);
+  }
+  return out;
+}
+let S = load();
 const q = new URLSearchParams(location.search).get("skin");
 if (q && SKINS.some((s) => s.id === q)) S.skin = q;
 const M = () => S.m;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
 const salary = (p) => S.salaries[p.id] ?? p.salary;
+const nPers = (n) => `${n} personne${n > 1 ? "s" : ""}`;
 const rateOf = (p) => (salary(p) * p.coef) / HOURS / 3600000; // € par milliseconde
 const people = () => PROFILES.reduce((n, p) => n + (S.counts[p.id] || 0), 0);
 const ratePerMs = () => PROFILES.reduce((r, p) => r + (S.counts[p.id] || 0) * rateOf(p), 0);
@@ -239,6 +281,9 @@ function eqOf(cost, slot = 0) {
   return { n, many, txt: `${int(n)} ${n > 1 ? many : one}` };
 }
 const eqRot = () => Math.floor(Date.now() / 6000);
+// Largeur d'un montant en em, avec le chiffre le plus large de la police : [chiffre, espace, virgule, €].
+const FONTW = { taxi: [0.85, 0.33, 0.25, 0.8], ticket: [0.612, 0.612, 0.612, 0.612], bourse: [0.6, 0.6, 0.6, 0.6], plateau: [0.7, 0.19, 0.3, 0.66], mail: [0.655, 0.125, 0.34, 0.65] };
+const emw = (txt, [d, sp, cm, eu]) => +[...txt].reduce((w, ch) => w + (ch >= "0" && ch <= "9" ? d : ch === "," ? cm : ch === "€" ? eu : sp), 0).toFixed(2);
 
 // ---------- le compteur
 function tick() {
@@ -247,18 +292,20 @@ function tick() {
   const now = Date.now(), dt = Math.max(0, now - m.last);
   m.last = now; m.ms += dt;
   for (const p of PROFILES) { const c = (S.counts[p.id] || 0) * rateOf(p) * dt; m.byP[p.id] = (m.byP[p.id] || 0) + c; m.cost += c; }
-  const sec = Math.floor(m.ms / 2000);
-  if (m.series.length <= sec) m.series.push(m.cost);
+  const s = m.series;
+  if (!s.length || m.ms - s[s.length - 1][0] >= m.step) { s.push([m.ms, +m.cost.toFixed(4)]); thin(m); }
 }
-function start() { const m = M(); if (m.status === "done") S.m = fresh(); const n = M(); if (!n.start) n.start = Date.now(); n.status = "run"; n.last = Date.now(); lock(true); save(); draw(true); }
+function start() { const m = M(); if (m.status === "done") S.m = fresh(); const n = M(); if (!n.start) n.start = Date.now(); n.status = "run"; n.last = Date.now(); lock(true); save(); draw(true); if (!people()) toast("Personne autour de la table : ajoute du monde."); }
 function pause() { tick(); M().status = "pause"; lock(false); save(); draw(true); }
 function stop() { tick(); M().status = "done"; lock(false); save(); draw(true); }
 function reset() { S.m = fresh(); lock(false); save(); draw(true); }
 function moment(label) {
   tick(); const m = M();
   m.log.push({ label, cost: m.cost - m.mark, at: m.ms }); m.mark = m.cost;
-  if (label === "Retardataire") S.counts.sal = (S.counts.sal || 0) + 1;
-  save(); draw(true); toast(`${label} : ${eur(m.log.at(-1).cost)} €`);
+  const late = label === "Retardataire" && (S.counts.sal || 0) < 99;
+  if (late) S.counts.sal = (S.counts.sal || 0) + 1;
+  if (m.log.length > 200) m.log.shift();
+  save(); draw(true); toast(`${label} : ${eur(m.log[m.log.length - 1].cost)} €${late ? " (et un salarié de plus)" : ""}`);
 }
 
 let wake = null;
@@ -268,16 +315,16 @@ async function lock(on) {
 
 // ---------- les 5 écrans
 function screen() {
-  const m = M(), c = m.cost, n = people(), pm = perMin(), e = eqOf(c, eqRot()), off = m.status === "idle";
-  const [ce, cc] = eur(c).split(",");
+  const m = M(), c = m.cost, n = people(), pm = perMin(), e = eqOf(c, eqRot()), st = m.status, off = st === "idle";
+  const [ce, cc] = eur(c).split(","), fw = FONTW[S.skin] || FONTW.mail;
   switch (S.skin) {
     case "taxi": {
       const tarif = pm < 5 ? "A" : pm < 15 ? "B" : "C";
       return `<div class="taxi"><div class="box">
         <div class="hd"><span>PRIX DE LA RÉUNION</span><span class="tarif">TARIF ${tarif}</span></div>
-        <div class="led${off ? " off" : ""}">${eur(c)}</div>
+        <div class="led${off ? " off" : ""}" style="--em:${emw(eur(c), fw)}">${eur(c)}</div>
         <div class="two"><div><small>DURÉE</small><b>${hms(m.ms)}</b></div><div><small>PAR MINUTE</small><b>${eur(pm)} €</b></div></div></div>
-        <div class="eq">${e ? `Déjà l'équivalent de <b>${e.txt}</b>.` : off ? `${n} personne${n > 1 ? "s" : ""} autour de la table. Le compteur attend.` : "Le compteur tourne…"}</div></div>`;
+        <div class="eq">${e ? `${st === "done" ? "Soit" : "Soit déjà"} <b>${esc(e.txt)}</b>.` : off ? `${n ? nPers(n) : "Personne"} autour de la table. Le compteur attend.` : st === "pause" ? "Compteur en pause." : st === "done" ? "Course terminée." : n ? "Le compteur tourne…" : "Le compteur tourne à vide : personne autour de la table."}</div></div>`;
     }
     case "ticket": {
       const d = new Date(m.start || Date.now());
@@ -288,19 +335,20 @@ function screen() {
         <div class="c mute">Salle de réunion · ${d.toLocaleDateString("fr-FR")} · ${pad(d.getHours())}:${pad(d.getMinutes())}</div><hr>
         ${lines || `<div class="ln m"><span>Personne</span><span>0,00</span></div>`}${mom ? "<hr>" + mom : ""}<hr>
         <div class="ln"><span>DURÉE</span><span>${human(m.ms)}</span></div>
-        <div class="tot"><span style="font-weight:700;font-size:15px">TOTAL TTC</span><b>${eur(c)} €</b></div><hr>
-        <div class="c" style="font-size:12px;line-height:1.5">${e ? `SOIT ${esc(e.txt.toUpperCase())}` : "CAISSE OUVERTE"}</div>
+        <div class="tot"><span>TOTAL TTC</span><b style="--em:${emw(eur(c) + " €", fw)}">${eur(c)} €</b></div><hr>
+        <div class="c" style="font-size:12px;line-height:1.5">${e ? `SOIT ${esc(e.txt.toUpperCase())}` : { idle: "CAISSE FERMÉE", run: "CAISSE OUVERTE", pause: "CAISSE EN PAUSE", done: "ENCAISSÉ" }[st]}</div>
         <div class="c mute">Merci de votre patience.<br>Ce ticket n'est ni repris ni échangé.</div>
         <div class="bar" aria-hidden="true"></div></div></div>`;
     }
     case "bourse": {
-      const pts = m.series.concat(c), mx = Math.max(1, ...pts), w = 354, h = 170;
-      const path = pts.map((v, i) => `${pts.length > 1 ? (i / (pts.length - 1)) * w : 0},${h - 8 - (v / mx) * (h - 24)}`).join(" L");
+      // Abscisse = durée réelle : la courbe reste juste après une page fermée puis rouverte.
+      const pts = m.series.concat([[m.ms, c]]), mx = Math.max(1, c), tx = Math.max(1, m.ms), w = 354, h = 170;
+      const path = pts.map(([t, v]) => `${+((t / tx) * w).toFixed(1)},${+(h - 8 - (v / mx) * (h - 24)).toFixed(1)}`).join(" L");
       const tk = m.log.length ? m.log.slice().reverse().map((l) => `<b class="up">${esc(l.label.toUpperCase())} ▲ ${eur(l.cost)}</b>`).join("   ") : `<b class="dn">MAIL ▼ 0,00</b>   <b class="up">RÉUNION ▲ ${eur(c)}</b>`;
       return `<div class="bourse">
-        <div class="hd"><span class="go">MEET &lt;GO&gt;</span><span class="live${m.status === "run" ? "" : " off"}">● ${m.status === "run" ? "EN DIRECT" : m.status === "done" ? "CLÔTURÉ" : "AVANT-BOURSE"}</span></div>
+        <div class="hd"><span class="go">MEET &lt;GO&gt;</span><span class="live${st === "run" ? "" : " off"}">● ${{ idle: "AVANT-BOURSE", run: "EN DIRECT", pause: "SUSPENDU", done: "CLÔTURÉ" }[st]}</span></div>
         <div class="ti">Réunion · ${n} participant${n > 1 ? "s" : ""}</div>
-        <div class="px"><b>${eur(c)}</b><span>EUR</span></div>
+        <div class="px"><b style="--em:${emw(eur(c), fw)}">${eur(c)}</b><span>EUR</span></div>
         <div class="var">▲ +${eur(pm)} €/min · +∞ % vs un mail</div>
         <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Courbe du coût"><g stroke="#1c232e"><path d="M0 42H${w}M0 85H${w}M0 128H${w}M88 0V${h}M177 0V${h}M265 0V${h}"/></g>
           <path d="M${path} V${h} H0Z" fill="#ff4d4d22"/><path d="M${path}" fill="none" stroke="#ff4d4d" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
@@ -310,17 +358,17 @@ function screen() {
     }
     case "plateau": {
       const e2 = eqOf(c, eqRot() + 1);
-      return `<div class="plateau"><span class="tag">${m.status === "run" ? "EN DIRECT" : m.status === "done" ? "C'EST FINI" : "PRÊTS ?"} · ${n} PERSONNE${n > 1 ? "S" : ""}</span>
+      return `<div class="plateau"><span class="tag">${{ idle: "PRÊTS ?", run: "EN DIRECT", pause: "PAUSE", done: "C'EST FINI" }[st]} · ${nPers(n).toUpperCase()}</span>
         <h2>${m.status === "done" ? "Cette réunion<br>a coûté" : "Cette réunion<br>a déjà coûté"}</h2>
-        <div class="card"><b>${eur(c)} €</b><span>${human(m.ms)} · ${eur(pm)} € la minute</span></div>
+        <div class="card"><b style="--em:${emw(eur(c) + " €", fw)}">${eur(c)} €</b><span>${human(m.ms)} · ${eur(pm)} € la minute</span></div>
         ${e ? `<div class="st" style="background:#7cf2b0;transform:rotate(-2deg)">= ${esc(e.txt)}</div>` : ""}
         ${e2 && e2.txt !== e.txt ? `<div class="st" style="background:#25d0e8;transform:rotate(2deg)">= ${esc(e2.txt)}</div>` : ""}</div>`;
     }
     default: {
       const mins = Math.floor(m.ms / 60000);
-      const phr = `${cap(words(n).replace(/^une$/, "Une"))} personne${n > 1 ? "s" : ""}. ${mins < 1 ? "Moins d'une minute" : cap(words(Math.min(mins, 999)).replace(/^une$/, "une")) + " minute" + (mins > 1 ? "s" : "")}. ${m.status === "done" ? "Aucune décision." : "Toujours aucune décision."}`;
+      const phr = `${cap(words(n))} personne${n > 1 ? "s" : ""}. ${mins < 1 ? "Moins d'une minute" : cap(words(mins)) + " minute" + (mins > 1 ? "s" : "")}. ${m.status === "done" ? "Aucune décision." : "Toujours aucune décision."}`;
       return `<div class="mail"><div class="k">Coût de cette réunion · ${hms(m.ms)}</div>
-        <div class="big">${ce}<span>,${cc}&nbsp;€</span></div>
+        <div class="big" style="--em:${+(emw(ce, fw) + 1.13).toFixed(2)}">${ce}<span>,${cc}&nbsp;€</span></div>
         <p class="phr">${esc(phr)}</p>
         <div class="g3"><div><small>PAR MINUTE</small><b>${eur(pm)} €</b></div><div><small>PAR TÊTE</small><b>${eur(n ? c / n : 0)} €</b></div><div><small>UN MAIL</small><b>0 €</b></div></div>
         ${e ? `<p class="eq">De quoi s'offrir ${esc(e.txt)}.</p>` : ""}</div>`;
@@ -328,24 +376,38 @@ function screen() {
   }
 }
 
+let actKey = "";
 function controls() {
-  const m = M();
-  $("ppl").innerHTML = PROFILES.map((p) => `<div class="row"><div class="lab"><b>${p.plural}</b><small>${eur(rateOf(p) * 3600000)} € de l'heure</small></div>
-    <div class="step"><button type="button" data-d="-1" data-p="${p.id}" aria-label="Retirer : ${p.label}">−</button><output>${S.counts[p.id] || 0}</output><button type="button" data-d="1" data-p="${p.id}" aria-label="Ajouter : ${p.label}">+</button></div></div>`).join("") +
-    `<details><summary>Changer les salaires</summary><div class="sal">${PROFILES.map((p) => `<label>${p.label} (brut/an)<input type="number" inputmode="numeric" min="0" step="1000" data-s="${p.id}" value="${salary(p)}"></label>`).join("")}</div>
-    <p class="note">Coût d'une heure = salaire brut annuel × 1,45 (charges patronales) ÷ 1 607 heures travaillées par an. Le stagiaire n'a pas de charges.</p></details>`;
-  const sk = SKINS.find((s) => s.id === S.skin);
+  const m = M(), ppl = $("ppl"), act = $("actions");
+  if (!ppl.firstChild) ppl.innerHTML = PROFILES.map((p) => `<div class="row"><div class="lab"><b>${p.plural}</b><small data-r="${p.id}"></small></div>
+    <div class="step"><button type="button" data-d="-1" data-p="${p.id}" aria-label="Retirer : ${p.label}">−</button><output data-o="${p.id}" aria-label="${p.plural}"></output><button type="button" data-d="1" data-p="${p.id}" aria-label="Ajouter : ${p.label}">+</button></div></div>`).join("") +
+    `<details><summary>Changer les salaires</summary><div class="sal">${PROFILES.map((p) => `<label>${p.label} (brut/an, €)<input type="number" inputmode="numeric" min="0" max="10000000" step="1000" data-s="${p.id}"></label>`).join("")}</div>
+    <p class="note">Coût d'une heure = salaire brut annuel × 1,45 (charges patronales) ÷ 1 607 heures travaillées par an. Le stagiaire n'a pas de charges. Un champ vidé reprend sa valeur de départ.</p></details>`;
+  for (const p of PROFILES) {
+    const set = (sel, t) => { const el = ppl.querySelector(sel); if (el.textContent !== t) el.textContent = t; };
+    set(`[data-r=${p.id}]`, `${eur(rateOf(p) * 3600000)} € de l'heure`);
+    set(`[data-o=${p.id}]`, String(S.counts[p.id] || 0));
+    const i = ppl.querySelector(`[data-s=${p.id}]`);
+    if (i !== document.activeElement && i.value !== String(salary(p))) i.value = salary(p);
+  }
+  $("moments").hidden = m.status !== "run";
+  if (actKey === m.status + S.skin) return;
+  actKey = m.status + S.skin;
+  const sk = SKINS.find((s) => s.id === S.skin), had = act.contains(document.activeElement);
   let a = "";
   if (m.status === "idle") a = `<button class="go" type="button" data-a="start">${sk.start}</button>`;
-  else if (m.status === "run") a = `<button class="sec small" type="button" data-a="pause" aria-label="Pause">Pause</button><button class="go" type="button" data-a="stop">${sk.stop}</button>`;
+  else if (m.status === "run") a = `<button class="sec small" type="button" data-a="pause">Pause</button><button class="go" type="button" data-a="stop">${sk.stop}</button>`;
   else if (m.status === "pause") a = `<button class="sec small" type="button" data-a="start">Reprendre</button><button class="go" type="button" data-a="stop">${sk.stop}</button>`;
   else a = `<button class="sec small" type="button" data-a="reset">Nouvelle</button><button class="go" type="button" data-a="share">Partager</button>`;
-  $("actions").innerHTML = a;
-  $("moments").hidden = m.status !== "run";
+  act.innerHTML = a;
+  // Les boutons viennent d'être remplacés : on rend le focus au clavier (Pause ↔ Reprendre, puis Partager).
+  if (had) act.querySelector(`[data-a=${{ idle: "start", run: "pause", pause: "start", done: "share" }[m.status]}]`)?.focus();
 }
 
 function skins() {
-  $("skins").innerHTML = SKINS.map((s) => `<button type="button" data-k="${s.id}" aria-pressed="${s.id === S.skin}">${s.label}</button>`).join("");
+  const el = $("skins");
+  if (!el.firstChild) el.innerHTML = SKINS.map((s) => `<button type="button" data-k="${s.id}">${s.label}</button>`).join("");
+  for (const b of el.children) b.setAttribute("aria-pressed", String(b.dataset.k === S.skin));
   document.body.dataset.skin = S.skin;
   document.querySelector('meta[name="theme-color"]').content = THEME[S.skin];
 }
@@ -361,7 +423,7 @@ function draw(full) {
 // ---------- partage
 function shareText() {
   const m = M(), n = people();
-  return `Cette réunion de ${human(m.ms)} à ${n} personne${n > 1 ? "s" : ""} a coûté ${eur(m.cost)} €. Elle aurait pu être un mail.`;
+  return `Cette réunion de ${human(m.ms)}${n ? " à " + nPers(n) : ""} a coûté ${eur(m.cost)} €. Elle aurait pu être un mail.`;
 }
 async function share() {
   const text = shareText(), url = "https://apphero.cloud/24";
@@ -383,10 +445,15 @@ document.addEventListener("click", (ev) => {
 });
 document.addEventListener("change", (ev) => {
   const i = ev.target.closest("input[data-s]"); if (!i) return;
-  tick(); const v = Math.max(0, Math.min(10000000, Math.round(+i.value || 0))); S.salaries[i.dataset.s] = v; save(); draw(true);
+  tick(); const id = i.dataset.s;
+  // Champ vide ou illisible : on revient au salaire de départ plutôt qu'à 0 €.
+  if (i.value.trim() === "" || !isFinite(+i.value)) delete S.salaries[id]; else S.salaries[id] = Math.max(0, Math.min(10000000, Math.round(+i.value)));
+  i.value = salary(PROFILES.find((p) => p.id === id)); save(); draw(true);
 });
 $("fs").addEventListener("click", () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); });
 if (!document.documentElement.requestFullscreen) $("fs").hidden = true;
+document.addEventListener("fullscreenchange", () => $("fs").setAttribute("aria-label", document.fullscreenElement ? "Quitter le plein écran" : "Plein écran"));
+addEventListener("pagehide", () => { tick(); save(); });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && M().status === "run") lock(true); });
 
 // Si la page a été fermée pendant une réunion, le compteur a continué de tourner.
