@@ -1,0 +1,21 @@
+{
+  "name": "autoroute",
+  "version": "1.0.0",
+  "description": "Jeu de conduite arcade en vue cockpit",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "private": true,
+  "type": "module"
+}

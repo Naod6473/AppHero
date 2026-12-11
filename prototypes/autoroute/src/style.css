@@ -1,0 +1,23 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #120e22; color: #fff3e2; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+.top { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); display: flex; gap: 8px; z-index: 3; }
+.chip { width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(18, 14, 34, 0.55); color: #ffcf8a; font-size: 18px; cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.chip.off { opacity: 0.45; text-decoration: line-through; }
+
+.panel { position: fixed; left: 50%; top: 44%; transform: translate(-50%, -50%); width: min(420px, calc(100% - 32px)); padding: 28px 24px 24px; text-align: center; border-radius: 22px; background: rgba(20, 14, 38, 0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); z-index: 2; }
+.panel[hidden] { display: none; }
+h1 { margin: 0; font-size: clamp(40px, 10vw, 58px); line-height: 1; letter-spacing: -0.02em; font-style: italic; font-weight: 900; background: linear-gradient(180deg, #ffd27a 10%, #ff7a5c 60%, #c2418a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { margin: 12px 0 22px; opacity: 0.85; }
+.big { font: inherit; font-weight: 800; font-size: 20px; padding: 14px 40px; border: 0; border-radius: 999px; background: #ff7a5c; color: #1a1030; cursor: pointer; box-shadow: 0 6px 0 #a8405a; transition: transform 0.08s; }
+.big:active { transform: translateY(3px); box-shadow: 0 3px 0 #a8405a; }
+.modes { display: flex; gap: 6px; justify-content: center; margin-top: 18px; }
+.modes button { font: inherit; font-size: 13px; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255, 207, 138, 0.4); background: transparent; color: #ffcf8a; cursor: pointer; }
+.modes button.on { background: #ffcf8a; color: #1a1030; font-weight: 700; }
+.hint { font-size: 13px; opacity: 0.65; margin: 18px 0 0; }
+.best { font-size: 14px; color: #ffcf8a; margin: 10px 0 0; min-height: 1em; }
+.kicker { margin: 0; text-transform: uppercase; letter-spacing: 0.18em; font-size: 12px; opacity: 0.7; }
+.score { margin: 6px 0 0; font-size: 64px; font-weight: 900; font-style: italic; color: #ffcf8a; line-height: 1; font-variant-numeric: tabular-nums; }
+.line { margin: 10px 0 0; opacity: 0.85; }
+#over .big { margin-top: 20px; }

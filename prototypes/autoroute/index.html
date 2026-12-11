@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1a1430">
+  <title>Voie rapide</title>
+  <meta name="description" content="Un jeu de conduite en vue cockpit : on file sur l'autoroute, on frôle les voitures, la nuit tombe.">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <canvas id="c" aria-label="Le jeu"></canvas>
+
+  <div class="top">
+    <button id="btnSound" class="chip" aria-label="Couper le son" title="Son (M)">♪</button>
+    <button id="btnView" class="chip" aria-label="Changer de vue" title="Vue (V)">👁</button>
+  </div>
+
+  <section id="menu" class="panel">
+    <h1>Voie rapide</h1>
+    <p class="sub">La route est longue, la nuit tombe. Frôle-les tous.</p>
+    <button id="btnPlay" class="big">Rouler</button>
+    <div id="modes" class="modes" hidden>
+      <button data-mode="touch" class="on">Glisser le doigt</button>
+      <button data-mode="tilt">Incliner le téléphone</button>
+    </div>
+    <p class="hint" id="hint">← → ou A / D pour diriger · V change de vue · M coupe le son</p>
+    <p class="best" id="bestMenu"></p>
+  </section>
+
+  <section id="over" class="panel" hidden>
+    <p class="kicker">Fin de la route</p>
+    <p class="score" id="oScore">0</p>
+    <p class="line" id="oLine"></p>
+    <p class="best" id="oBest"></p>
+    <button id="btnAgain" class="big">Rejouer</button>
+  </section>
+
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
