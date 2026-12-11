@@ -17,9 +17,20 @@
     <button id="btnView" class="chip" aria-label="Changer de vue" title="Vue (V)">👁</button>
   </div>
 
-  <section id="menu" class="panel">
+  <section id="menu" class="panel menu">
     <h1>Voie rapide</h1>
     <p class="sub">La route est longue, la nuit tombe. Frôle-les tous.</p>
+    <div class="pick" role="group" aria-label="Choix de la voiture">
+      <button id="carPrev" class="arrow" aria-label="Voiture précédente">‹</button>
+      <div class="car" aria-live="polite">
+        <p class="cname" id="carName"></p>
+        <p class="cblurb" id="carBlurb"></p>
+        <div class="bars" id="carBars"></div>
+      </div>
+      <button id="carNext" class="arrow" aria-label="Voiture suivante">›</button>
+    </div>
+    <p class="cap">Décor de départ</p>
+    <div class="sceneries" id="sceneries" role="group" aria-label="Décor de départ"></div>
     <button id="btnPlay" class="big">Rouler</button>
     <div id="modes" class="modes" hidden>
       <button data-mode="touch" class="on">Glisser le doigt</button>
@@ -41,6 +52,7 @@
     </dl>
     <p class="best" id="oBest"></p>
     <button id="btnAgain" class="big">Rejouer</button>
+    <button id="btnGarage" class="ghost">Changer de voiture ou de décor</button>
   </section>
 
   <script type="module" src="./src/main.ts"></script>

@@ -1,7 +1,7 @@
 // Voie rapide : la boucle de jeu.
 import * as THREE from "three";
-import { Env } from "./env";
-import { World, BARRIER_X, LANES } from "./world";
+import { Env, CYCLE_SECONDS } from "./env";
+import { World, BARRIER_X, LANES, SCENERIES, type SceneryId } from "./world";
 import { Traffic } from "./traffic";
 import { Cockpit, OFF } from "./cockpit";
 import { Fx, Quality } from "./fx";
@@ -55,7 +55,8 @@ let vx = 0;
 let steer = 0;
 let prevSteer = 0;
 let gameTime = 0;
-let envTime = 4;
+const MENU_TIME = 0.87 * CYCLE_SECONDS; // l'écran titre reste en fin d'après-midi, on voit bien la voiture et le décor
+let envTime = MENU_TIME;
 let shake = 0;
 let nearFx = 0;
 let flash = 0;
@@ -70,7 +71,16 @@ let exterior = false;
 let paused = false;
 let warm = 3;
 let baseFov = 60;
+// écran titre : réglage de la caméra pour que la voiture se place à côté du panneau, l'horizon en haut de l'image
+let showYaw = 0;
+let showPitch = 0;
+let showR = 10;
+const SHOW_H = 4.8; // au-dessus des camions
 let best = Number(store.get("best") || 0);
+let scenery = (SCENERIES.find((s) => s.id === store.get("scenery")) ?? SCENERIES[0]).id as SceneryId;
+let wasInTunnel = false;
+let dark = 0;
+world.setScenery(scenery);
 
 const baseAt = (t: number) => Math.min(car.vmax / 3.6, V0 + 0.2 * car.accel * t);
 const trafficAt = (base: number) => 68 / 3.6 + 0.3 * (base - V0);
@@ -92,16 +102,36 @@ function applyQuality() {
 function resize() {
   applyQuality();
   const aspect = innerWidth / innerHeight;
+  const showroom = state === "menu";
   // champ horizontal large en paysage ; en portrait on borne le champ vertical
   const hfov = exterior ? 74 : 96;
   let vfov = (2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(hfov / 2)) / aspect) * 180) / Math.PI;
   vfov = aspect < 1 ? 78 : Math.max(58, Math.min(84, vfov));
+  if (showroom) vfov = aspect < 1 ? 56 : 46;
   baseFov = vfov;
   cockpit.camera.aspect = aspect;
   cockpit.layout(aspect);
+  if (showroom) {
+    // La voiture se cale dans la zone que le panneau laisse libre : à droite s'il est sur le côté, au-dessus s'il est en bas.
+    // fh et fc : hauteur de l'horizon et de la voiture à l'écran (0 = tout en haut).
+    const r = $("menu").getBoundingClientRect();
+    const side = r.width < innerWidth * 0.72;
+    const nx = side ? (r.right + innerWidth) / innerWidth - 1 : 0;
+    const fh = side ? 0.14 : 0.06;
+    const fc = side ? 0.6 : Math.max(0.2, (r.top / innerHeight) * 0.6);
+    const tv = Math.tan(THREE.MathUtils.degToRad(vfov / 2));
+    showPitch = Math.atan((1 - 2 * fh) * tv);
+    const below = showPitch - Math.atan((1 - 2 * fc) * tv); // angle sous l'horizon où l'on veut voir la voiture
+    showR = Math.max(7, Math.min(24, (SHOW_H - 0.8) / Math.tan(Math.max(0.12, below))));
+    showYaw = Math.atan(nx * tv * aspect);
+  }
+}
+/** Vue en cours : de l'extérieur sur l'écran titre (on y choisit sa voiture), sinon celle que le joueur préfère. */
+function applyView() {
+  cockpit.setExterior(exterior || state === "menu");
+  resize();
 }
 addEventListener("resize", resize);
-resize();
 
 // ---------- interface ----------
 const menu = $("menu"), over = $("over");
@@ -123,6 +153,79 @@ function setMode(m: "touch" | "tilt", ask: boolean) {
 }
 document.querySelectorAll<HTMLButtonElement>("#modes button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode as any, true)));
 
+// ---------- écran titre : choix de la voiture et du décor de départ ----------
+const STATS: [keyof (typeof CARS)[number]["stats"], string][] = [["vitesse", "Vitesse"], ["agilite", "Agilité"], ["gabarit", "Finesse"]];
+function showCar() {
+  $("carName").textContent = car.name;
+  $("carBlurb").textContent = car.blurb;
+  $("carBars").innerHTML = STATS.map(([k, l]) => `<div><span>${l}</span><i>${[1, 2, 3, 4, 5].map((n) => `<b${n <= car.stats[k] ? ' class="on"' : ""}></b>`).join("")}</i></div>`).join("");
+}
+function pickCar(stepBy: number) {
+  car = CARS[(CARS.indexOf(car) + stepBy + CARS.length) % CARS.length];
+  store.set("car", car.id);
+  cockpit.setCar(car);
+  showCar();
+  applyView();
+}
+$("carPrev").addEventListener("click", () => pickCar(-1));
+$("carNext").addEventListener("click", () => pickCar(1));
+const sceneryBox = $("sceneries");
+function pickScenery(id: SceneryId) {
+  scenery = id;
+  store.set("scenery", id);
+  world.setScenery(id);
+  showScenery();
+}
+function showScenery() {
+  sceneryBox.querySelectorAll("button").forEach((b) => {
+    const on = b.dataset.id === scenery;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+}
+for (const sc of SCENERIES) {
+  const b = document.createElement("button");
+  b.textContent = sc.name;
+  b.dataset.id = sc.id;
+  b.addEventListener("click", () => pickScenery(sc.id));
+  sceneryBox.append(b);
+}
+showCar();
+showScenery();
+addEventListener("keydown", (e) => {
+  if (state !== "menu" || e.repeat) return;
+  if (e.code === "ArrowLeft") pickCar(-1);
+  else if (e.code === "ArrowRight") pickCar(1);
+  else if (e.code === "ArrowUp" || e.code === "ArrowDown") {
+    const i = SCENERIES.findIndex((x) => x.id === scenery) + (e.code === "ArrowDown" ? 1 : -1);
+    pickScenery(SCENERIES[(i + SCENERIES.length) % SCENERIES.length].id);
+  }
+});
+
+/** Retour à l'écran titre, pour changer de voiture ou de décor. */
+function toMenu() {
+  state = "menu";
+  over.hidden = true;
+  menu.hidden = false;
+  $("btnView").hidden = true;
+  cockpit.clearCrack();
+  cockpit.clearDrops();
+  traffic.reset(2, 60);
+  traffic.fill(0.2, V0 - trafficAt(V0));
+  world.reset(scenery);
+  baseSpeed = speed = 34;
+  playerX = LANES[2];
+  vx = 0;
+  steer = 0;
+  shake = 0;
+  flash = 0;
+  dark = 0.5;
+  wasInTunnel = false;
+  envTime = MENU_TIME;
+  applyView();
+}
+$("btnGarage").addEventListener("click", toMenu);
+
 async function startGame() {
   if (state === "play" || state === "crash") return;
   audio.start();
@@ -132,6 +235,7 @@ async function startGame() {
   }
   menu.hidden = true;
   over.hidden = true;
+  $("btnView").hidden = false;
   state = "play";
   gameTime = 0;
   envTime = 0;
@@ -151,6 +255,10 @@ async function startGame() {
   cockpit.clearDrops();
   traffic.reset(2, 58);
   traffic.fill(0, V0 - trafficAt(V0));
+  world.reset(scenery);
+  wasInTunnel = false;
+  dark = 0.5; // on ouvre les yeux au volant
+  applyView();
 }
 $("btnPlay").addEventListener("click", startGame);
 $("btnAgain").addEventListener("click", startGame);
@@ -172,8 +280,7 @@ btnSound.addEventListener("click", (e) => { e.stopPropagation(); toggleMute(); }
 input.onToggleMute = toggleMute;
 function toggleView() {
   exterior = !exterior;
-  cockpit.setExterior(exterior);
-  resize();
+  applyView();
 }
 $("btnView").addEventListener("click", (e) => { e.stopPropagation(); toggleView(); });
 input.onToggleView = toggleView;
@@ -283,8 +390,9 @@ function step(rdt: number, tt: number) {
   const vTraffic = trafficAt(baseSpeed);
   const vRel = Math.max(4, speed - vTraffic);
   const vRelDesign = baseAt(gameTime + 5) * 1.05 - trafficAt(baseAt(gameTime + 5));
-  envTime += dt;
+  if (state !== "menu") envTime += dt;
   env.update(envTime);
+  if (state === "menu") env.rain = 0;
 
   // direction
   let target = 0;
@@ -316,10 +424,21 @@ function step(rdt: number, tt: number) {
 
   const dz = speed * dt;
   dist += dz;
-  world.update(dt, dz, dist, playerX, env, speed);
+  world.update(dt, dz, dist, playerX, env, speed, state !== "menu");
+  // tunnel : plus de pluie, lumière des néons, et l'œil qui s'habitue à l'entrée comme à la sortie
+  const tun = world.tun;
+  const rain = env.rain * (1 - tun);
+  const night = Math.max(env.night, tun * 0.9);
+  const inTunnel = tun > 0.5;
+  if (inTunnel !== wasInTunnel) {
+    wasInTunnel = inTunnel;
+    if (inTunnel) dark = 0.45 * (1 - env.night);
+    else flash = Math.max(flash, 0.3 * (1 - env.night));
+  }
+  dark = Math.max(0, dark - rdt * 0.5);
 
   // trafic, frôlements, collision
-  traffic.setLook(env.night, env.rain);
+  traffic.setLook(night, rain);
   const events = traffic.update(dt, vRel, playerX, car.width, d, vRelDesign, state === "play" || state === "menu");
   for (const e of events) {
     const res = state === "play" ? score.near(e.gap, e.side, kmh) : null;
@@ -352,19 +471,30 @@ function step(rdt: number, tt: number) {
   const rig = cockpit.rig;
   rig.position.set(playerX - OFF, car.eyeY, 0);
   const cam = cockpit.camera;
-  if (exterior) {
+  if (state === "menu") {
+    // écran titre : la caméra tourne doucement derrière la voiture, au-dessus du trafic
     rig.rotation.set(0, 0, 0);
-    tmp.set(OFF, 3.1 - car.eyeY, 8.2);
+    const a = (cam.aspect < 1 ? -0.3 : -0.56) + Math.sin(tt * 0.23) * 0.2;
+    // jamais au-delà du bord de la chaussée : les lampadaires et les arbres ne traversent pas l'image
+    const cx = Math.max(-7.3, Math.min(7.3, playerX + Math.sin(a) * showR));
+    const cz = -0.75 + Math.cos(a) * showR;
+    cam.position.set(cx - rig.position.x, SHOW_H - car.eyeY, cz);
+    cam.rotation.set(-showPitch, Math.atan2(cx - playerX, cz + 0.75) + showYaw, 0);
   } else {
-    rig.rotation.set(0, -vx * 0.012, -vx * 0.0055 - steer * 0.012);
-    tmp.set(-vx * 0.002, 0, 0);
+    if (exterior) {
+      rig.rotation.set(0, 0, 0);
+      tmp.set(OFF, 3.1 - car.eyeY, 8.2);
+    } else {
+      rig.rotation.set(0, -vx * 0.012, -vx * 0.0055 - steer * 0.012);
+      tmp.set(-vx * 0.002, 0, 0);
+    }
+    cam.position.set(
+      tmp.x + (Math.sin(tt * 37) + Math.sin(tt * 23.3)) * amp,
+      tmp.y + (Math.sin(tt * 41.7) + Math.sin(tt * 29.1)) * amp * 1.2,
+      tmp.z,
+    );
+    cam.rotation.z = Math.sin(tt * 19) * amp * 0.6;
   }
-  cam.position.set(
-    tmp.x + (Math.sin(tt * 37) + Math.sin(tt * 23.3)) * amp,
-    tmp.y + (Math.sin(tt * 41.7) + Math.sin(tt * 29.1)) * amp * 1.2,
-    tmp.z,
-  );
-  cam.rotation.z = Math.sin(tt * 19) * amp * 0.6;
   const fov = baseFov + score.boost * 5 + nearFx * 1.5;
   if (Math.abs(cam.fov - fov) > 0.01) {
     cam.fov = fov;
@@ -379,7 +509,7 @@ function step(rdt: number, tt: number) {
   while (gi < gears.length - 1 && kmh > gears[gi]) gi++;
   const rpm = 2.2 + ((kmh - gears[gi - 1]) / (gears[gi] - gears[gi - 1])) * 4.4 + Math.sin(tt * 30) * 0.04;
   const stopped = state === "over";
-  cockpit.update(dt, { steer, kmh: stopped ? 0 : kmh, rpm: stopped ? 0.8 : rpm, rain: env.rain, night: env.night, speed, chain: score.chain, cabin: world.lampPulse(playerX) });
+  cockpit.update(dt, { steer, kmh: stopped ? 0 : kmh, rpm: stopped ? 0.8 : rpm, rain, night, speed, chain: score.chain, cabin: world.lampPulse(playerX) });
   hudTimer -= rdt;
   if (hudTimer <= 0) {
     hudTimer = 0.1;
@@ -388,7 +518,7 @@ function step(rdt: number, tt: number) {
     else cockpit.drawRadio("88.4 FM", `${(dist / 1000).toFixed(1)} KM`);
   }
 
-  audio.update({ speed, rpm: rpm * car.engine, steerRate, steer, rain: env.rain, scrape, running: state !== "over", slow: state === "crash" ? 0.6 : state === "over" ? 0.3 : 1, intensity: (score.mult - 1) / 9 });
+  audio.update({ speed, rpm: rpm * car.engine, steerRate, steer, rain, tunnel: tun, scrape, running: state !== "over", slow: state === "crash" ? 0.6 : state === "over" ? 0.3 : 1, intensity: (score.mult - 1) / 9 });
 
 }
 
@@ -396,18 +526,21 @@ function draw(tt: number) {
   const sn = speed / VREF;
   const rig = cockpit.rig, cam = cockpit.camera;
   const u = fx.mat.uniforms;
-  u.strength.value = nearFx;
-  u.speed.value = (state === "play" ? sn : sn * 0.5) + score.boost * 0.5;
+  // pas de flou de vitesse sur l'écran titre : on y regarde la voiture
+  u.strength.value = state === "menu" ? 0 : nearFx;
+  u.speed.value = state === "menu" ? 0 : (state === "play" ? sn : sn * 0.5) + score.boost * 0.5;
   u.time.value = tt;
   u.flash.value = flash;
+  u.dark.value = dark;
   // centre du flou = point de fuite de la route
   tmp.set(rig.position.x, car.eyeY, -500).project(cam);
   u.center.value.set(0.5 + tmp.x * 0.5, 0.5 + tmp.y * 0.5);
   // Les toutes premières images affichent TOUT (pluie, halos, fissure…) derrière le menu :
   // les shaders et les textures sont prêts d'avance, pas d'à-coup la première fois qu'il pleut.
   if (warm > 0) world.scene.traverse((o) => { if (!o.visible) { o.visible = true; forced.push(o); } });
-  if (!exterior && cockpit.mirrorEnabled) cockpit.renderMirror(renderer, world.scene, playerX);
-  fx.render(renderer, world.scene, cam, exterior);
+  const outside = exterior || state === "menu";
+  if ((!outside || warm > 0) && cockpit.mirrorEnabled) cockpit.renderMirror(renderer, world.scene, playerX);
+  fx.render(renderer, world.scene, cam, outside, warm > 0);
   if (warm > 0) {
     warm--;
     for (const o of forced) o.visible = false;
@@ -438,9 +571,14 @@ if (debug) {
     quality,
     applyQuality,
     setX: (x: number) => (playerX = x),
+    env,
+    scenery: (id: SceneryId) => { scenery = id; world.setScenery(id); },
+    tunnelIn: (m: number) => world.tunnelIn(dist, m),
   };
 }
 
 traffic.reset(2, 60);
 traffic.fill(0.2, V0 - trafficAt(V0));
+$("btnView").hidden = true;
+applyView();
 requestAnimationFrame(tick);

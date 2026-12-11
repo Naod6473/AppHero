@@ -120,7 +120,7 @@ export class Audio {
   }
 
   /** Mise à jour continue : vitesse (m/s), régime (0..8), direction, pluie, frottement. */
-  update(o: { speed: number; rpm: number; steerRate: number; steer: number; rain: number; scrape: number; running: boolean; slow: number; intensity?: number }) {
+  update(o: { speed: number; rpm: number; steerRate: number; steer: number; rain: number; scrape: number; running: boolean; slow: number; intensity?: number; tunnel?: number }) {
     const ctx = this.ctx;
     if (!ctx) return;
     this.intensity = o.intensity ?? 0;
@@ -130,10 +130,12 @@ export class Audio {
     this.engA.frequency.setTargetAtTime(f * o.slow, t, 0.05);
     this.engB.frequency.setTargetAtTime(f * 0.5 * o.slow, t, 0.05);
     this.engFilter.frequency.setTargetAtTime(300 + o.rpm * 120, t, 0.1);
-    this.engGain.gain.setTargetAtTime(0.12 * on, t, 0.1);
     const s = Math.min(1, o.speed / 75);
-    this.windGain.gain.setTargetAtTime((0.02 + s * s * 0.16) * on, t, 0.1);
-    this.windFilter.frequency.setTargetAtTime(300 + s * 900, t, 0.1);
+    // dans un tunnel, le bruit de roulement gonfle et devient plus sourd, le moteur résonne
+    const tn = o.tunnel ?? 0;
+    this.windGain.gain.setTargetAtTime((0.02 + s * s * 0.16) * (1 + tn * 0.9) * on, t, 0.1);
+    this.windFilter.frequency.setTargetAtTime((300 + s * 900) * (1 - tn * 0.45), t, 0.1);
+    this.engGain.gain.setTargetAtTime(0.12 * (1 + tn * 0.5) * on, t, 0.1);
     this.rainGain.gain.setTargetAtTime(o.rain * 0.06, t, 0.3);
     const sq = Math.max(0, Math.min(1, (Math.abs(o.steerRate) * Math.abs(o.steer) - 0.9) * 0.5)) * s;
     this.squealGain.gain.setTargetAtTime(sq * 0.09 * on, t, 0.05);

@@ -5,7 +5,7 @@
 // Les pièces fixes sont fusionnées en UNE géométrie (un seul appel de dessin).
 import * as THREE from "three";
 import { LAYER_COCKPIT, LAYER_EXTERIOR } from "./world";
-import { Geo, paintMaterial } from "./lowpoly";
+import { Geo, paintMaterial, glowTexture } from "./lowpoly";
 import type { CarSpec } from "./cars";
 import { CHAIN_TIME, MAX_MULT } from "./rules";
 
@@ -101,6 +101,7 @@ export class Cockpit {
   // la nuit, l'habitacle est éclairé par la lueur des compteurs (attribut glow, plus fort près des cadrans)
   private interiorMat = paintMaterial({ dim: 0, tint: "#ffc48a" });
   private extMat = paintMaterial();
+  private shadowMat = new THREE.MeshBasicMaterial({ map: glowTexture(64, 0.25), color: "#05040a", transparent: true, opacity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   private wheelSpin = new THREE.Group();
   private handLocal: THREE.Vector3[] = [];
   private arms: THREE.Mesh[] = [];
@@ -140,6 +141,7 @@ export class Cockpit {
   constructor(private scene: THREE.Scene, spec: CarSpec) {
     scene.add(this.rig);
     this.rig.add(this.camera);
+    this.camera.rotation.order = "YXZ"; // lacet puis tangage (vue de l'écran titre) ; sans lacet, rien ne change
     this.camera.rotation.x = PITCH;
     this.rig.add(this.interior);
 
@@ -407,13 +409,20 @@ export class Cockpit {
     this.camera.layers.enable(LAYER_COCKPIT);
 
     // Modèle extérieur (vue de derrière, écran de choix)
-    for (const c of [...this.exterior.children]) this.exterior.remove(c);
+    for (const c of [...this.exterior.children]) {
+      this.exterior.remove(c);
+      (c as THREE.Mesh).geometry.dispose();
+    }
     const model = spec.model();
     const ext = new THREE.InstancedMesh(model.geo, this.extMat, 1);
     ext.setMatrixAt(0, new THREE.Matrix4());
     ext.setColorAt(0, new THREE.Color(spec.body));
     ext.frustumCulled = false;
-    this.exterior.add(ext);
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(model.W + 0.9, model.L + 1.1), this.shadowMat);
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = 0.03;
+    shadow.renderOrder = 1;
+    this.exterior.add(shadow, ext);
     this.exterior.traverse((o) => o.layers.set(LAYER_EXTERIOR));
     this.layout(this.aspect);
   }
@@ -548,7 +557,7 @@ export class Cockpit {
   }
 
   update(dt: number, o: { steer: number; kmh: number; rpm: number; rain: number; night: number; speed: number; chain: number; cabin: number }) {
-    const spin = -o.steer * 1.55;
+    const spin = -o.steer * 1.05;
     this.wheelSpin.rotation.z = spin;
     this.speedNeedle.rotation.z = Math.PI * 0.75 - (Math.min(o.kmh, 308) / 300) * Math.PI * 1.5;
     this.rpmNeedle.rotation.z = Math.PI * 0.75 - (o.rpm / 8) * Math.PI * 1.5;
@@ -571,6 +580,7 @@ export class Cockpit {
     for (const m of this.gaugeMats) m.color.setScalar(lit);
     this.radioMat.color.setScalar(0.8 + o.night * 0.3);
     this.interiorMat.glowUniform.value = o.night * (0.5 + o.cabin * 1.3);
+    this.extMat.glowUniform.value = 0.75 + o.night * 1.6;
     this.hudBar.scale.set(Math.max(0.0001, (o.chain / CHAIN_TIME) * 0.115), 0.006, 1);
     this.hudBar.visible = o.chain > 0;
 

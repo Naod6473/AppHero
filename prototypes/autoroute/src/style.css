@@ -1,4 +1,5 @@
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #120e22; color: #fff3e2; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
@@ -26,6 +27,40 @@ h1 { margin: 0; font-size: clamp(40px, 10vw, 58px); line-height: 1; letter-spaci
 .stats dd { margin: 2px 0 0; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff3e2; }
 #over .big { margin-top: 20px; }
 
+.ghost { display: block; margin: 14px auto 0; font: inherit; font-size: 14px; padding: 8px 14px; border: 0; background: transparent; color: #ffcf8a; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Écran titre : la voiture roule derrière, le panneau se range sur le côté (ou en bas sur un écran étroit) */
+.pick { display: flex; align-items: stretch; gap: 8px; margin: 0 0 12px; }
+.arrow { flex: 0 0 40px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.08); color: #ffcf8a; font-size: 26px; line-height: 1; cursor: pointer; }
+.arrow:active { background: rgba(255, 207, 138, 0.25); }
+.car { flex: 1; min-width: 0; padding: 10px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.07); }
+.cname { margin: 0; font-size: 22px; font-weight: 900; font-style: italic; color: #ffcf8a; line-height: 1.1; }
+.cblurb { margin: 6px 0 0; font-size: 13px; line-height: 1.35; opacity: 0.85; min-height: 4.05em; }
+.bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.bars span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.65; }
+.bars i { display: flex; gap: 2px; justify-content: center; margin-top: 4px; }
+.bars b { width: 11px; height: 6px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); }
+.bars b.on { background: #ff7a5c; }
+.cap { margin: 0 0 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.6; }
+.sceneries { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 18px; }
+.sceneries button { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255, 207, 138, 0.4); background: transparent; color: #ffcf8a; cursor: pointer; }
+.sceneries button.on { background: #ffcf8a; color: #1a1030; font-weight: 700; }
+.menu .sub { margin: 8px 0 14px; font-size: 14px; }
+.menu .hint { margin-top: 12px; }
+
+@media (min-width: 700px) and (min-aspect-ratio: 1/1) {
+  .menu { left: max(20px, env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); width: min(380px, 44vw); }
+}
+@media (max-width: 699px), (max-aspect-ratio: 1/1) {
+  .menu { top: auto; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(440px, calc(100% - 20px)); padding: 16px 16px 14px; }
+  .menu h1 { font-size: 36px; }
+  .menu .sub { margin: 4px 0 10px; font-size: 13px; }
+  .menu .cblurb { min-height: 2.7em; }
+  .menu .sceneries { margin-bottom: 12px; }
+  .menu .rule { display: none; }
+  .menu .hint { margin-top: 8px; font-size: 12px; }
+}
+
 /* Téléphone à l'horizontale : peu de hauteur, on resserre tout */
 @media (max-height: 480px) {
   .panel { top: 50%; padding: 14px 20px 16px; width: min(560px, calc(100% - 32px)); }
@@ -41,4 +76,13 @@ h1 { margin: 0; font-size: clamp(40px, 10vw, 58px); line-height: 1; letter-spaci
   .stats dd { font-size: 16px; }
   #over .big { margin-top: 12px; }
   .best { margin-top: 6px; }
+  .menu { left: max(12px, env(safe-area-inset-left)); top: 50%; bottom: auto; transform: translateY(-50%); width: min(350px, 46vw); padding: 10px 14px 12px; }
+  .menu h1 { font-size: 30px; }
+  .menu .sub, .menu .rule, .menu .hint, .menu .cblurb, .menu .cap { display: none; }
+  .pick { margin: 8px 0; }
+  .car { padding: 6px 8px; }
+  .cname { font-size: 18px; }
+  .menu .sceneries { margin-bottom: 10px; }
+  .sceneries button { padding: 5px 10px; font-size: 12px; }
+  .ghost { margin-top: 6px; font-size: 13px; padding: 4px 10px; }
 }

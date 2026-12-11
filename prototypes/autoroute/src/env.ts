@@ -52,6 +52,7 @@ export class Env {
   rain = 0;
   sunDir = new THREE.Vector3();
   time = 0;
+  rainOverride: number | null = null; // pour les essais
 
   private keyColors = KEYS.map((k) => Object.fromEntries(COLOR_FIELDS.map((f) => [f, new THREE.Color(k[f])])) as Record<string, THREE.Color>);
 
@@ -71,6 +72,6 @@ export class Env {
     this.sunDir.set(0.28, elev, -1).normalize();
     // Météo : la pluie arrive après ~45 s, repart, revient.
     const r = Math.sin((t / 150) * Math.PI * 2 - 1.3) * 1.7 - 0.55;
-    this.rain = Math.min(1, Math.max(0, r));
+    this.rain = this.rainOverride ?? Math.min(1, Math.max(0, r));
   }
 }

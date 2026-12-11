@@ -5,7 +5,7 @@
 //   glow  : 1 = feu allumé (rouge à l'arrière, blanc à l'avant), brille la nuit
 import * as THREE from "three";
 
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
 /** Rectangle horizontal : x gauche, x droite, z avant (-z), z arrière (+z), hauteur y. */
 export type Rect = [number, number, number, number, number];
 
@@ -44,6 +44,45 @@ export class Geo {
   quad(a: V3, b: V3, c: V3, d: V3, color: string, paint = 0, glow = 0) {
     this.tri(a, b, c, color, paint, glow);
     this.tri(a, c, d, color, paint, glow);
+    return this;
+  }
+
+  /** Triangle visible des deux côtés (feuillage, voiles…). */
+  tri2(a: V3, b: V3, c: V3, color: string) {
+    this.tri(a, b, c, color);
+    this.tri(a, c, b, color);
+    return this;
+  }
+
+  /** Quadrilatère visible des deux côtés. */
+  quad2(a: V3, b: V3, c: V3, d: V3, color: string) {
+    this.quad(a, b, c, d, color);
+    this.quad(a, d, c, b, color);
+    return this;
+  }
+
+  /**
+   * Empilement d'anneaux (prisme à `sides` côtés) : chaque anneau a un rayon, une hauteur et la couleur
+   * de la paroi qui monte jusqu'à l'anneau suivant. `wob` déforme les côtés pour un aspect taillé à la serpe.
+   */
+  rings(rings: { r: number; y: number; color: string }[], sides: number, cx = 0, cz = 0, wob = 0, seed = 1, cap = true) {
+    const j: number[] = [];
+    for (let k = 0; k < sides; k++) {
+      const h = Math.sin(seed * 91.7 + k * 47.3) * 43758.5453;
+      j.push(1 + (h - Math.floor(h) - 0.5) * 2 * wob);
+    }
+    const pt = (ri: number, k: number): V3 => {
+      const a = ((k % sides) / sides) * Math.PI * 2;
+      const r = rings[ri].r * j[k % sides];
+      return [cx + Math.cos(a) * r, rings[ri].y, cz + Math.sin(a) * r];
+    };
+    for (let i = 0; i < rings.length - 1; i++)
+      for (let k = 0; k < sides; k++) this.quad(pt(i, k + 1), pt(i, k), pt(i + 1, k), pt(i + 1, k + 1), rings[i].color);
+    if (cap) {
+      const top = rings.length - 1;
+      const c: V3 = [cx, rings[top].y, cz];
+      for (let k = 0; k < sides; k++) this.tri(c, pt(top, k + 1), pt(top, k), rings[top].color);
+    }
     return this;
   }
 

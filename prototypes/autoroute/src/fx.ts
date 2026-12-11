@@ -17,7 +17,8 @@ float hash(float n) { return fract(sin(n) * 43758.5453); }
 void main() {
   vec2 d = vUv - center;
   float dl = length(d);
-  float edge = smoothstep(0.14, 0.62, dl * 1.2);
+  // moins de flou au-dessus du point de fuite : le ciel et les étoiles ne filent pas, la route si
+  float edge = smoothstep(0.14, 0.62, dl * 1.2) * (1.0 - 0.7 * smoothstep(0.02, 0.3, d.y));
   float k = (strength * 0.12 + speed * 0.022) * edge;
   vec3 col;
   if (k < 0.002) {
@@ -41,9 +42,10 @@ void main() {
   col *= 1.0 - smoothstep(0.5, 1.05, dl * 1.25) * 0.4;
   col *= 1.0 - dark;
   col = mix(col, flashColor, flash);
-  col += (hash(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) - 0.5) / 255.0;
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
+  // tramage, APRÈS la conversion vers l'écran : il casse les bandes des dégradés sombres sans faire de grain visible
+  gl_FragColor.rgb += (hash(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) - 0.5) / 255.0;
 }`;
 
 export class Fx {
@@ -95,18 +97,32 @@ export class Fx {
     this.rt.setSize(w, h);
   }
 
-  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, exterior: boolean) {
+  /** all : dessine aussi la vue qui n'est pas affichée, sur un seul pixel, pour préparer ses shaders (premières images). */
+  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, exterior: boolean, all = false) {
+    // Le dehors : plans de coupe éloignés, pour une bonne précision de profondeur jusqu'à l'horizon
+    camera.near = 0.5;
+    camera.far = 2400;
+    camera.updateProjectionMatrix();
     camera.layers.set(0);
-    if (exterior) camera.layers.enable(LAYER_EXTERIOR);
+    if (exterior || all) camera.layers.enable(LAYER_EXTERIOR);
     renderer.setRenderTarget(this.rt);
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
     renderer.render(this.scene, this.cam);
-    if (!exterior) {
+    if (!exterior || all) {
+      // L'habitacle : tout près de l'œil, rendu par-dessus avec ses propres plans de coupe
+      camera.near = 0.03;
+      camera.far = 12;
+      camera.updateProjectionMatrix();
       camera.layers.set(LAYER_COCKPIT);
       renderer.autoClear = false;
       renderer.clearDepth();
+      if (exterior) {
+        renderer.setScissor(0, 0, 1, 1);
+        renderer.setScissorTest(true);
+      }
       renderer.render(scene, camera);
+      renderer.setScissorTest(false);
       renderer.autoClear = true;
     }
   }
