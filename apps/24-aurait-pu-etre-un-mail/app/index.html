@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aurait pu être un mail</title>
+<meta name="description" content="Le compteur qui calcule, en direct et au centime près, combien coûte ta réunion.">
+<meta name="theme-color" content="#121212">
+<link rel="icon" href="../media/favicon.png">
+<style>
+@font-face{font-family:Orbitron;font-weight:600;src:url(fonts/orbitron-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Orbitron;font-weight:800;src:url(fonts/orbitron-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Mono";font-weight:400;src:url(fonts/space-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Mono";font-weight:700;src:url(fonts/space-mono-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:500;src:url(fonts/inter-tight-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:700;src:url(fonts/inter-tight-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:900;src:url(fonts/inter-tight-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:600;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:600;src:url(fonts/rubik-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:800;src:url(fonts/rubik-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Bagel;font-weight:400;src:url(fonts/bagel-fat-one-latin-400-normal.woff2) format("woff2")}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);transition:background .3s}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:480px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit}
+.brand svg{flex:none}
+.iconbtn{width:44px;height:44px;border-radius:var(--r);border:var(--bw) solid var(--line);background:var(--panel);display:grid;place-items:center}
+.skins{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.skins::-webkit-scrollbar{display:none}
+.skins button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:var(--bw) solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-size:13px;font-family:var(--font)}
+.skins button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+.panel{background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--r);padding:12px 14px}
+.ppl{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.row .lab{display:flex;flex-direction:column;line-height:1.2}
+.row .lab b{font-size:15px}
+.row .lab small{font-size:12px;opacity:.7}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:var(--r);border:var(--bw) solid var(--line);background:var(--btn);font-size:22px;font-weight:700;line-height:1}
+.step output{width:34px;text-align:center;font-size:20px;font-weight:800;font-family:var(--num)}
+details summary{cursor:pointer;font-size:13px;font-weight:700;opacity:.8;min-height:32px;display:flex;align-items:center}
+.sal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.sal label{display:flex;flex-direction:column;font-size:12px;gap:4px}
+.sal input{width:100%;height:40px;border-radius:calc(var(--r) * .6);border:var(--bw) solid var(--line);background:var(--btn);padding:0 10px;font-size:15px}
+.note{font-size:11.5px;opacity:.7;line-height:1.4;margin:8px 0 0}
+
+.moments{display:flex;flex-wrap:wrap;gap:6px}
+.moments button{min-height:40px;padding:0 12px;border-radius:var(--r);border:var(--bw) solid var(--line);background:var(--btn);font-size:13px;font-weight:700}
+.moments p{width:100%;margin:0 0 2px;font-size:12px;opacity:.7}
+
+.actions{display:flex;gap:10px;margin-top:auto}
+.actions button{flex:1;min-height:60px;border-radius:var(--r);font-weight:800;font-size:18px;font-family:var(--btnfont)}
+.go{background:var(--accent);color:var(--on-accent);border:var(--bw) solid var(--accent);box-shadow:var(--goshadow)}
+.sec{background:var(--panel);border:var(--bw) solid var(--line)}
+.actions .small{flex:0 0 auto;padding:0 18px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font:600 14px system-ui,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.foot{text-align:center;font-size:12px;opacity:.6}
+.foot a{color:inherit}
+
+/* ---------- Skin 1 : taximètre */
+body[data-skin=taxi]{--bg:#121212;--ink:#e9e4da;--panel:#1e1e1e;--btn:#2c2c2c;--line:#333;--accent:#ff3b2f;--on-accent:#fff;--r:14px;--bw:2px;--font:"Inter Tight",system-ui,sans-serif;--num:Orbitron,monospace;--btnfont:var(--font);--goshadow:0 6px 0 #9e1d15}
+.taxi .box{background:linear-gradient(#2a2a2a,#1a1a1a);border:2px solid #3a3a3a;border-radius:18px;padding:16px;box-shadow:inset 0 2px 0 #444,0 10px 30px #0008}
+.taxi .hd{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:2px;color:#8b857a}
+.taxi .tarif{background:#ffcc00;color:#121212;padding:2px 8px;border-radius:4px;letter-spacing:1px}
+.taxi .led{background:#1a0302;border-radius:10px;margin-top:10px;padding:16px 12px;text-align:right;font:800 clamp(40px,13vw,60px)/1 Orbitron,monospace;color:#ff3b2f;text-shadow:0 0 14px #ff3b2faa;letter-spacing:1px;white-space:nowrap}
+.taxi .led.off{color:#4a1410;text-shadow:none}
+.taxi .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.taxi .two div{background:#0d1a0d;border-radius:8px;padding:9px 11px}
+.taxi .two small{display:block;font-size:10px;letter-spacing:2px;color:#7c8a72;font-weight:700}
+.taxi .two b{font:600 20px Orbitron,monospace;color:#6dff7a;text-shadow:0 0 10px #6dff7a88}
+.taxi .eq{margin-top:12px;background:#1e1e1e;border-radius:14px;padding:12px 14px;font-size:15px}
+.taxi .eq b{color:#ffcc00}
+
+/* ---------- Skin 2 : ticket de caisse */
+body[data-skin=ticket]{--bg:#d9d4c7;--ink:#1d1d1b;--panel:#ece8dd;--btn:#fbfaf5;--line:#1d1d1b;--accent:#1d1d1b;--on-accent:#fbfaf5;--r:6px;--bw:2px;--font:"Space Mono",monospace;--num:"Space Mono",monospace;--btnfont:var(--font);--goshadow:none}
+.ticket .paper{background:#fbfaf5;padding:22px 20px 34px;box-shadow:0 8px 24px #0002;display:flex;flex-direction:column;gap:9px;font-size:13px;
+ -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) bottom/20px 10px repeat-x;
+ mask:linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) bottom/20px 10px repeat-x}
+.ticket .c{text-align:center}
+.ticket .t1{font-weight:700;font-size:17px;letter-spacing:1px}
+.ticket .mute{color:#6b6b66;font-size:11px}
+.ticket hr{border:0;border-top:2px dashed #999;margin:2px 0;width:100%}
+.ticket .ln{display:flex;justify-content:space-between;gap:10px}
+.ticket .ln span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ticket .ln.m{color:#6b6b66}
+.ticket .tot{display:flex;justify-content:space-between;align-items:baseline}
+.ticket .tot b{font-size:clamp(30px,10vw,40px)}
+.ticket .bar{height:36px;background:repeating-linear-gradient(90deg,#1d1d1b 0 2px,#0000 2px 4px,#1d1d1b 4px 7px,#0000 7px 9px,#1d1d1b 9px 10px,#0000 10px 13px)}
+
+/* ---------- Skin 3 : bourse */
+body[data-skin=bourse]{--bg:#05070a;--ink:#d7dde6;--panel:#0b0f15;--btn:#121822;--line:#1c232e;--accent:#ff9f1a;--on-accent:#05070a;--r:0px;--bw:1px;--font:"IBM Plex Mono",monospace;--num:"IBM Plex Mono",monospace;--btnfont:var(--font);--goshadow:none}
+.bourse{display:flex;flex-direction:column;gap:10px}
+.bourse .hd{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.bourse .go{background:#ff9f1a;color:#05070a;font-weight:600;padding:3px 8px}
+.bourse .live{color:#5fd35f}
+.bourse .live.off{color:#8a94a3}
+.bourse .ti{font-size:12.5px;color:#8a94a3;text-transform:uppercase}
+.bourse .px{display:flex;align-items:baseline;gap:10px}
+.bourse .px b{font-size:clamp(40px,13vw,54px);color:#fff;font-weight:600}
+.bourse .px span{color:#8a94a3}
+.bourse .var{font-size:15px;font-weight:600;color:#ff4d4d}
+.bourse svg{display:block;width:100%;height:170px;background:#0b0f15;border:1px solid #1c232e}
+.bourse .grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1c232e;border:1px solid #1c232e}
+.bourse .grid div{background:#05070a;padding:9px 10px}
+.bourse .grid small{display:block;font-size:10px;color:#8a94a3}
+.bourse .grid b{font-size:18px;font-weight:600}
+.bourse .tick{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-top:1px solid #1c232e;border-bottom:1px solid #1c232e;padding:7px 0;font-size:12px}
+.bourse .up{color:#ff4d4d}.bourse .dn{color:#5fd35f}
+
+/* ---------- Skin 4 : plateau Apphéro */
+body[data-skin=plateau]{--bg:#ffc21a;--ink:#15112b;--panel:#fff8e1;--btn:#fff8e1;--line:#15112b;--accent:#ff3d9a;--on-accent:#fff8e1;--r:22px;--bw:4px;--font:Rubik,system-ui,sans-serif;--num:Rubik,sans-serif;--btnfont:Bagel,Rubik,sans-serif;--goshadow:5px 5px 0 #15112b}
+body[data-skin=plateau]{background:repeating-conic-gradient(from 0deg at 50% 30%,#ffd83d 0deg 10deg,#ffc21a 10deg 20deg) fixed}
+body[data-skin=plateau] .actions button{font-weight:400;font-size:22px}
+body[data-skin=plateau] .panel{box-shadow:5px 5px 0 #15112b}
+.plateau{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.plateau .tag{background:#15112b;color:#fff8e1;font-weight:800;font-size:12px;letter-spacing:3px;padding:7px 14px;border-radius:999px}
+.plateau h2{margin:0;font:400 32px/1 Bagel,sans-serif;color:#fff8e1;-webkit-text-stroke:6px #15112b;paint-order:stroke fill}
+.plateau .card{background:#fff8e1;border:5px solid #15112b;border-radius:26px;box-shadow:8px 8px 0 #ff3d9a;padding:14px 12px;width:100%}
+.plateau .card b{display:block;font:400 clamp(44px,15vw,70px)/1 Bagel,sans-serif;color:#ff3d9a;-webkit-text-stroke:3px #15112b;paint-order:stroke fill;white-space:nowrap}
+.plateau .card span{display:block;font-weight:800;font-size:15px;margin-top:6px}
+.plateau .st{border:4px solid #15112b;border-radius:18px;box-shadow:5px 5px 0 #15112b;padding:10px 16px;font-weight:800;font-size:17px}
+
+/* ---------- Skin 5 : aurait pu être un mail */
+body[data-skin=mail]{--bg:#f4f1ea;--ink:#111;--panel:#f4f1ea;--btn:#f4f1ea;--line:#111;--accent:#111;--on-accent:#f4f1ea;--r:0px;--bw:2px;--font:"Inter Tight",system-ui,sans-serif;--num:"Inter Tight",sans-serif;--btnfont:var(--font);--goshadow:none}
+body[data-skin=mail] .panel{border-width:2px 0;padding:10px 0}
+.mail{display:flex;flex-direction:column;gap:14px}
+.mail .k{font-size:15px;font-weight:700;border-top:2px solid #111;padding-top:12px}
+.mail .big{font-weight:900;font-size:clamp(70px,27vw,116px);line-height:.88;letter-spacing:-.055em;color:#e8361f;white-space:nowrap}
+.mail .big span{font-size:.45em;letter-spacing:-.03em}
+.mail .phr{font-size:20px;line-height:1.28;font-weight:700;margin:0}
+.mail .g3{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid #111;border-bottom:2px solid #111}
+.mail .g3 div{padding:10px 0 10px 10px;border-left:1px solid #111}
+.mail .g3 div:first-child{border-left:0;padding-left:0}
+.mail .g3 small{display:block;font-size:10.5px;font-weight:700;color:#555}
+.mail .g3 b{font-size:clamp(16px,5vw,21px);font-weight:900}
+.mail .eq{font-size:15px;color:#333;margin:0}
+</style>
+</head>
+<body data-skin="taxi">
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="../"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 6l9 7 9-7"/></svg>Aurait pu être un mail</a>
+    <button class="iconbtn" id="fs" type="button" aria-label="Plein écran"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <div class="skins" role="group" aria-label="Choisir un style" id="skins"></div>
+
+  <div id="screen" aria-live="off"></div>
+
+  <div class="panel moments" id="moments" hidden>
+    <p>Un moment à facturer ?</p>
+  </div>
+
+  <div class="panel ppl" id="ppl"></div>
+
+  <div class="actions" id="actions"></div>
+  <p class="foot">Une app <a href="/">Apphéro</a> · rien n'est envoyé, tout reste dans ton navigateur.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// Coût horaire d'une personne = salaire brut annuel × charges patronales ÷ 1 607 h travaillées par an.
+// Le stagiaire touche une gratification (pas de charges en dessous du plafond).
+const HOURS = 1607, CHARGES = 1.45;
+const PROFILES = [
+  { id: "stag", label: "Stagiaire", plural: "Stagiaires", salary: 8400, coef: 1 },
+  { id: "sal", label: "Salarié", plural: "Salariés", salary: 36000, coef: CHARGES },
+  { id: "cad", label: "Cadre", plural: "Cadres", salary: 58000, coef: CHARGES },
+  { id: "dir", label: "Direction", plural: "Direction", salary: 120000, coef: CHARGES },
+];
+const MOMENTS = ["Tour de table", "« Vous m'entendez ? »", "Partage d'écran raté", "Petit aparté", "« On se refait un point »", "Retardataire"];
+// Équivalences : [prix, singulier, pluriel]
+const EQ = [
+  [1.3, "croissant", "croissants"], [2.5, "café en terrasse", "cafés en terrasse"], [9, "kebab", "kebabs"], [12, "place de ciné", "places de ciné"],
+  [14, "pizza", "pizzas"], [85, "plein d'essence", "pleins d'essence"], [400, "trottinette électrique", "trottinettes électriques"],
+  [1443, "mois de SMIC net", "mois de SMIC net"], [9000, "voiture d'occasion", "voitures d'occasion"],
+];
+const SKINS = [
+  { id: "taxi", label: "Taxi", start: "Lancer le compteur", stop: "Arrêter le compteur" },
+  { id: "ticket", label: "Ticket", start: "Ouvrir la caisse", stop: "Encaisser" },
+  { id: "bourse", label: "Bourse", start: "Ouvrir la séance", stop: "Clôturer la séance" },
+  { id: "plateau", label: "Plateau", start: "C'est parti !", stop: "STOP !" },
+  { id: "mail", label: "Mail", start: "Démarrer la réunion", stop: "Envoyer la facture" },
+];
+const THEME = { taxi: "#121212", ticket: "#d9d4c7", bourse: "#05070a", plateau: "#ffc21a", mail: "#f4f1ea" };
+
+const KEY = "apphero24";
+const fresh = () => ({ status: "idle", cost: 0, ms: 0, last: 0, start: 0, byP: {}, log: [], series: [], mark: 0 });
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch { S = null; }
+if (!S || !S.m) S = { skin: "taxi", counts: { stag: 0, sal: 3, cad: 2, dir: 1 }, salaries: {}, m: fresh() };
+const q = new URLSearchParams(location.search).get("skin");
+if (q && SKINS.some((s) => s.id === q)) S.skin = q;
+const M = () => S.m;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+const salary = (p) => S.salaries[p.id] ?? p.salary;
+const rateOf = (p) => (salary(p) * p.coef) / HOURS / 3600000; // € par milliseconde
+const people = () => PROFILES.reduce((n, p) => n + (S.counts[p.id] || 0), 0);
+const ratePerMs = () => PROFILES.reduce((r, p) => r + (S.counts[p.id] || 0) * rateOf(p), 0);
+const perMin = () => ratePerMs() * 60000;
+
+// ---------- formats
+const nf2 = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nf0 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+const eur = (v) => nf2.format(v).replace(/ /g, " ");
+const int = (v) => nf0.format(v).replace(/ /g, " ");
+const pad = (n) => String(n).padStart(2, "0");
+const hms = (ms) => { const s = Math.floor(ms / 1000); return `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; };
+const human = (ms) => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h} h ${pad(m)}` : m ? `${m} min ${pad(s % 60)} s` : `${s % 60} s`; };
+const U = ["zéro", "une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize"];
+const T = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante"];
+function words(n) {
+  if (n < 17) return U[n];
+  if (n < 20) return "dix-" + U[n - 10];
+  if (n < 70) { const t = Math.floor(n / 10), u = n % 10; return T[t] + (u === 0 ? "" : u === 1 ? " et une" : "-" + U[u]); }
+  if (n < 80) return n === 71 ? "soixante et onze" : "soixante-" + words(n - 60);
+  if (n < 100) return n === 80 ? "quatre-vingts" : "quatre-vingt-" + (n - 80 < 17 ? U[n - 80] : words(n - 80));
+  return int(n);
+}
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+function eqOf(cost, slot = 0) {
+  const ok = EQ.filter(([p]) => cost / p >= 1 && cost / p < 1000);
+  if (!ok.length) return null;
+  const [p, one, many] = ok[ok.length - 1 - (slot % ok.length)];
+  const n = Math.floor(cost / p);
+  return { n, many, txt: `${int(n)} ${n > 1 ? many : one}` };
+}
+const eqRot = () => Math.floor(Date.now() / 6000);
+
+// ---------- le compteur
+function tick() {
+  const m = M();
+  if (m.status !== "run") return;
+  const now = Date.now(), dt = Math.max(0, now - m.last);
+  m.last = now; m.ms += dt;
+  for (const p of PROFILES) { const c = (S.counts[p.id] || 0) * rateOf(p) * dt; m.byP[p.id] = (m.byP[p.id] || 0) + c; m.cost += c; }
+  const sec = Math.floor(m.ms / 2000);
+  if (m.series.length <= sec) m.series.push(m.cost);
+}
+function start() { const m = M(); if (m.status === "done") S.m = fresh(); const n = M(); if (!n.start) n.start = Date.now(); n.status = "run"; n.last = Date.now(); lock(true); save(); draw(true); }
+function pause() { tick(); M().status = "pause"; lock(false); save(); draw(true); }
+function stop() { tick(); M().status = "done"; lock(false); save(); draw(true); }
+function reset() { S.m = fresh(); lock(false); save(); draw(true); }
+function moment(label) {
+  tick(); const m = M();
+  m.log.push({ label, cost: m.cost - m.mark, at: m.ms }); m.mark = m.cost;
+  if (label === "Retardataire") S.counts.sal = (S.counts.sal || 0) + 1;
+  save(); draw(true); toast(`${label} : ${eur(m.log.at(-1).cost)} €`);
+}
+
+let wake = null;
+async function lock(on) {
+  try { if (on && "wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => (wake = null)); } else if (!on && wake) { await wake.release(); wake = null; } } catch {}
+}
+
+// ---------- les 5 écrans
+function screen() {
+  const m = M(), c = m.cost, n = people(), pm = perMin(), e = eqOf(c, eqRot()), off = m.status === "idle";
+  const [ce, cc] = eur(c).split(",");
+  switch (S.skin) {
+    case "taxi": {
+      const tarif = pm < 5 ? "A" : pm < 15 ? "B" : "C";
+      return `<div class="taxi"><div class="box">
+        <div class="hd"><span>PRIX DE LA RÉUNION</span><span class="tarif">TARIF ${tarif}</span></div>
+        <div class="led${off ? " off" : ""}">${eur(c)}</div>
+        <div class="two"><div><small>DURÉE</small><b>${hms(m.ms)}</b></div><div><small>PAR MINUTE</small><b>${eur(pm)} €</b></div></div></div>
+        <div class="eq">${e ? `Déjà l'équivalent de <b>${e.txt}</b>.` : off ? `${n} personne${n > 1 ? "s" : ""} autour de la table. Le compteur attend.` : "Le compteur tourne…"}</div></div>`;
+    }
+    case "ticket": {
+      const d = new Date(m.start || Date.now());
+      const lines = PROFILES.filter((p) => S.counts[p.id] || m.byP[p.id]).map((p) => `<div class="ln"><span>${S.counts[p.id] || 0}× ${p.label}</span><span>${eur(m.byP[p.id] || 0)}</span></div>`).join("");
+      const mom = m.log.map((l) => `<div class="ln m"><span>${esc(l.label)}</span><span>${eur(l.cost)}</span></div>`).join("");
+      return `<div class="ticket"><div class="paper">
+        <div class="c t1">AURAIT PU ÊTRE<br>UN MAIL</div>
+        <div class="c mute">Salle de réunion · ${d.toLocaleDateString("fr-FR")} · ${pad(d.getHours())}:${pad(d.getMinutes())}</div><hr>
+        ${lines || `<div class="ln m"><span>Personne</span><span>0,00</span></div>`}${mom ? "<hr>" + mom : ""}<hr>
+        <div class="ln"><span>DURÉE</span><span>${human(m.ms)}</span></div>
+        <div class="tot"><span style="font-weight:700;font-size:15px">TOTAL TTC</span><b>${eur(c)} €</b></div><hr>
+        <div class="c" style="font-size:12px;line-height:1.5">${e ? `SOIT ${esc(e.txt.toUpperCase())}` : "CAISSE OUVERTE"}</div>
+        <div class="c mute">Merci de votre patience.<br>Ce ticket n'est ni repris ni échangé.</div>
+        <div class="bar" aria-hidden="true"></div></div></div>`;
+    }
+    case "bourse": {
+      const pts = m.series.concat(c), mx = Math.max(1, ...pts), w = 354, h = 170;
+      const path = pts.map((v, i) => `${pts.length > 1 ? (i / (pts.length - 1)) * w : 0},${h - 8 - (v / mx) * (h - 24)}`).join(" L");
+      const tk = m.log.length ? m.log.slice().reverse().map((l) => `<b class="up">${esc(l.label.toUpperCase())} ▲ ${eur(l.cost)}</b>`).join("   ") : `<b class="dn">MAIL ▼ 0,00</b>   <b class="up">RÉUNION ▲ ${eur(c)}</b>`;
+      return `<div class="bourse">
+        <div class="hd"><span class="go">MEET &lt;GO&gt;</span><span class="live${m.status === "run" ? "" : " off"}">● ${m.status === "run" ? "EN DIRECT" : m.status === "done" ? "CLÔTURÉ" : "AVANT-BOURSE"}</span></div>
+        <div class="ti">Réunion · ${n} participant${n > 1 ? "s" : ""}</div>
+        <div class="px"><b>${eur(c)}</b><span>EUR</span></div>
+        <div class="var">▲ +${eur(pm)} €/min · +∞ % vs un mail</div>
+        <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Courbe du coût"><g stroke="#1c232e"><path d="M0 42H${w}M0 85H${w}M0 128H${w}M88 0V${h}M177 0V${h}M265 0V${h}"/></g>
+          <path d="M${path} V${h} H0Z" fill="#ff4d4d22"/><path d="M${path}" fill="none" stroke="#ff4d4d" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+        <div class="grid"><div><small>DURÉE</small><b>${hms(m.ms)}</b></div><div><small>PAR TÊTE</small><b>${eur(n ? c / n : 0)}</b></div>
+          <div><small>DÉCISIONS PRISES</small><b>0</b></div><div><small>${e ? "EN " + esc(e.many.toUpperCase()) : "EN CROISSANTS"}</small><b>${e ? int(e.n) : 0}</b></div></div>
+        <div class="tick">${tk}</div></div>`;
+    }
+    case "plateau": {
+      const e2 = eqOf(c, eqRot() + 1);
+      return `<div class="plateau"><span class="tag">${m.status === "run" ? "EN DIRECT" : m.status === "done" ? "C'EST FINI" : "PRÊTS ?"} · ${n} PERSONNE${n > 1 ? "S" : ""}</span>
+        <h2>${m.status === "done" ? "Cette réunion<br>a coûté" : "Cette réunion<br>a déjà coûté"}</h2>
+        <div class="card"><b>${eur(c)} €</b><span>${human(m.ms)} · ${eur(pm)} € la minute</span></div>
+        ${e ? `<div class="st" style="background:#7cf2b0;transform:rotate(-2deg)">= ${esc(e.txt)}</div>` : ""}
+        ${e2 && e2.txt !== e.txt ? `<div class="st" style="background:#25d0e8;transform:rotate(2deg)">= ${esc(e2.txt)}</div>` : ""}</div>`;
+    }
+    default: {
+      const mins = Math.floor(m.ms / 60000);
+      const phr = `${cap(words(n).replace(/^une$/, "Une"))} personne${n > 1 ? "s" : ""}. ${mins < 1 ? "Moins d'une minute" : cap(words(Math.min(mins, 999)).replace(/^une$/, "une")) + " minute" + (mins > 1 ? "s" : "")}. ${m.status === "done" ? "Aucune décision." : "Toujours aucune décision."}`;
+      return `<div class="mail"><div class="k">Coût de cette réunion · ${hms(m.ms)}</div>
+        <div class="big">${ce}<span>,${cc}&nbsp;€</span></div>
+        <p class="phr">${esc(phr)}</p>
+        <div class="g3"><div><small>PAR MINUTE</small><b>${eur(pm)} €</b></div><div><small>PAR TÊTE</small><b>${eur(n ? c / n : 0)} €</b></div><div><small>UN MAIL</small><b>0 €</b></div></div>
+        ${e ? `<p class="eq">De quoi s'offrir ${esc(e.txt)}.</p>` : ""}</div>`;
+    }
+  }
+}
+
+function controls() {
+  const m = M();
+  $("ppl").innerHTML = PROFILES.map((p) => `<div class="row"><div class="lab"><b>${p.plural}</b><small>${eur(rateOf(p) * 3600000)} € de l'heure</small></div>
+    <div class="step"><button type="button" data-d="-1" data-p="${p.id}" aria-label="Retirer : ${p.label}">−</button><output>${S.counts[p.id] || 0}</output><button type="button" data-d="1" data-p="${p.id}" aria-label="Ajouter : ${p.label}">+</button></div></div>`).join("") +
+    `<details><summary>Changer les salaires</summary><div class="sal">${PROFILES.map((p) => `<label>${p.label} (brut/an)<input type="number" inputmode="numeric" min="0" step="1000" data-s="${p.id}" value="${salary(p)}"></label>`).join("")}</div>
+    <p class="note">Coût d'une heure = salaire brut annuel × 1,45 (charges patronales) ÷ 1 607 heures travaillées par an. Le stagiaire n'a pas de charges.</p></details>`;
+  const sk = SKINS.find((s) => s.id === S.skin);
+  let a = "";
+  if (m.status === "idle") a = `<button class="go" type="button" data-a="start">${sk.start}</button>`;
+  else if (m.status === "run") a = `<button class="sec small" type="button" data-a="pause" aria-label="Pause">Pause</button><button class="go" type="button" data-a="stop">${sk.stop}</button>`;
+  else if (m.status === "pause") a = `<button class="sec small" type="button" data-a="start">Reprendre</button><button class="go" type="button" data-a="stop">${sk.stop}</button>`;
+  else a = `<button class="sec small" type="button" data-a="reset">Nouvelle</button><button class="go" type="button" data-a="share">Partager</button>`;
+  $("actions").innerHTML = a;
+  $("moments").hidden = m.status !== "run";
+}
+
+function skins() {
+  $("skins").innerHTML = SKINS.map((s) => `<button type="button" data-k="${s.id}" aria-pressed="${s.id === S.skin}">${s.label}</button>`).join("");
+  document.body.dataset.skin = S.skin;
+  document.querySelector('meta[name="theme-color"]').content = THEME[S.skin];
+}
+
+let lastHtml = "";
+function draw(full) {
+  tick();
+  const h = screen();
+  if (h !== lastHtml) { $("screen").innerHTML = h; lastHtml = h; }
+  if (full) { controls(); skins(); }
+}
+
+// ---------- partage
+function shareText() {
+  const m = M(), n = people();
+  return `Cette réunion de ${human(m.ms)} à ${n} personne${n > 1 ? "s" : ""} a coûté ${eur(m.cost)} €. Elle aurait pu être un mail.`;
+}
+async function share() {
+  const text = shareText(), url = "https://apphero.cloud/24";
+  if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  window.open(`https://x.com/intent/post?text=${encodeURIComponent(text + "\n")}&url=${encodeURIComponent(url)}`, "_blank", "noopener");
+}
+let tt;
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("on"), 2200); }
+
+// ---------- événements
+$("moments").insertAdjacentHTML("beforeend", MOMENTS.map((l) => `<button type="button" data-mo="${esc(l)}">${esc(l)}</button>`).join(""));
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.k) { S.skin = b.dataset.k; save(); lastHtml = ""; draw(true); return; }
+  if (b.dataset.p) { tick(); const id = b.dataset.p; S.counts[id] = Math.max(0, Math.min(99, (S.counts[id] || 0) + +b.dataset.d)); save(); draw(true); return; }
+  if (b.dataset.mo) { moment(b.dataset.mo); return; }
+  const a = b.dataset.a;
+  if (a === "start") start(); else if (a === "pause") pause(); else if (a === "stop") stop(); else if (a === "reset") reset(); else if (a === "share") share();
+});
+document.addEventListener("change", (ev) => {
+  const i = ev.target.closest("input[data-s]"); if (!i) return;
+  tick(); const v = Math.max(0, Math.min(10000000, Math.round(+i.value || 0))); S.salaries[i.dataset.s] = v; save(); draw(true);
+});
+$("fs").addEventListener("click", () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); });
+if (!document.documentElement.requestFullscreen) $("fs").hidden = true;
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && M().status === "run") lock(true); });
+
+// Si la page a été fermée pendant une réunion, le compteur a continué de tourner.
+if (M().status === "run") lock(true);
+draw(true);
+setInterval(() => { draw(false); }, 100);
+setInterval(save, 2000);
+</script>
+</body>
+</html>
