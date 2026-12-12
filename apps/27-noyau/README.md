@@ -1,8 +1,8 @@
-# 26 · NOYAU
+# 27 · NOYAU
 
 > Ronge des planètes pixel par pixel jusqu'au noyau, ramasse leurs débris et rentre à la base avant la panne sèche.
 
-Jour 26/30 du défi [Apphéro](https://apphero.cloud).
+Jour 27/30 du défi [Apphéro](https://apphero.cloud).
 
 ## C'est quoi
 
