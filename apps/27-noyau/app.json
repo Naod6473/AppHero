@@ -1,0 +1,24 @@
+{
+  "num": 27,
+  "title": "NOYAU",
+  "tagline": "Ronge des planètes pixel par pixel jusqu'au noyau, ramasse leurs débris et rentre à la base avant la panne sèche.",
+  "publishAt": "2026-12-14T18:00:00+01:00",
+  "color": "#08080D",
+  "tags": [
+    "jeu",
+    "pixel art",
+    "pixijs",
+    "incrémental",
+    "mobile"
+  ],
+  "status": "prêt",
+  "making": {
+    "buildMinutes": null,
+    "thinkingMinutes": null,
+    "tokens": null,
+    "prompts": null,
+    "lines": 4800,
+    "tool": "Claude Code",
+    "note": "Un shooter incrémental en pixel art : planètes en couches à désintégrer, nuées, boss, vaisseaux, armes, modules, missions et renaissance. Sons et musique synthétisés en direct."
+  }
+}
