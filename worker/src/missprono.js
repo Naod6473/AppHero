@@ -177,10 +177,10 @@ export async function missprono(request, env, now, route, h) {
       return h.json({ ok: true, results: RESULTS_FILE });
     }
     const top15 = input?.top15 ?? null, top5 = input?.top5 ?? null, final = input?.final ?? null;
-    if (!validList(top15, 15) || (top15 && top15.length !== 15 && top15.length !== 0))
-      return h.json({ error: "Le top 15 doit compter 15 candidates différentes." }, 400);
+    if (!validList(top15, 15) || (top15 && top15.length !== 12 && top15.length !== 15 && top15.length !== 0))
+      return h.json({ error: "Le top 12 doit compter 12 candidates différentes." }, 400);
     if (!validList(top5, 5, top15 || undefined) || (top5 && top5.length !== 5))
-      return h.json({ error: "Le top 5 doit compter 5 candidates du top 15." }, 400);
+      return h.json({ error: "Le top 5 doit compter 5 candidates du top 12." }, 400);
     if (!validList(final, 5, top5 || undefined) || (final && final.length < 1))
       return h.json({ error: "Le classement final doit venir du top 5 (la Miss en premier)." }, 400);
     const data = { top15: top15?.length ? top15 : null, top5, final, updatedAt: new Date(now).toISOString(), source: String(input?.source || "").slice(0, 200) || null };
