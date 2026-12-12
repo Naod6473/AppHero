@@ -11,7 +11,7 @@ export type EnemyKind = 'sentinel' | 'drone' | 'bastion' | 'launcher';
 
 const C = {
   sentinel: col(0xff2bd6), drone: col(0xff4f8b), bastion: col(0x9a2bff), launcher: col(0xff2bd6),
-  hi: col(0xffa8f0), hit: col(0xffffff), core: col(0xffd0f4), orange: col(0xff8a2c),
+  hi: col(0xffa8f0), hit: col(0xffc8f4), core: col(0xffd0f4), orange: col(0xff8a2c),
 };
 const LASER_CORE = col(0xf4d0ff);
 const LASER = col(0xb04bff);

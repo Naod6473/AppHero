@@ -88,7 +88,7 @@ export class Hud {
     this.hpFill.style.width = Math.max(0, d.hp * 100) + '%';
     this.cargo.innerHTML = `<div><span class="gem"></span>${fmtInt(d.cargo)}</div><small>banque ${fmtInt(d.bank)}</small>`;
     this.buffs.innerHTML = d.buffs.map((b) => `<div class="buff">${b.name} ${Math.ceil(b.t)}s</div>`).join('');
-    this.vignette.style.opacity = String(Math.min(1, d.hurt * 3));
+    this.vignette.style.opacity = String(Math.min(0.6, d.hurt * 1.5));
     if (this.alertT > 0) {
       this.alertT -= dt;
       if (this.alertT <= 0) this.alertEl.className = 'hud-alert';

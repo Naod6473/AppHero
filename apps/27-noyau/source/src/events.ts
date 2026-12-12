@@ -172,7 +172,7 @@ export class Events {
       const x = c.x - cx, y = c.y - cy;
       const a = Math.atan2(c.vy, c.vx);
       v.glow(x, y, 22, 0xffd23d, 0.3);
-      fb.poly([11, 0, 6, -6, -10, -6, -10, 6, 6, 6], x, y, a, c.flash > 0 ? WHITE : CARGO_A);
+      fb.poly([11, 0, 6, -6, -10, -6, -10, 6, 6, 6], x, y, a, CARGO_A);
       fb.poly([4, 0, 2, -3, -7, -3, -7, 3, 2, 3], x, y, a, CARGO_C);
       fb.pset(x - Math.cos(a) * 11, y - Math.sin(a) * 11, CARGO_B);
       const frac = c.hp / c.maxHp;

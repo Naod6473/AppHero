@@ -9,7 +9,7 @@ import type { Game } from './game';
 export type BossKind = 'warden' | 'hive';
 
 const C = {
-  body: col(0x9a2bff), rim: col(0xff2bd6), core: col(0xffd0f4), hit: col(0xffffff), dark: col(0x3a1050),
+  body: col(0x9a2bff), rim: col(0xff2bd6), core: col(0xffd0f4), hit: col(0xd890ff), dark: col(0x3a1050),
   hive: col(0xff4f8b), hiveDark: col(0x5a1030), laser: col(0xb04bff), laserCore: col(0xf4d0ff), aim: col(0x5a2a80),
 };
 

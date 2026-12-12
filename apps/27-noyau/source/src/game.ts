@@ -374,7 +374,7 @@ export class Game {
 
     // camera follows the ship (+ screen shake)
     this.shake = Math.max(0, this.shake - dt);
-    const sh = this.shake * 10;
+    const sh = Math.min(this.shake, 0.5) * 4;
     this.camX = s.x - this.fb.w / 2 + (Math.random() - 0.5) * sh;
     this.camY = s.y - this.fb.h / 2 + (Math.random() - 0.5) * sh;
 
@@ -949,7 +949,7 @@ export class Game {
 
     // bullets: short dotted white dashes
     for (const p of this.puffs) fb.pset(p.x - cx, p.y - cy, p.t > 0.2 ? PUFF_A : PUFF_B);
-    for (const f of this.flashes) { fb.disc(f.x - cx, f.y - cy, 2 + (0.15 - f.t) * 40, f.t > 0.08 ? WHITE : ORANGES[0]); this.view.glow(f.x - cx, f.y - cy, 26, 0xffa040, 0.7); }
+    for (const f of this.flashes) { fb.disc(f.x - cx, f.y - cy, 2 + (0.15 - f.t) * 30, ORANGES[0]); this.view.glow(f.x - cx, f.y - cy, 20, 0xffa040, 0.35); }
     for (const b of this.bullets) {
       const x = b.x - cx, y = b.y - cy;
       const l = Math.hypot(b.vx, b.vy) || 1;
@@ -982,12 +982,12 @@ export class Game {
       this.view.glow(bx, by, 10, 0xf0c23d, 0.6);
     }
     if (this.shipAlive && !(this.invuln > 0 && this.dodging <= 0 && ((this.time * 20) | 0) % 2)) {
-      fb.poly(this.hull.shape, s.x - cx, s.y - cy, s.ang, this.hurt > 0.25 ? WHITE : this.hullColor);
+      fb.poly(this.hull.shape, s.x - cx, s.y - cy, s.ang, this.hullColor);
       if (this.hull.shieldRegen && this.shieldCharge >= 1) fb.circle(s.x - cx, s.y - cy, 9, SHIELD_DIM, 3);
       fb.pset(s.x - cx - Math.cos(s.ang) * 3, s.y - cy - Math.sin(s.ang) * 3, SHIP_DARK);
       this.view.glow(s.x - cx, s.y - cy, 10, 0xe8194a, 0.25);
       if (this.buffs.shield > 0) {
-        const blink = this.buffs.shield < 2 && ((this.time * 8) | 0) % 2;
+        const blink = this.buffs.shield < 2 && ((this.time * 3) | 0) % 2;
         if (!blink) {
           fb.circle(s.x - cx, s.y - cy, 9, SHIELD, 2);
           this.view.glow(s.x - cx, s.y - cy, 16, 0x35e0e6, 0.3);
