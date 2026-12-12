@@ -6,7 +6,7 @@ import { CANDIDATES, FORMATS, LOCK_AT, BONUS, POINTS, score, bonusScore, stage }
 const NAME_RE = /^[\p{L}\p{N}][\p{L}\p{N} .'’_-]{0,17}$/u;
 const ROOM_RE = /^[A-HJ-NP-Z2-9]{5}$/;
 const CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const MAX_PLAYERS_PER_NET = 40; // pseudos créés par réseau et par jour (une famille, une soirée)
+const MAX_PLAYERS_PER_NET = 200; // pseudos créés par réseau et par jour (large : en 4G, beaucoup de joueurs partagent la même adresse)
 const MAX_ROOMS_PER_NET = 15;
 const MAX_ROOM_MISSES = 40; // codes de salon inconnus tentés par réseau et par jour
 const MAX_RECOVER_TRIES = 15; // codes de récupération tentés par réseau et par jour
@@ -159,7 +159,7 @@ async function board(env, fmt, res) {
 const AUTH_ROUTES = [
   /^GET \/api\/missprono\/me$/, /^PUT \/api\/missprono\/me$/, /^POST \/api\/missprono\/me\/code$/,
   /^PUT \/api\/missprono\/picks$/, /^PUT \/api\/missprono\/bets$/, /^POST \/api\/missprono\/rooms$/,
-  /^POST \/api\/missprono\/rooms\/[A-Z0-9]+\/(join|leave)$/, /^PUT \/api\/missprono\/rooms\/[A-Z0-9]+\/outcome$/,
+  /^POST \/api\/missprono\/rooms\/[^/]+\/(join|leave)$/, /^PUT \/api\/missprono\/rooms\/[^/]+\/outcome$/,
 ];
 
 export async function missprono(request, env, now, route, h) {
@@ -207,7 +207,7 @@ export async function missprono(request, env, now, route, h) {
     return out;
   }
 
-  const roomGet = route.match(/^GET \/api\/missprono\/rooms\/([A-Za-z0-9]+)$/);
+  const roomGet = route.match(/^GET \/api\/missprono\/rooms\/([^/]+)$/);
   if (roomGet) {
     const { ipHash } = await h.ipHashFor(request, env, `missprono|${day}`);
     const missKey = `mpm:${ipHash.slice(0, 24)}`;
@@ -329,9 +329,10 @@ export async function missprono(request, env, now, route, h) {
     return h.json({ error: "Réessaie dans un instant." }, 503);
   }
 
-  const join = route.match(/^POST \/api\/missprono\/rooms\/([A-Z0-9]+)\/join$/);
+  // Le code peut arriver en minuscules ou avec un caractère en trop : on répond « introuvable », jamais « route inconnue ».
+  const join = route.match(/^POST \/api\/missprono\/rooms\/([^/]+)\/join$/);
   if (join) {
-    const code = join[1];
+    const code = join[1].toUpperCase();
     const bad = { error: "Salon introuvable. Vérifie le code auprès de la personne qui t'a invité." };
     if (!ROOM_RE.test(code)) return h.json(bad, 404);
     const { ipHash } = await h.ipHashFor(request, env, `missprono|${day}`);
@@ -349,27 +350,29 @@ export async function missprono(request, env, now, route, h) {
     return h.json({ ok: true, fmt: room.fmt, name: room.name });
   }
 
-  const leave = route.match(/^POST \/api\/missprono\/rooms\/([A-Z0-9]+)\/leave$/);
+  const leave = route.match(/^POST \/api\/missprono\/rooms\/([^/]+)\/leave$/);
   if (leave) {
-    await env.DB.prepare("DELETE FROM mp_members WHERE room = ? AND player = ?").bind(leave[1], me.id).run();
+    await env.DB.prepare("DELETE FROM mp_members WHERE room = ? AND player = ?").bind(leave[1].toUpperCase(), me.id).run();
     return h.json({ ok: true });
   }
 
   // L'hôte valide ce qui est arrivé (paris bonus) pour son salon.
-  const out = route.match(/^PUT \/api\/missprono\/rooms\/([A-Z0-9]+)\/outcome$/);
+  const out = route.match(/^PUT \/api\/missprono\/rooms\/([^/]+)\/outcome$/);
   if (out) {
-    const room = await env.DB.prepare("SELECT host, outcome FROM mp_rooms WHERE code = ?").bind(out[1]).first();
+    const outCode = out[1].toUpperCase();
+    const room = await env.DB.prepare("SELECT host, outcome FROM mp_rooms WHERE code = ?").bind(outCode).first();
     if (!room) return h.json({ error: "Salon introuvable." }, 404);
     if (room.host !== me.id) return h.json({ error: "Seul l'hôte du salon valide les paris bonus." }, 403);
     if (!locked(now)) return h.json({ error: "Les paris bonus se valident pendant l'émission, à partir de 21 h 10." }, 409);
     const input = await h.readJson(request);
     const bet = BONUS.find((b) => b.id === input?.bet);
     if (!bet || !(input.value === true || input.value === false || input.value === null)) return h.json({ error: "Pari inconnu." }, 400);
-    const outcome = parse(room.outcome, {});
-    if (input.value === null) delete outcome[bet.id];
-    else outcome[bet.id] = input.value;
-    await env.DB.prepare("UPDATE mp_rooms SET outcome = ? WHERE code = ?").bind(JSON.stringify(outcome), out[1]).run();
-    return h.json({ ok: true, outcome });
+    // Mise à jour d'un seul pari à la fois dans la base : deux validations envoyées coup sur coup ne s'écrasent pas.
+    const path = `$.${bet.id}`;
+    const fresh = input.value === null
+      ? await env.DB.prepare("UPDATE mp_rooms SET outcome = json_remove(outcome, ?) WHERE code = ? RETURNING outcome").bind(path, outCode).first()
+      : await env.DB.prepare("UPDATE mp_rooms SET outcome = json_set(outcome, ?, json(?)) WHERE code = ? RETURNING outcome").bind(path, input.value ? "true" : "false", outCode).first();
+    return h.json({ ok: true, outcome: parse(fresh?.outcome, {}) });
   }
 
   return h.json({ error: "Route inconnue." }, 404);
