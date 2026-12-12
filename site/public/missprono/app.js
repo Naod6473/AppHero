@@ -160,7 +160,7 @@
 
   function viewName() {
     const p = S.pending;
-    return `${p ? `<div class="box center"><p class="small" style="margin:0">Tu rejoins le salon</p><h2 style="margin:4px 0">${esc(p.name)}</h2><span class="pill">Top ${p.fmt}</span></div>` : `<h2>Qui sera Miss France 2027 ?</h2><p class="sub">Fais ton top 5 avant 21 h 10, défie ta famille dans un salon privé, et grimpe au classement général. Les points tombent pendant l'émission.</p>`}
+    return `${p ? `<div class="box center"><p class="small" style="margin:0">Tu rejoins le salon</p><h2 style="margin:4px 0">${esc(p.name)}</h2><span class="pill">Top ${p.fmt}</span></div>` : `<h2>Qui sera Miss France 2027 ?</h2><p class="sub">Fais ton top 5 avant 21 h 45, défie ta famille dans un salon privé, et grimpe au classement général. Les points tombent pendant l'émission.</p>`}
     <form class="box" id="nameForm"><label for="name">Ton pseudo</label><input type="text" id="name" maxlength="18" autocomplete="nickname" required placeholder="Tonton Bruno" value="${esc(store.get(NAMEKEY) || "")}"><div class="row"><button class="cta" type="submit">${p ? "Rejoindre le salon" : "C'est parti"}</button></div><p class="small" style="margin:0">Ton pseudo apparaît dans les classements. Rien d'autre n'est demandé, et ton navigateur se souvient de toi.</p></form>
     ${S.recover ? `<form class="box" id="recoverForm"><label for="rcode">Ton code de récupération</label><input type="text" id="rcode" class="code-in" maxlength="9" autocomplete="off" placeholder="ABCD-2345" required><div class="row"><button class="cta" type="submit">Retrouver mon compte</button></div></form>` : `<button class="linkbtn" data-recover>Déjà joué sur un autre navigateur ? Retrouver mon compte</button>`}
     ${INAPP_TIP}`;
@@ -178,7 +178,7 @@
     if (locked()) {
       const sc = S.me.scores[f];
       const list = saved || [];
-      return `<h2>Ton top ${f}</h2>${fmts}${saved ? `<p class="sub">Pronostic verrouillé à 21 h 10. ${sc ? `<b style="color:var(--gold)">${sc.pts} pts</b> ${res().final ? "au final." : "pour l'instant."}` : ""}${res().final ? "" : " Les candidates éliminées s'effacent au fil de la soirée."}</p><div class="row"><button class="cta" data-myimg="${f}">Mes pronostics en image</button></div><div class="grid">${list.map((id, i) => cardHtml(id, i, true)).join("")}</div>` : `<p class="sub">Tu n'as pas fait de top ${f} avant 21 h 10. Regarde le classement général, ou un autre format.</p>`}`;
+      return `<h2>Ton top ${f}</h2>${fmts}${saved ? `<p class="sub">Pronostic verrouillé à 21 h 45. ${sc ? `<b style="color:var(--gold)">${sc.pts} pts</b> ${res().final ? "au final." : "pour l'instant."}` : ""}${res().final ? "" : " Les candidates éliminées s'effacent au fil de la soirée."}</p><div class="row"><button class="cta" data-myimg="${f}">Mes pronostics en image</button></div><div class="grid">${list.map((id, i) => cardHtml(id, i, true)).join("")}</div>` : `<p class="sub">Tu n'as pas fait de top ${f} avant 21 h 45. Regarde le classement général, ou un autre format.</p>`}`;
     }
     const k = draft.length;
     const done = k === f;
@@ -268,7 +268,7 @@
     const rows = v.players.map((p, i) => {
       const key = `${p.name}|${p.host ? 1 : 0}`;
       const open = !!p.picks && S.openPl === key;
-      const sub = p.picks ? (open ? (lk ? `Pronostic ${p.prono} pts · bonus ${p.bonus} pts` : "Ton pronostic") : short(p)) : p.ready ? "Prono prêt, caché jusqu'à 21 h 10" : lk ? `Pas de top ${v.fmt}` : "Pas encore de prono";
+      const sub = p.picks ? (open ? (lk ? `Pronostic ${p.prono} pts · bonus ${p.bonus} pts` : "Ton pronostic") : short(p)) : p.ready ? "Prono prêt, caché jusqu'à 21 h 45" : lk ? `Pas de top ${v.fmt}` : "Pas encore de prono";
       const inner = `<span class="n">${lk ? rankOf(v.players, i) : p.ready ? "✓" : "…"}</span><span class="w">${esc(p.name)}${p.host ? ' <span title="Hôte du salon">✦</span>' : ""}<small>${sub}</small></span>${lk ? `<span class="p">${p.pts} pts</span>` : ""}${p.picks ? `<span class="chev" aria-hidden="true">${open ? "▴" : "▾"}</span>` : ""}`;
       if (!p.picks) return `<div class="rank ${p.me ? "me" : ""}">${inner}</div>`;
       return `<button class="rank ${p.me ? "me" : ""}" data-pl="${esc(key)}" aria-expanded="${open}">${inner}</button>${open ? `<ol class="plist">${p.picks.map((id, k) => `<li class="${lk ? status(id) : ""}"><b>${k + 1}</b> ${esc(cand(id).region)}</li>`).join("")}</ol>` : ""}`;
@@ -282,13 +282,13 @@
         const mineTxt = typeof my !== "boolean" ? "" : ` · tu as dit ${my ? "oui" : "non"}${o === undefined ? "" : o === my ? ` : +${b.pts}` : " : raté"}`;
         return `<div class="bet"><p>${esc(b.label)}</p><div class="m">${b.pts} pts · ${o === true ? "C'est arrivé !" : o === false ? "Ce n'est pas arrivé" : "En attente"}${mineTxt}</div>${v.isHost ? `<div class="yn"><button class="${o === true ? "on" : ""}" data-out="${b.id}" data-v="1" aria-pressed="${o === true}">C'est arrivé</button><button class="no ${o === false ? "on" : ""}" data-out="${b.id}" data-v="0" aria-pressed="${o === false}">Non</button>${o !== undefined ? `<button class="undo" data-out="${b.id}" data-v="" aria-label="Annuler la validation">↺</button>` : ""}</div>` : ""}</div>`;
       }).join("")}`
-      : `<p class="sub">${v.isHost ? "Tu es l'hôte : à partir de 21 h 10, tu cocheras ici ce qui arrive pendant l'émission, et les points tomberont chez tout le monde." : "À partir de 21 h 10, l'hôte du salon validera ici ce qui arrive pendant l'émission."} Les paris se font avant, dans l'onglet Bonus.</p>
+      : `<p class="sub">${v.isHost ? "Tu es l'hôte : à partir de 21 h 45, tu cocheras ici ce qui arrive pendant l'émission, et les points tomberont chez tout le monde." : "À partir de 21 h 45, l'hôte du salon validera ici ce qui arrive pendant l'émission."} Les paris se font avant, dans l'onglet Bonus.</p>
       <div class="row"><button class="cta ghost" data-tab="bonus">${myBets ? `Mes paris bonus (${myBets}/${S.cfg.bonus.length})` : "Faire mes paris bonus"}</button></div>`;
     return `<button class="lnk" data-back>← Mes salons</button><h2 style="margin-top:12px">${esc(v.name)}</h2><p class="sub">Top ${v.fmt} · ${nb} joueur${nb > 1 ? "s" : ""}${v.isHost ? " · tu es l'hôte" : ""}${lk ? ` · code ${esc(v.code)}` : ""}</p>
       ${!mine && !lk ? `<div class="box"><p style="margin:0 0 10px">Il te manque ton top ${v.fmt} pour ce salon.</p><button class="cta" data-dofmt="${v.fmt}">Faire mon top ${v.fmt}</button></div>` : ""}
-      ${!mine && lk ? `<p class="note">Tu n'as pas fait de top ${v.fmt} avant 21 h 10. Tu peux suivre le classement du salon, et tes paris bonus comptent quand même.</p>` : ""}
+      ${!mine && lk ? `<p class="note">Tu n'as pas fait de top ${v.fmt} avant 21 h 45. Tu peux suivre le classement du salon, et tes paris bonus comptent quand même.</p>` : ""}
       ${!lk ? `<div class="box center"><p class="small" style="margin:0">Flashe pour rejoindre, ou tape le code</p><div class="qr">${qrSvg(link)}</div><div class="bigcode">${esc(v.code)}</div><div class="row"><button class="cta" data-share>Inviter</button><button class="cta ghost" data-tele>Mode télé</button></div></div>` : `<div class="row"><button class="cta ghost" data-tele>Mode télé</button></div>`}
-      <h3>${lk ? "Classement du salon" : "Les joueurs du salon"}</h3>${lk ? "" : `<p class="sub">${ready} prono${ready > 1 ? "s" : ""} prêt${ready > 1 ? "s" : ""} sur ${nb}. Les tops restent cachés jusqu'à 21 h 10.</p>`}${rows}
+      <h3>${lk ? "Classement du salon" : "Les joueurs du salon"}</h3>${lk ? "" : `<p class="sub">${ready} prono${ready > 1 ? "s" : ""} prêt${ready > 1 ? "s" : ""} sur ${nb}. Les tops restent cachés jusqu'à 21 h 45.</p>`}${rows}
       <h3>Paris bonus du salon</h3>${bonus}
       <div class="row"><button class="cta ghost" data-leave>Quitter ce salon</button></div>`;
   }
@@ -303,7 +303,7 @@
   function viewBonus() {
     const bets = S.me.bets || {};
     const ro = locked();
-    return `<h2>Paris bonus</h2><p class="sub">Ce qui va se passer ce soir, à parier avant 21 h 10. Dans chaque salon, l'hôte valide en direct et les points s'ajoutent à ton score du salon.</p>
+    return `<h2>Paris bonus</h2><p class="sub">Ce qui va se passer ce soir, à parier avant 21 h 45. Dans chaque salon, l'hôte valide en direct et les points s'ajoutent à ton score du salon.</p>
       ${S.cfg.bonus.map((b) => `<div class="bet"><p>${esc(b.label)}</p><div class="m">${b.pts} pts si tu as raison</div><div class="yn"><button class="${bets[b.id] === true ? "on" : ""}" ${ro ? "disabled" : `data-bet="${b.id}" data-v="1"`}>Oui</button><button class="no ${bets[b.id] === false ? "on" : ""}" ${ro ? "disabled" : `data-bet="${b.id}" data-v="0"`}>Non</button></div></div>`).join("")}`;
   }
 
@@ -322,7 +322,7 @@
     const fmts = S.cfg.formats.filter((n) => S.me.picks[n]);
     if (!fmts.length) return `<h2>Ma carte</h2><p class="sub">Fais d'abord un pronostic, puis reviens ici pour le partager.</p><button class="cta" data-tab="pronos">Faire mon pronostic</button>`;
     if (!fmts.includes(S.cardFmt)) S.cardFmt = fmts.includes(S.fmt) ? S.fmt : fmts[0];
-    return `<h2>Ma carte</h2><p class="sub">${locked() ? "Ton pronostic et tes points, à partager." : "Poste-la avant 21 h 10 : comme ça, tu auras des preuves."}</p>
+    return `<h2>Ma carte</h2><p class="sub">${locked() ? "Ton pronostic et tes points, à partager." : "Poste-la avant 21 h 45 : comme ça, tu auras des preuves."}</p>
       ${fmts.length < 2 ? "" : `<div class="tabs">${fmts.map((n) => `<button data-cf="${n}" class="${n === S.cardFmt ? "on" : ""}">Top ${n}</button>`).join("")}</div>`}
       <img class="cardprev" id="cardImg" alt="Ma carte Miss Prono">
       <div class="row"><button class="cta" data-sharecard>Partager</button><a class="cta ghost" id="cardDl" download="miss-prono-top${S.cardFmt}.png">Enregistrer</a></div>

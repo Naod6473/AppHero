@@ -366,7 +366,7 @@ export async function missprono(request, env, now, route, h) {
     const room = await env.DB.prepare("SELECT host, outcome FROM mp_rooms WHERE code = ?").bind(outCode).first();
     if (!room) return h.json({ error: "Salon introuvable." }, 404);
     if (room.host !== me.id) return h.json({ error: "Seul l'hôte du salon valide les paris bonus." }, 403);
-    if (!locked(now)) return h.json({ error: "Les paris bonus se valident pendant l'émission, à partir de 21 h 10." }, 409);
+    if (!locked(now)) return h.json({ error: "Les paris bonus se valident pendant l'émission, à partir de 21 h 45." }, 409);
     const input = await h.readJson(request);
     const bet = BONUS.find((b) => b.id === input?.bet);
     if (!bet || !(input.value === true || input.value === false || input.value === null)) return h.json({ error: "Pari inconnu." }, 400);
