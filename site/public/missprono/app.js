@@ -12,8 +12,8 @@
   };
   const params = new URLSearchParams(location.search);
   const S = {
-    cfg: null, me: null, token: store.get(KEY), tab: "pronos", fmt: 5, drafts: {}, saving: false, skew: 0, saveErr: {}, ctxRoom: null, newCode: null, recover: false,
-    room: null, roomCode: null, roomView: null, roomErr: null, openPl: null, boardFmt: 5, board: null, pending: null, busy: false, cardFmt: null,
+    cfg: null, me: null, token: store.get(KEY), tab: "pronos", fmt: 10, drafts: {}, saving: false, skew: 0, saveErr: {}, ctxRoom: null, newCode: null, recover: false,
+    room: null, roomCode: null, roomView: null, roomErr: null, openPl: null, boardFmt: 10, board: null, pending: null, busy: false, cardFmt: null,
   };
 
   const ICON = {
@@ -160,7 +160,7 @@
 
   function viewName() {
     const p = S.pending;
-    return `${p ? `<div class="box center"><p class="small" style="margin:0">Tu rejoins le salon</p><h2 style="margin:4px 0">${esc(p.name)}</h2><span class="pill">Top ${p.fmt}</span></div>` : `<h2>Qui sera Miss France 2027 ?</h2><p class="sub">Fais ton top 3, 5, 10 ou 15 avant 21 h 10, défie ta famille dans un salon privé, et grimpe au classement général. Les points tombent pendant l'émission.</p>`}
+    return `${p ? `<div class="box center"><p class="small" style="margin:0">Tu rejoins le salon</p><h2 style="margin:4px 0">${esc(p.name)}</h2><span class="pill">Top ${p.fmt}</span></div>` : `<h2>Qui sera Miss France 2027 ?</h2><p class="sub">Fais ton top 10 avant 21 h 10, défie ta famille dans un salon privé, et grimpe au classement général. Les points tombent pendant l'émission.</p>`}
     <form class="box" id="nameForm"><label for="name">Ton pseudo</label><input type="text" id="name" maxlength="18" autocomplete="nickname" required placeholder="Tonton Bruno" value="${esc(store.get(NAMEKEY) || "")}"><div class="row"><button class="cta" type="submit">${p ? "Rejoindre le salon" : "C'est parti"}</button></div><p class="small" style="margin:0">Ton pseudo apparaît dans les classements. Rien d'autre n'est demandé, et ton navigateur se souvient de toi.</p></form>
     ${S.recover ? `<form class="box" id="recoverForm"><label for="rcode">Ton code de récupération</label><input type="text" id="rcode" class="code-in" maxlength="9" autocomplete="off" placeholder="ABCD-2345" required><div class="row"><button class="cta" type="submit">Retrouver mon compte</button></div></form>` : `<button class="linkbtn" data-recover>Déjà joué sur un autre navigateur ? Retrouver mon compte</button>`}
     ${INAPP_TIP}`;
@@ -174,7 +174,7 @@
     if (!Array.isArray(stored) || stored.some((x) => !Number.isInteger(x) || !S.cfg.candidates[x]) || stored.length > f) stored = null;
     const draft = S.drafts[f] ?? stored ?? (saved ? [...saved] : []);
     S.drafts[f] = draft;
-    const fmts = `<div class="fmt">${S.cfg.formats.map((n) => `<button data-fmt="${n}" class="${n === f ? "on" : ""}" aria-pressed="${n === f}"><b>Top ${n}</b><span>${S.me.picks[n] ? "✓ fait" : "à faire"}</span></button>`).join("")}</div>`;
+    const fmts = S.cfg.formats.length < 2 ? "" : `<div class="fmt">${S.cfg.formats.map((n) => `<button data-fmt="${n}" class="${n === f ? "on" : ""}" aria-pressed="${n === f}"><b>Top ${n}</b><span>${S.me.picks[n] ? "✓ fait" : "à faire"}</span></button>`).join("")}</div>`;
     if (locked()) {
       const sc = S.me.scores[f];
       const list = saved || [];
@@ -186,7 +186,7 @@
     const ctx = S.ctxRoom && S.ctxRoom.fmt === f ? `<div class="note ctx"><span>Tu joues dans « ${esc(S.ctxRoom.name)} » · Top ${S.ctxRoom.fmt}</span><button class="lnk" data-room="${esc(S.ctxRoom.code)}">${done && saved && saved.join() === draft.join() ? "Voir le salon" : "Retour au salon"}</button></div>` : "";
     const codeNote = S.newCode ? `<div class="note">Garde ton code de récupération : <b style="letter-spacing:.08em">${esc(S.newCode)}</b>. Il te permet de retrouver ta partie sur un autre téléphone ou navigateur.<div class="row"><button class="cta" data-copycode="${esc(S.newCode)}">Copier</button><button class="cta ghost" data-dismiss>C'est noté</button></div></div>` : "";
     const keepOld = saved && !done && saved.join() !== draft.join() ? `<p class="small">Ton top ${f} enregistré reste valable tant que tu n'en as pas complété un nouveau.</p>` : "";
-    return `${codeNote}${ctx}<h2>Ton pronostic</h2><p class="sub">Choisis un format, puis tape les candidates dans l'ordre : la première est ta Miss France. Retape une candidate pour l'enlever.</p>${fmts}
+    return `${codeNote}${ctx}<h2>Ton pronostic</h2><p class="sub">${S.cfg.formats.length < 2 ? `Tape tes ${f} candidates dans l'ordre` : "Choisis un format, puis tape les candidates dans l'ordre"} : la première est ta Miss France. Retape une candidate pour l'enlever.</p>${fmts}
       <div class="bar"><span>${state}</span><span>${k}/${f}</span><button class="lnk" data-clear>Effacer</button></div>
       ${keepOld}${done && saved && saved.join() === draft.join() ? `<div class="row"><button class="cta" data-myimg="${f}">Mes pronostics en image</button></div>` : ""}${k ? `<ol class="mylist">${draft.map((id, i) => `<li><b>${i + 1}</b> ${esc(cand(id).region)}</li>`).join("")}</ol>` : ""}
       <div class="tabs"><button data-view="photos" class="${S.view !== "carte" ? "on" : ""}">Photos</button><button data-view="carte" class="${S.view === "carte" ? "on" : ""}">Carte de France</button></div>
@@ -248,10 +248,10 @@
   function viewSalons() {
     if (S.roomCode) return viewRoom();
     const rooms = S.me.rooms || [];
-    return `<h2>Les salons</h2><p class="sub">Un salon, c'est ta famille ou tes amis : un code, un format, un classement rien qu'à vous, et des paris bonus validés par l'hôte.</p>
+    return `<h2>Les salons</h2><p class="sub">Un salon, c'est ta famille ou tes amis : un code, un classement rien qu'à vous, et des paris bonus validés par l'hôte.</p>
       ${rooms.length ? rooms.map((r) => `<button class="room" data-room="${esc(r.code)}"><b>${esc(r.name)}</b><small>Top ${r.fmt}${r.host ? " · hôte" : ""}</small></button>`).join("") : ""}
       <form class="box" id="joinForm"><label for="code">Rejoindre avec un code</label><div class="row" style="margin:0"><input class="code-in" type="text" id="code" maxlength="5" autocomplete="off" placeholder="ABCDE" required><button class="cta" type="submit" style="flex:0 0 auto;width:auto">Entrer</button></div></form>
-      <form class="box" id="roomForm"><label for="rname">Créer un salon</label><input type="text" id="rname" maxlength="30" placeholder="La famille Martin"><p class="small" style="margin:10px 0 6px">Format du salon</p><div class="fmt" id="rfmt">${S.cfg.formats.map((n) => `<button type="button" data-rf="${n}" class="${n === (S.newFmt || 5) ? "on" : ""}"><b>Top ${n}</b></button>`).join("")}</div><button class="cta" type="submit" ${locked() ? "disabled" : ""}>Créer et inviter</button>${locked() ? '<p class="small">L\'émission a commencé : place au direct.</p>' : ""}</form>`;
+      <form class="box" id="roomForm"><label for="rname">Créer un salon</label><input type="text" id="rname" maxlength="30" placeholder="La famille Martin">${S.cfg.formats.length < 2 ? '<div style="height:10px"></div>' : `<p class="small" style="margin:10px 0 6px">Format du salon</p><div class="fmt" id="rfmt">${S.cfg.formats.map((n) => `<button type="button" data-rf="${n}" class="${n === (S.newFmt || S.cfg.formats[0]) ? "on" : ""}"><b>Top ${n}</b></button>`).join("")}</div>`}<button class="cta" type="submit" ${locked() ? "disabled" : ""}>Créer et inviter</button>${locked() ? '<p class="small">L\'émission a commencé : place au direct.</p>' : ""}</form>`;
   }
 
   function viewRoom() {
@@ -310,7 +310,7 @@
   function viewBoard() {
     const B = S.board;
     const f = S.boardFmt;
-    const tabs = `<div class="tabs">${S.cfg.formats.map((n) => `<button data-bf="${n}" class="${n === f ? "on" : ""}">Top ${n}</button>`).join("")}</div>`;
+    const tabs = S.cfg.formats.length < 2 ? "" : `<div class="tabs">${S.cfg.formats.map((n) => `<button data-bf="${n}" class="${n === f ? "on" : ""}">Top ${n}</button>`).join("")}</div>`;
     if (!B || B.fmt !== f) return `<h2>Classement général</h2>${tabs}<p class="sub">Chargement…</p>`;
     const P = S.cfg.points;
     return `<h2>Classement général</h2>${tabs}<p class="sub">Tous les joueurs de Miss Prono · ${B.total} pronostic${B.total > 1 ? "s" : ""} top ${f}. ${P.top15} pts par candidate dans le top 15, ${P.top5} de plus dans le top 5, ${P.miss} pour la bonne Miss France, ${P.place} par dauphine bien placée.</p>
@@ -323,7 +323,7 @@
     if (!fmts.length) return `<h2>Ma carte</h2><p class="sub">Fais d'abord un pronostic, puis reviens ici pour le partager.</p><button class="cta" data-tab="pronos">Faire mon pronostic</button>`;
     if (!fmts.includes(S.cardFmt)) S.cardFmt = fmts.includes(S.fmt) ? S.fmt : fmts[0];
     return `<h2>Ma carte</h2><p class="sub">${locked() ? "Ton pronostic et tes points, à partager." : "Poste-la avant 21 h 10 : comme ça, tu auras des preuves."}</p>
-      <div class="tabs">${fmts.map((n) => `<button data-cf="${n}" class="${n === S.cardFmt ? "on" : ""}">Top ${n}</button>`).join("")}</div>
+      ${fmts.length < 2 ? "" : `<div class="tabs">${fmts.map((n) => `<button data-cf="${n}" class="${n === S.cardFmt ? "on" : ""}">Top ${n}</button>`).join("")}</div>`}
       <img class="cardprev" id="cardImg" alt="Ma carte Miss Prono">
       <div class="row"><button class="cta" data-sharecard>Partager</button><a class="cta ghost" id="cardDl" download="miss-prono-top${S.cardFmt}.png">Enregistrer</a></div>
       <p class="small center">Sur téléphone, tu peux aussi appuyer longtemps sur l'image puis « Enregistrer dans Photos ».</p>`;
@@ -705,7 +705,7 @@
         else await joinRoom(code);
       }
       if (id === "roomForm") {
-        const r = await api("/rooms", { method: "POST", body: { name: $("rname").value.trim(), fmt: S.newFmt || 5 } });
+        const r = await api("/rooms", { method: "POST", body: { name: $("rname").value.trim(), fmt: S.newFmt || S.cfg.formats[0] } });
         await loadMe();
         await openRoom(r.code);
       }
