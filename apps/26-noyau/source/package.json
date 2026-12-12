@@ -1,0 +1,20 @@
+{
+  "name": "noyau",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "build:web": "tsc --noEmit && vite build --mode web",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "@fontsource/silkscreen": "^5.3.1",
+    "pixi.js": "^8.23.0"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "vite": "^6.4.6"
+  }
+}
