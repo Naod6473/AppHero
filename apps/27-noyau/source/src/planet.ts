@@ -218,7 +218,7 @@ const FLASH = col(0xffffff);
 
 const UNSTABLE_A = col(0xfff07a), UNSTABLE_B = col(0xff5a3a);
 export function drawPlanet(fb: FrameBuffer, p: Planet, camX: number, camY: number, time: number) {
-  if (p.special === 'unstable') p.colors[p.core] = ((time * (p.state === 'critical' ? 16 : 3)) | 0) % 2 ? UNSTABLE_A : UNSTABLE_B;
+  if (p.special === 'unstable') p.colors[p.core] = ((time * (p.state === 'critical' ? 4 : 1.2)) | 0) % 2 ? UNSTABLE_A : UNSTABLE_B;
   const ox = Math.round(p.x - p.half - camX), oy = Math.round(p.y - p.half - camY);
   if (ox > fb.w || oy > fb.h || ox + p.size < 0 || oy + p.size < 0) {
     if (!p.ring) return;
