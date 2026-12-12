@@ -16,7 +16,7 @@ export const CANDIDATES = [
   ["Saint-Martin et Saint-Barthélemy", "Naïla Parotte"], ["Tahiti", "Leia Diard"],
 ].map(([region, name], id) => ({ id, region, name }));
 
-export const FORMATS = [10]; // un seul format depuis le 12/12 (Simon) : le top 10
+export const FORMATS = [5]; // un seul format depuis le 12/12 (Simon) : le top 5
 
 // Début de l'émission : les pronostics et les paris bonus sont verrouillés.
 export const LOCK_AT = "2026-12-12T21:10:00+01:00";

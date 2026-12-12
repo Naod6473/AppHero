@@ -12,8 +12,8 @@
   };
   const params = new URLSearchParams(location.search);
   const S = {
-    cfg: null, me: null, token: store.get(KEY), tab: "pronos", fmt: 10, drafts: {}, saving: false, skew: 0, saveErr: {}, ctxRoom: null, newCode: null, recover: false,
-    room: null, roomCode: null, roomView: null, roomErr: null, openPl: null, boardFmt: 10, board: null, pending: null, busy: false, cardFmt: null,
+    cfg: null, me: null, token: store.get(KEY), tab: "pronos", fmt: 5, drafts: {}, saving: false, skew: 0, saveErr: {}, ctxRoom: null, newCode: null, recover: false,
+    room: null, roomCode: null, roomView: null, roomErr: null, openPl: null, boardFmt: 5, board: null, pending: null, busy: false, cardFmt: null,
   };
 
   const ICON = {
@@ -160,7 +160,7 @@
 
   function viewName() {
     const p = S.pending;
-    return `${p ? `<div class="box center"><p class="small" style="margin:0">Tu rejoins le salon</p><h2 style="margin:4px 0">${esc(p.name)}</h2><span class="pill">Top ${p.fmt}</span></div>` : `<h2>Qui sera Miss France 2027 ?</h2><p class="sub">Fais ton top 10 avant 21 h 10, défie ta famille dans un salon privé, et grimpe au classement général. Les points tombent pendant l'émission.</p>`}
+    return `${p ? `<div class="box center"><p class="small" style="margin:0">Tu rejoins le salon</p><h2 style="margin:4px 0">${esc(p.name)}</h2><span class="pill">Top ${p.fmt}</span></div>` : `<h2>Qui sera Miss France 2027 ?</h2><p class="sub">Fais ton top 5 avant 21 h 10, défie ta famille dans un salon privé, et grimpe au classement général. Les points tombent pendant l'émission.</p>`}
     <form class="box" id="nameForm"><label for="name">Ton pseudo</label><input type="text" id="name" maxlength="18" autocomplete="nickname" required placeholder="Tonton Bruno" value="${esc(store.get(NAMEKEY) || "")}"><div class="row"><button class="cta" type="submit">${p ? "Rejoindre le salon" : "C'est parti"}</button></div><p class="small" style="margin:0">Ton pseudo apparaît dans les classements. Rien d'autre n'est demandé, et ton navigateur se souvient de toi.</p></form>
     ${S.recover ? `<form class="box" id="recoverForm"><label for="rcode">Ton code de récupération</label><input type="text" id="rcode" class="code-in" maxlength="9" autocomplete="off" placeholder="ABCD-2345" required><div class="row"><button class="cta" type="submit">Retrouver mon compte</button></div></form>` : `<button class="linkbtn" data-recover>Déjà joué sur un autre navigateur ? Retrouver mon compte</button>`}
     ${INAPP_TIP}`;
@@ -550,6 +550,9 @@
     try {
       const t0 = Date.now();
       S.cfg = await api("/config");
+      const F = S.cfg.formats || [];
+      if (F.length && !F.includes(S.fmt)) S.fmt = F[0];
+      if (F.length && !F.includes(S.boardFmt)) S.boardFmt = F[0];
       if (typeof S.cfg.now === "number") S.skew = S.cfg.now - (t0 + Date.now()) / 2;
     } catch (e) {
       if (!S.cfg) throw e;
