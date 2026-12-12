@@ -76,7 +76,8 @@ input[type=search]:focus{outline:2px solid var(--gold);outline-offset:2px}
 .row{display:flex;gap:8px;margin:10px 0}
 .row>*{flex:1}
 .mylist{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.mylist li{font-size:12.5px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 9px}
+.mylist li{font-size:12.5px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:0}
+.mylist li .lnk{font-size:12.5px;padding:3px 9px;min-height:30px;color:var(--ink);text-decoration:none}
 .mylist li b{color:var(--gold)}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 label{display:block;font-weight:600;margin:0 0 6px}
@@ -173,3 +174,12 @@ button.rank{width:100%;border:0;text-align:left;min-height:56px}
 .note.ctx span{flex:1}
 .saveerr{color:#ffb3b3;font-weight:700}
 .linkbtn{background:none;border:0;color:var(--gold);text-decoration:underline;padding:8px 0;min-height:44px;font-size:15px}
+
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;padding:8px 2px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.slot b{font:800 24px/1 var(--serif);color:var(--gold)}
+.slot small{font-size:12px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot.cur{border-color:var(--gold);background:var(--cardsel)}
+.slot:disabled{opacity:.35}
+.placehead{display:flex;gap:12px;align-items:center}
+.placehead img{border-radius:10px;object-fit:cover;object-position:50% 15%}

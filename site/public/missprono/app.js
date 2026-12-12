@@ -98,6 +98,8 @@
   const serverNow = () => Date.now() + S.skew;
   const locked = () => S.cfg && (S.cfg.locked || serverNow() >= Date.parse(S.cfg.lockAt));
   const DRAFT = (f) => `mp_draft_${f}`;
+  // Un brouillon peut avoir des places vides (null) : on choisit la place de chaque Miss.
+  const filled = (d) => d.filter((x) => x != null).length;
   const inApp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Snapchat|TikTok|musical_ly|Line\/|LinkedInApp|Twitter/i.test(navigator.userAgent);
   const INAPP_TIP = inApp ? '<p class="note">Pour ne pas perdre ta partie, ouvre ce lien dans Safari ou Chrome (menu ⋯ puis « Ouvrir dans le navigateur »).</p>' : "";
   // Bibliothèques chargées seulement quand on en a besoin (carte de France, QR codes).
@@ -171,7 +173,7 @@
     const saved = S.me.picks[f];
     let stored = null;
     try { stored = JSON.parse(store.get(DRAFT(f)) || "null"); } catch {}
-    if (!Array.isArray(stored) || stored.some((x) => !Number.isInteger(x) || !S.cfg.candidates[x]) || stored.length > f) stored = null;
+    if (!Array.isArray(stored) || stored.some((x) => x !== null && (!Number.isInteger(x) || !S.cfg.candidates[x])) || stored.length > f) stored = null;
     const draft = S.drafts[f] ?? stored ?? (saved ? [...saved] : []);
     S.drafts[f] = draft;
     const fmts = S.cfg.formats.length < 2 ? "" : `<div class="fmt">${S.cfg.formats.map((n) => `<button data-fmt="${n}" class="${n === f ? "on" : ""}" aria-pressed="${n === f}"><b>Top ${n}</b><span>${S.me.picks[n] ? "✓ fait" : "à faire"}</span></button>`).join("")}</div>`;
@@ -180,15 +182,16 @@
       const list = saved || [];
       return `<h2>Ton top ${f}</h2>${fmts}${saved ? `<p class="sub">Pronostic verrouillé à 21 h 45. ${sc ? `<b style="color:var(--gold)">${sc.pts} pts</b> ${res().final ? "au final." : "pour l'instant."}` : ""}${res().final ? "" : " Les candidates éliminées s'effacent au fil de la soirée."}</p><div class="row"><button class="cta" data-myimg="${f}">Mes pronostics en image</button></div><div class="grid">${list.map((id, i) => cardHtml(id, i, true)).join("")}</div>` : `<p class="sub">Tu n'as pas fait de top ${f} avant 21 h 45. Regarde le classement général, ou un autre format.</p>`}`;
     }
-    const k = draft.length;
+    const k = filled(draft);
+    const nextFree = draft.indexOf(null) >= 0 ? draft.indexOf(null) : draft.length;
     const done = k === f;
-    const state = S.saveErr[f] ? `<span class="saveerr">Non enregistré</span> <button class="lnk" data-retry>Réessayer</button>` : done ? (saved && saved.join() === draft.join() ? "Enregistré ✓" : "Enregistrement…") : `Tape ta n° <b>${k + 1}</b>`;
+    const state = S.saveErr[f] ? `<span class="saveerr">Non enregistré</span> <button class="lnk" data-retry>Réessayer</button>` : done ? (saved && saved.join() === draft.join() ? "Enregistré ✓" : "Enregistrement…") : `Place libre : n° <b>${nextFree + 1}</b>`;
     const ctx = S.ctxRoom && S.ctxRoom.fmt === f ? `<div class="note ctx"><span>Tu joues dans « ${esc(S.ctxRoom.name)} » · Top ${S.ctxRoom.fmt}</span><button class="lnk" data-room="${esc(S.ctxRoom.code)}">${done && saved && saved.join() === draft.join() ? "Voir le salon" : "Retour au salon"}</button></div>` : "";
     const codeNote = S.newCode ? `<div class="note">Garde ton code de récupération : <b style="letter-spacing:.08em">${esc(S.newCode)}</b>. Il te permet de retrouver ta partie sur un autre téléphone ou navigateur.<div class="row"><button class="cta" data-copycode="${esc(S.newCode)}">Copier</button><button class="cta ghost" data-dismiss>C'est noté</button></div></div>` : "";
     const keepOld = saved && !done && saved.join() !== draft.join() ? `<p class="small">Ton top ${f} enregistré reste valable tant que tu n'en as pas complété un nouveau.</p>` : "";
-    return `${codeNote}${ctx}<h2>Ton pronostic</h2><p class="sub">${S.cfg.formats.length < 2 ? `Tape tes ${f} candidates dans l'ordre` : "Choisis un format, puis tape les candidates dans l'ordre"} : la première est ta Miss France. Retape une candidate pour l'enlever.</p>${fmts}
+    return `${codeNote}${ctx}<h2>Ton pronostic</h2><p class="sub">${S.cfg.formats.length < 2 ? "" : "Choisis un format, puis "}Touche une Miss et choisis sa place, de 1 à ${f}. La n° 1 est ta Miss France.</p>${fmts}
       <div class="bar"><span>${state}</span><span>${k}/${f}</span><button class="lnk" data-clear>Effacer</button></div>
-      ${keepOld}${done && saved && saved.join() === draft.join() ? `<div class="row"><button class="cta" data-myimg="${f}">Mes pronostics en image</button></div>` : ""}${k ? `<ol class="mylist">${draft.map((id, i) => `<li><b>${i + 1}</b> ${esc(cand(id).region)}</li>`).join("")}</ol>` : ""}
+      ${keepOld}${done && saved && saved.join() === draft.join() ? `<div class="row"><button class="cta" data-myimg="${f}">Mes pronostics en image</button></div>` : ""}${k ? `<ol class="mylist">${draft.map((id, i) => id == null ? "" : `<li><button class="lnk" data-c="${id}" aria-label="Changer la place de Miss ${esc(cand(id).region)}"><b>${i + 1}</b> ${esc(cand(id).region)}</button></li>`).join("")}</ol>` : ""}
       <div class="tabs"><button data-view="photos" class="${S.view !== "carte" ? "on" : ""}">Photos</button><button data-view="carte" class="${S.view === "carte" ? "on" : ""}">Carte de France</button></div>
       ${S.view === "carte" ? (window.MP_MAP ? mapHtml(draft) : (needThen("carte.js?v=om"), '<p class="sub center">Chargement de la carte…</p>')) + CREDIT : ""}<div ${S.view === "carte" ? "hidden" : ""}>${filterBar()}<div class="grid" id="grid">${S.cfg.candidates.map((c) => cardHtml(c.id, draft.indexOf(c.id), false)).join("")}</div><p class="sub center" id="none" hidden>Aucune candidate ne correspond.</p>${CREDIT}</div>`;
   }
@@ -210,8 +213,7 @@
     if (pick !== null) {
       const c = cand(pick);
       const n = draft.indexOf(pick);
-      const full = draft.length >= S.fmt;
-      panel = `<div class="pick" id="pick"><img src="${photo(pick)}" alt="${esc(c.name)}, Miss ${esc(c.region)}" width="300" height="400"><div><p class="small" style="margin:0">Miss ${esc(c.region)}</p><h3 style="margin:2px 0 10px;color:var(--ink)">${esc(c.name)}</h3>${n >= 0 ? `<p style="margin:0 0 10px">Dans ton top, en <b style="color:var(--gold)">n° ${n + 1}</b>.</p><button class="cta ghost" data-c="${pick}">La retirer</button>` : full ? `<p class="small">Ton top ${S.fmt} est complet : retire une candidate d'abord.</p>` : `<button class="cta" data-c="${pick}">La choisir en n° ${draft.length + 1}</button>`}</div></div>`;
+      panel = `<div class="pick" id="pick"><img src="${photo(pick)}" alt="${esc(c.name)}, Miss ${esc(c.region)}" width="300" height="400"><div><p class="small" style="margin:0">Miss ${esc(c.region)}</p><h3 style="margin:2px 0 10px;color:var(--ink)">${esc(c.name)}</h3>${n >= 0 ? `<p style="margin:0 0 10px">Dans ton top, en <b style="color:var(--gold)">n° ${n + 1}</b>.</p><button class="cta ghost" data-c="${pick}">Changer sa place</button>` : `<button class="cta" data-c="${pick}">Choisir sa place</button>`}</div></div>`;
     }
     return `<div class="map"><svg viewBox="0 0 ${M.w} ${M.H || M.h}" role="group" aria-label="Carte des régions et de l'outre-mer">${regs}${om}</svg></div>${panel}`;
   }
@@ -661,9 +663,33 @@
     sh.hidden = false;
     sh.querySelector("[data-showcode]").focus();
   }
-  function closeSheet() {
+  function closeSheet(quiet) {
     $("sheet").hidden = true;
-    $("who").focus();
+    if (!quiet) (S.sheetFrom || $("who"))?.focus?.();
+    S.sheetFrom = null;
+  }
+  // Toucher une Miss : on choisit sa place dans le top (ou on la retire).
+  function placeSheet(i) {
+    const f = S.fmt;
+    const dr = S.drafts[f] || (S.drafts[f] = []);
+    const c = cand(i);
+    const j = dr.indexOf(i);
+    const slots = [];
+    for (let k = 0; k < f; k++) {
+      const who = dr[k];
+      const on = true;
+      const label = who === i ? "elle" : who != null ? esc(cand(who).region) : "libre";
+      slots.push(`<button class="slot ${who === i ? "cur" : ""}" ${on ? `data-place="${k}" data-pc="${i}"` : "disabled"}><b>${k + 1}</b><small>${label}</small></button>`);
+    }
+    S.sheetFrom = document.activeElement;
+    const sh = $("sheet");
+    sh.innerHTML = `<div class="in"><div class="placehead"><img src="${photo(i)}" alt="" width="60" height="80"><div><p class="small" style="margin:0">Miss ${esc(c.region)}</p><h2 id="sheetTitle" style="margin:2px 0 0">${esc(c.name)}</h2></div></div>
+      <p class="small" style="margin:12px 0 8px">${j >= 0 ? `En n° ${j + 1} de ton top ${f}. Choisis une autre place pour la déplacer.` : `À quelle place dans ton top ${f} ?`}</p>
+      <div class="slots">${slots.join("")}</div>
+      ${j < 0 && filled(dr) >= f ? `<p class="small">Ton top est complet : les Miss en dessous descendent d'une place et la n° ${f} sort.</p>` : ""}
+      <div class="row">${j >= 0 ? `<button class="cta ghost" data-place="x" data-pc="${i}">La retirer</button>` : ""}<button class="cta ghost" data-sheetx>Annuler</button></div></div>`;
+    sh.hidden = false;
+    sh.querySelector("[data-place]")?.focus();
   }
 
   // ---------------------------------------------------------------- événements
@@ -742,17 +768,32 @@
         S.fmt = +d.fmt;
         return keep(render);
       }
-      if (d.c !== undefined) {
+      if (d.c !== undefined) return placeSheet(+d.c);
+      if (d.place !== undefined) {
         const f = S.fmt;
         const dr = S.drafts[f];
-        const i = +d.c;
+        const i = +d.pc;
         const j = dr.indexOf(i);
-        if (j >= 0) dr.splice(j, 1);
-        else if (dr.length < f) dr.push(i);
-        else return toast(`Ton top ${f} est complet : retape une candidate pour l'enlever.`);
+        let out = null;
+        if (j >= 0) dr[j] = null;
+        if (d.place !== "x") {
+          const k = +d.place;
+          while (dr.length < k) dr.push(null);
+          if (dr[k] == null) dr[k] = i;
+          else {
+            // Place prise : on l'insère, les suivantes descendent jusqu'à la première place vide.
+            dr.splice(k, 0, i);
+            const hole = dr.indexOf(null, k + 1);
+            if (hole >= 0) dr.splice(hole, 1);
+          }
+          while (dr.length > f) { const x = dr.pop(); if (x != null) out = x; }
+        }
+        while (dr.length && dr[dr.length - 1] == null) dr.pop();
+        closeSheet(true);
         store.set(DRAFT(f), JSON.stringify(dr));
         keep(render);
-        if (dr.length === f) savePicks(f);
+        if (out !== null) toast(`Miss ${cand(out).region} sort de ton top ${f}.`);
+        if (filled(dr) === f) savePicks(f);
         return;
       }
       if (d.view) {
@@ -975,7 +1016,7 @@
     setTimeout(tick, locked() ? 10000 : 30000);
     // Dès que le réseau revient, on renvoie les tops pas encore enregistrés.
     window.addEventListener("online", () => {
-      for (const f of Object.keys(S.saveErr)) if (S.drafts[f]?.length === +f) savePicks(+f);
+      for (const f of Object.keys(S.saveErr)) if (filled(S.drafts[f] || []) === +f) savePicks(+f);
     });
   }
   start();
