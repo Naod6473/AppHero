@@ -146,7 +146,7 @@
     const order = ["avant", "top15", "top5", "couronne"];
     const now = order.indexOf(S.cfg?.stage || "avant");
     const live = locked() && now === 0;
-    $("stage").innerHTML = [["Avant", 0], ["Top 15", 1], ["Top 5", 2], ["Couronne", 3]]
+    $("stage").innerHTML = [["Avant", 0], ["Top 12", 1], ["Top 5", 2], ["Couronne", 3]]
       .map(([t, k]) => `<span class="${k === now && !live ? "on" : k < now || (live && k === 0) ? "done" : ""}">${t}</span>`).join("");
     let when = "Sam. 12 déc. · 21 h 10 · TF1";
     if (locked()) when = S.cfg.stage === "couronne" ? "C'est fini, bravo à la Miss !" : "En direct sur TF1";
@@ -243,7 +243,7 @@
     const st = ro ? status(id) : "";
     const sel = pos >= 0;
     const num = ro ? pos + 1 : sel ? pos + 1 : 0;
-    const tag = st === "miss" ? '<span class="tagx">Miss France</span>' : st === "in" ? `<span class="tagx">${res().top5 ? "Top 5" : "Top 15"}</span>` : "";
+    const tag = st === "miss" ? '<span class="tagx">Miss France</span>' : st === "in" ? `<span class="tagx">${res().top5 ? "Top 5" : "Top 12"}</span>` : "";
     return `<button class="cand ${sel || ro ? "sel" : ""} ${st === "out" ? "out" : ""} ${st === "in" || st === "miss" ? "in" : ""}" ${ro ? "disabled" : `data-c="${id}"`} aria-pressed="${sel}" aria-label="${esc(c.name)}, Miss ${esc(c.region)}${num ? `, n° ${num}` : ""}">${tag}${num ? `<span class="num ${num === 1 ? "crown" : ""}">${num}</span>` : ""}<span class="ph"><img src="${photo(id)}" alt="" loading="lazy" width="300" height="400"><span class="sash">${esc(c.region)}</span></span><span class="nm">${esc(c.name)}</span></button>`;
   }
 
@@ -315,7 +315,7 @@
     const tabs = S.cfg.formats.length < 2 ? "" : `<div class="tabs">${S.cfg.formats.map((n) => `<button data-bf="${n}" class="${n === f ? "on" : ""}">Top ${n}</button>`).join("")}</div>`;
     if (!B || B.fmt !== f) return `<h2>Classement général</h2>${tabs}<p class="sub">Chargement…</p>`;
     const P = S.cfg.points;
-    return `<h2>Classement général</h2>${tabs}<p class="sub">Tous les joueurs de Miss Prono · ${B.total} pronostic${B.total > 1 ? "s" : ""} top ${f}. ${P.top15} pts par candidate dans le top 15, ${P.top5} de plus dans le top 5, ${P.miss} pour la bonne Miss France, ${P.place} par dauphine bien placée.</p>
+    return `<h2>Classement général</h2>${tabs}<p class="sub">Tous les joueurs de Miss Prono · ${B.total} pronostic${B.total > 1 ? "s" : ""} top ${f}. ${P.top15} pts par candidate dans le top 12, ${P.top5} de plus dans le top 5, ${P.miss} pour la bonne Miss France, ${P.place} par dauphine bien placée.</p>
       ${B.favorites.length ? `<h3>${res().final ? "Ce que les joueurs avaient pronostiqué" : "La projection : qui va gagner ?"}</h3>${B.favorites.slice(0, 6).map((x) => `<div class="fav"><span class="l">${esc(cand(x.id).region)}</span><span class="t"><span class="f" style="width:${Math.max(3, x.pct)}%"></span></span><span class="pc">${x.pct} %</span></div>`).join("")}` : ""}
       <h3>Les meilleurs pronostiqueurs</h3>${B.top.length ? B.top.map((r) => `<div class="rank ${r.k === S.me.k ? "me" : ""}"><span class="n">${r.rank}</span><span class="w">${esc(r.name)}</span><span class="p">${r.pts} pts</span></div>`).join("") : `<p class="sub">Personne encore. Sois le premier !</p>`}`;
   }
@@ -482,7 +482,7 @@
       const lk = locked();
       const head = r.final ? `Miss France 2027 : Miss ${esc(cand(r.final[0]).region)} !` : lk ? "En direct" : "Faites vos pronos !";
       const best = v.players.length && v.players[0].pts > 0 ? v.players.filter((p) => p.pts === v.players[0].pts).map((p) => p.name) : [];
-      const sub = r.final ? `${esc(cand(r.final[0]).name)} est élue.${best.length ? ` Dans le salon, victoire de ${esc(best.join(" et "))} !` : ""}` : r.top5 ? "Le top 5 est tombé." : r.top15 ? "Le top 15 est tombé." : "Les pronos sont verrouillés. Que la meilleure gagne !";
+      const sub = r.final ? `${esc(cand(r.final[0]).name)} est élue.${best.length ? ` Dans le salon, victoire de ${esc(best.join(" et "))} !` : ""}` : r.top5 ? "Le top 5 est tombé." : r.top15 ? "Le top 12 est tombé." : "Les pronos sont verrouillés. Que la meilleure gagne !";
       const ready = v.players.filter((p) => p.ready).length;
       T.innerHTML = `${X}<div><p class="sub">Miss Prono · ${esc(v.name)} · top ${v.fmt}</p><h1>${head}</h1>
         ${!lk ? `<p class="sub">Flashe le QR code ou va sur apphero.cloud/missprono avec le code</p><div class="qr">${qrSvg(roomLink(v.code))}</div><div class="bigcode" style="text-align:left">${esc(v.code)}</div>` : `<p class="sub">${sub}</p>`}</div>
@@ -1008,7 +1008,7 @@
           const busy = document.activeElement?.matches?.("input,textarea");
           if (!busy && (changed || (S.tab === "salons" && S.roomCode) || S.tab === "classement" || (locked() && S.tab === "pronos"))) keep(render);
           else stageBar();
-          if (changed && S.cfg.stage !== "avant") toast(S.cfg.stage === "couronne" ? "Miss France 2027 est élue !" : `Le ${S.cfg.stage === "top5" ? "top 5" : "top 15"} est tombé !`);
+          if (changed && S.cfg.stage !== "avant") toast(S.cfg.stage === "couronne" ? "Miss France 2027 est élue !" : `Le ${S.cfg.stage === "top5" ? "top 5" : "top 12"} est tombé !`);
         }
       } catch {}
       setTimeout(tick, locked() ? 10000 : 30000);
