@@ -106,7 +106,7 @@ async function roomView(env, code, now, me, res) {
   const { results: rows } = await env.DB.prepare(
     `SELECT p.id, p.name, p.bets, k.picks FROM mp_members m JOIN mp_players p ON p.id = m.player
      LEFT JOIN mp_picks k ON k.player = p.id AND k.fmt = ? WHERE m.room = ? ORDER BY m.joined_at`,
-  ).bind(room.fmt, code).all();
+  ).bind(roomFmt(room.fmt), code).all();
   const outcome = parse(room.outcome, {});
   const reveal = locked(now);
   const players = (rows || []).map((r) => {
@@ -129,7 +129,7 @@ async function roomView(env, code, now, me, res) {
     };
   });
   players.sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name, "fr"));
-  return { code: room.code, name: room.name, fmt: room.fmt, isHost: !!me && me.id === room.host, outcome, players };
+  return { code: room.code, name: room.name, fmt: roomFmt(room.fmt), isHost: !!me && me.id === room.host, outcome, players };
 }
 
 async function board(env, fmt, res) {
@@ -156,6 +156,9 @@ async function board(env, fmt, res) {
 }
 
 // Routes qui demandent un joueur connu. Toute autre route inconnue répond 404.
+// Un salon créé avant le passage au format unique (top 10) se joue désormais en top 10.
+const roomFmt = (f) => (FORMATS.includes(f) ? f : FORMATS[0]);
+
 const AUTH_ROUTES = [
   /^GET \/api\/missprono\/me$/, /^PUT \/api\/missprono\/me$/, /^POST \/api\/missprono\/me\/code$/,
   /^PUT \/api\/missprono\/picks$/, /^PUT \/api\/missprono\/bets$/, /^POST \/api\/missprono\/rooms$/,
@@ -271,7 +274,7 @@ export async function missprono(request, env, now, route, h) {
     const picks = await picksOf(env, me.id);
     const scores = {};
     for (const f of Object.keys(picks)) scores[f] = score(picks[f], res);
-    return h.json({ k: pub(me.id), name: me.name, bets: parse(me.bets, {}), picks, scores, rooms: (rows || []).map((r) => ({ ...r, host: !!r.host })) });
+    return h.json({ k: pub(me.id), name: me.name, bets: parse(me.bets, {}), picks, scores, rooms: (rows || []).map((r) => ({ ...r, fmt: roomFmt(r.fmt), host: !!r.host })) });
   }
 
   if (route === "POST /api/missprono/me/code") return h.json({ code: await newRecovery(env, h, me.id, now) });
@@ -347,7 +350,7 @@ export async function missprono(request, env, now, route, h) {
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM mp_members WHERE room = ?").bind(code).first();
     if ((n?.n || 0) >= MAX_ROOM_SIZE) return h.json({ error: "Ce salon est complet." }, 409);
     await env.DB.prepare("INSERT OR IGNORE INTO mp_members (room, player, joined_at) VALUES (?, ?, ?)").bind(code, me.id, now).run();
-    return h.json({ ok: true, fmt: room.fmt, name: room.name });
+    return h.json({ ok: true, fmt: roomFmt(room.fmt), name: room.name });
   }
 
   const leave = route.match(/^POST \/api\/missprono\/rooms\/([^/]+)\/leave$/);
