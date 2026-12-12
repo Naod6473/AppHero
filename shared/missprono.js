@@ -19,7 +19,7 @@ export const CANDIDATES = [
 export const FORMATS = [5]; // un seul format depuis le 12/12 (Simon) : le top 5
 
 // Début de l'émission : les pronostics et les paris bonus sont verrouillés.
-export const LOCK_AT = "2026-12-12T21:10:00+01:00";
+export const LOCK_AT = "2026-12-12T21:45:00+01:00";
 
 // Paris bonus : validés par l'hôte de chaque salon (aucune source officielle ne les publie).
 export const BONUS = [
