@@ -156,7 +156,7 @@ async function board(env, fmt, res) {
 }
 
 // Routes qui demandent un joueur connu. Toute autre route inconnue répond 404.
-// Un salon créé avant le passage au format unique (top 10) se joue désormais en top 10.
+// Un salon créé avant le passage au format unique (top 5) se joue désormais en top 5.
 const roomFmt = (f) => (FORMATS.includes(f) ? f : FORMATS[0]);
 
 const AUTH_ROUTES = [
