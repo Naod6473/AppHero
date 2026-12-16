@@ -1,0 +1,28 @@
+{
+  "num": 28,
+  "title": "Voie rapide",
+  "tagline": "Fonce sur l'autoroute en vue cockpit et slalome dans le trafic. Plus tu frôles de près, plus le score grimpe. Jusqu'au crash.",
+  "publishAt": "2026-12-15T18:00:00+01:00",
+  "color": "#FF7A5C",
+  "tags": [
+    "jeu",
+    "3d",
+    "three.js",
+    "conduite",
+    "caméra"
+  ],
+  "status": "prêt",
+  "build": {
+    "command": "node build.mjs",
+    "output": "dist"
+  },
+  "making": {
+    "buildMinutes": 200,
+    "thinkingMinutes": null,
+    "tokens": null,
+    "prompts": 4,
+    "lines": 5300,
+    "tool": "Claude Code",
+    "note": "Défi « Idée d'un abonné ». L'idée vient d'une vidéo vue passer sur Instagram : slalomer dans le trafic, en vue cockpit. Une première version en vingt minutes, puis une soirée à tout reprendre : quatre voitures, quatre décors, et un pilote dans le rétroviseur qui peut imiter ton visage."
+  }
+}
