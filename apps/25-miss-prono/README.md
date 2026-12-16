@@ -7,7 +7,7 @@ Jour 25/30 du défi [Apphéro](https://apphero.cloud), sortie le samedi 12 déce
 ## C'est quoi
 
 - Un pseudo, et c'est parti : le navigateur se souvient de toi.
-- Quatre formats : top 3, top 5, top 10 ou top 15. On tape les candidates dans l'ordre (la première tapée est ta Miss France).
+- Un seul format : le top 5 (choix de Simon le 12/12). On tape les candidates dans l'ordre (la première tapée est ta Miss France).
 - Des salons privés façon Kahoot : l'hôte crée le salon, les autres flashent le QR code ou tapent le code à 5 lettres. Mode télé pour projeter le classement.
 - Des paris bonus (une candidate trébuche, Jean-Pierre Foucault se trompe de prénom…), validés par l'hôte de chaque salon pendant l'émission.
 - Un classement général par format, et « la projection » : qui les joueurs voient gagner.

@@ -50,6 +50,8 @@
   if (!app || window.top !== window) return;
   // La page de présentation (plateau) a déjà sa propre fiche, ses j'aime / bof et ses liens.
   if (document.querySelector("[data-plateau]")) return;
+  // Une app peut demander à ne pas avoir la fiche flottante (ex. un jeu plein écran) : <meta name="apphero-fiche" content="off">.
+  if (document.querySelector('meta[name="apphero-fiche"][content="off"]')) return;
 
   var m = app.making || {};
   function dur(min) {

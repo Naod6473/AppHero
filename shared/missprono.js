@@ -16,16 +16,16 @@ export const CANDIDATES = [
   ["Saint-Martin et Saint-Barthélemy", "Naïla Parotte"], ["Tahiti", "Leia Diard"],
 ].map(([region, name], id) => ({ id, region, name }));
 
-export const FORMATS = [3, 5, 10, 15];
+export const FORMATS = [5]; // un seul format depuis le 12/12 (Simon) : le top 5
 
 // Début de l'émission : les pronostics et les paris bonus sont verrouillés.
-export const LOCK_AT = "2026-12-12T21:10:00+01:00";
+export const LOCK_AT = "2026-12-12T22:30:00+01:00";
 
 // Paris bonus : validés par l'hôte de chaque salon (aucune source officielle ne les publie).
 export const BONUS = [
   ["chute", "Une candidate trébuche ou tombe sur scène", 8],
   ["prenom", "Jean-Pierre Foucault se trompe de prénom ou de région", 6],
-  ["larmes15", "Une candidate pleure à l'annonce du top 15", 3],
+  ["larmes15", "Une candidate pleure à l'annonce du top 12", 3],
   ["adieux", "Miss France 2026 pleure en rendant sa couronne", 4],
   ["couronne", "La couronne glisse ou tombe", 15],
   ["traine", "Une robe ou une traîne reste coincée", 10],
