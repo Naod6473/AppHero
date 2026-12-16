@@ -1,0 +1,18 @@
+{
+  "num": 29,
+  "title": "Quinquennat",
+  "tagline": "Soixante mois à l'Élysée. Une note par mois, à glisser à gauche ou à droite. Tiens tes quatre jauges jusqu'au second tour.",
+  "publishAt": "2026-12-16T18:00:00+01:00",
+  "color": "#1D2F5E",
+  "tags": [
+    "html",
+    "jeu",
+    "swipe",
+    "politique-fiction"
+  ],
+  "status": "prêt",
+  "making": {
+    "tool": "Claude Code",
+    "note": "Une idée de Simon, partie d'un prototype à quatre cartes. Trois itérations dans la soirée : la presse, puis le gouvernement à composer, puis le débat final."
+  }
+}
