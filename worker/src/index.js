@@ -7,6 +7,7 @@ import { CRITERIA, criterionLabel, drawCalendar } from "../../shared/criteria.js
 import { bubble } from "./bubble.js";
 import { coffre } from "./coffre.js";
 import { pile10 } from "./pile10.js";
+import { contreJour } from "./contrejour.js";
 import { missprono } from "./missprono.js";
 import { quantique } from "./quantique.js";
 import { wrapped } from "./wrapped.js";
@@ -182,6 +183,9 @@ async function api(request, env, ctx, url, now) {
   if (url.pathname === "/api/coffre" || url.pathname.startsWith("/api/coffre/"))
     return coffre(request, env, now, route.replace(/\/$/, ""), { json, readJson, ipHashFor, hit, parisDate, sha256, released: releasedApp, preview: isPreview });
   // Pile 10 (app 10) : le classement du jour.
+  // The Midnight Pursuit (app 26) : le tableau des survivants.
+  if (url.pathname.startsWith("/api/cj/"))
+    return contreJour(request, env, now, route.replace(/\/$/, ""), { json, readJson, ipHashFor, hit, parisDate, released: releasedApp, preview: isPreview });
   if (url.pathname.startsWith("/api/pile10/"))
     return pile10(request, env, now, route.replace(/\/$/, ""), { json, readJson, ipHashFor, hit, parisDate, released: releasedApp, preview: isPreview });
   // Miss Prono (app 25) : salons, pronostics Miss France et classement général.

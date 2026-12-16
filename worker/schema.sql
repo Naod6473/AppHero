@@ -227,3 +227,16 @@ CREATE TABLE IF NOT EXISTS mp_results (
   data TEXT NOT NULL,
   updated_at INTEGER NOT NULL
 );
+
+-- The Midnight Pursuit (app 26) : une ligne par partie inscrite au tableau des survivants.
+CREATE TABLE IF NOT EXISTS cj_scores (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  m INTEGER NOT NULL,
+  kos INTEGER NOT NULL DEFAULT 0,
+  perso INTEGER NOT NULL DEFAULT 0,
+  dur INTEGER NOT NULL,
+  ip_hash TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS cj_scores_m ON cj_scores (m DESC);
