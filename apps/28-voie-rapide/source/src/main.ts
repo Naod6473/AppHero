@@ -159,6 +159,8 @@ addEventListener("resize", resize);
 // ---------- interface ----------
 const menu = $("menu"), over = $("over");
 const fr = (n: number) => Math.round(n).toLocaleString("fr-FR");
+// Sur apphero.cloud, le site glisse la fiche de l'app dans la page : on montre alors le lien de retour vers elle.
+if ((window as unknown as { AH_APP?: unknown }).AH_APP) $("ahLink").hidden = false;
 function showBest() {
   $("bestMenu").textContent = best > 0 ? `Record : ${fr(best)}` : "";
 }

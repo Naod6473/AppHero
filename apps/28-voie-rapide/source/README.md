@@ -1,4 +1,4 @@
-# Voie rapide (prototype, case à choisir)
+# Voie rapide, le jeu (app 28)
 
 > On file sur l'autoroute en vue cockpit, on frôle les voitures, la nuit tombe.
 
@@ -7,7 +7,7 @@ Jeu de conduite arcade, inspiré du « slalom dans le trafic » en vue intérieu
 ## Jouer en local
 
 ```
-cd prototypes/autoroute
+cd apps/28-voie-rapide/source
 npm install
 npm run dev
 ```
@@ -99,8 +99,9 @@ puis l'habitacle par-dessus, net. La résolution s'adapte toute seule pour tenir
 - `?fixe` coupe la qualité adaptative.
 - `?debug&noworker` : suivi du visage dans la page, sans worker. `?debug&badworker` : worker qui échoue, pour vérifier le relais.
 
-## Pour l'intégrer à une case
+## Sur le site
 
-Déplacer le dossier dans `apps/NN-nom/` et y ajouter un `app.json` avec
-`"build": { "command": "npm ci && npm run build", "output": "dist" }` : il faut passer par `npm run build`,
-qui prépare aussi `mediapipe/`. Le plus gros fichier, le moteur du suivi du visage, pèse 15 Mo.
+Le dossier parent (`apps/28-voie-rapide/`) porte la page de présentation et `build.mjs`, que le build du site appelle :
+il lance `npm run build` ici (qui prépare aussi `mediapipe/`) et range le jeu dans `jeu/`, à côté de la page.
+Le plus gros fichier, le moteur du suivi du visage, pèse 15 Mo. Sur le site, la fiche Apphéro flottante est coupée
+(`<meta name="apphero-fiche" content="off">`) : un lien vers la page de l'app apparaît dans le menu à la place.

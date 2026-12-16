@@ -29,6 +29,9 @@ h1 { margin: 0; font-size: clamp(40px, 10vw, 58px); line-height: 1; letter-spaci
 
 .ghost { display: block; margin: 14px auto 0; font: inherit; font-size: 14px; padding: 8px 14px; border: 0; background: transparent; color: #ffcf8a; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
+.ah { display: inline-block; margin-top: 10px; font-size: 12px; letter-spacing: 0.04em; color: #fff3e2; opacity: 0.6; text-decoration: underline; text-underline-offset: 3px; }
+.ah:hover, .ah:focus-visible { opacity: 1; }
+
 /* Écran titre : la voiture roule derrière, le panneau se range sur le côté (ou en bas sur un écran étroit) */
 .pick { display: flex; align-items: stretch; gap: 8px; margin: 0 0 12px; }
 .arrow { flex: 0 0 40px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.08); color: #ffcf8a; font-size: 26px; line-height: 1; cursor: pointer; }
@@ -99,6 +102,8 @@ h1 { margin: 0; font-size: clamp(40px, 10vw, 58px); line-height: 1; letter-spaci
 .menu.tighter .modes { margin-top: 10px; }
 .menu.tighter .modes button { padding: 6px 10px; font-size: 12px; }
 .menu.tighter .best { margin-top: 6px; font-size: 13px; }
+.menu.tight .ah { margin-top: 6px; }
+.menu.tighter .ah { margin-top: 4px; font-size: 11px; }
 
 /* Téléphone à l'horizontale : peu de hauteur, on resserre tout */
 @media (max-height: 480px) {
@@ -128,4 +133,5 @@ h1 { margin: 0; font-size: clamp(40px, 10vw, 58px); line-height: 1; letter-spaci
   .cam { padding: 4px 8px; }
   .cam small { display: none; }
   .ghost { margin-top: 6px; font-size: 13px; padding: 4px 10px; }
+  .ah { margin-top: 4px; font-size: 11px; }
 }
