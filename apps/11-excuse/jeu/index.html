@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Excuse du jour</title>
+<meta name="description" content="Un mot d'excuse tout prêt pour ton retard : absurde, mais crédible. Tamponné VALIDÉ.">
+<meta name="theme-color" content="#e8dcc4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="../media/favicon.png">
+<link rel="apple-touch-icon" href="../media/apple-touch-icon.png">
+<link rel="preload" href="fonts/caveat-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Le grain de l'encre du tampon : des petits trous irréguliers. -->
+  <filter id="encre" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="bruit"/>
+    <feColorMatrix in="bruit" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2.25" result="trous"/>
+    <feComposite in="SourceGraphic" in2="trous" operator="in"/>
+  </filter>
+</svg>
+
+<main class="bureau">
+  <header class="haut">
+    <div class="marque">
+      <h1>Excuse <span>du jour</span></h1>
+      <p id="sous-titre">L'excuse du jour, offerte à tout le monde.</p>
+    </div>
+    <button class="rond" id="son" type="button" aria-pressed="true" aria-label="Couper le son">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="hp" d="M4 9h4l5-4v14l-5-4H4z"/><path class="ondes" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="barre" d="M16 9l6 6M22 9l-6 6"/></svg>
+    </button>
+  </header>
+
+  <div class="pour" role="radiogroup" aria-label="L'excuse est pour">
+    <span class="pour-l">Pour</span>
+    <button type="button" role="radio" data-pour="boulot" aria-checked="true">le boulot</button>
+    <button type="button" role="radio" data-pour="ecole" aria-checked="false">l'école</button>
+    <button type="button" role="radio" data-pour="rdv" aria-checked="false">un rendez-vous</button>
+  </div>
+
+  <article class="feuille" id="feuille" aria-labelledby="titre-mot">
+    <div class="trous" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="contenu">
+      <div class="entete">
+        <span id="carnet">Mot d'excuse</span>
+        <span class="manus" id="date"></span>
+      </div>
+      <h2 id="titre-mot">Motif du retard</h2>
+      <p class="manus formule" id="formule">Bonjour à tous,</p>
+      <p class="manus texte" id="texte" aria-hidden="true"></p>
+      <p class="lu" id="lu" aria-live="polite"></p>
+      <div class="pied">
+        <div class="champ">Retard : <span class="manus" id="minutes"></span></div>
+        <div class="champ signe">Signature :
+          <svg class="signature" id="signature" viewBox="0 0 160 52" aria-hidden="true"><path pathLength="1" d=""/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="tampon" id="tampon" aria-hidden="true">
+      <div class="tampon-in">
+        <b>Validé</b>
+        <span id="tampon-date"></span>
+      </div>
+    </div>
+    <p class="remarque" id="remarque" aria-hidden="true"></p>
+  </article>
+
+  <div class="actions">
+    <button class="gros" id="autre" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>
+      Une autre excuse
+    </button>
+    <div class="petits">
+      <button class="moyen" id="copier" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+        Copier
+      </button>
+      <button class="moyen x" id="partager" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="plein" d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.9 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg>
+        Partager sur X
+      </button>
+    </div>
+    <button class="lien" id="retour" type="button" hidden>Revenir à l'excuse du jour</button>
+  </div>
+  <p class="aide"><span id="combien"></span> <span class="clavier">Barre d'espace : une autre excuse.</span></p>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="excuses.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

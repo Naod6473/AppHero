@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA Wrapped 2026 · Apphéro 18/30</title>
+<meta name="description" content="Ton Wrapped IA 2026, façon Spotify Wrapped : un prompt à coller dans ton IA, et ta vidéo parodique en 3 étapes.">
+<meta name="theme-color" content="#0B0B0D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='30' fill='%23D97757'/%3E%3Cg fill='%23D97757'%3E%3Cpath d='M50 2l7 18H43zM50 98l-7-18h14zM2 50l18-7v14zM98 50l-18 7V43z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  :root{--bg:#0B0B0D;--card:#15151B;--line:rgba(255,255,255,.1);--txt:#fff;--mute:#a9a9b8;
+    --green:#1ED760;--pink:#FF4FD8;--blue:#4B5BFF;--yellow:#F7E733;--orange:#FF6B35;--violet:#7B2FF7;--claude:#D97757}
+  html,body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:Montserrat,"Arial Black","Helvetica Neue",Arial,system-ui,sans-serif}
+  body{min-height:100vh;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+    background:radial-gradient(40% 35% at 15% 10%,rgba(123,47,247,.35),transparent 70%),
+      radial-gradient(35% 30% at 90% 20%,rgba(255,79,216,.22),transparent 70%),
+      radial-gradient(40% 35% at 70% 95%,rgba(30,215,96,.16),transparent 70%)}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+  .brand{font-weight:900;font-size:14px;letter-spacing:.02em;text-decoration:none;opacity:.85}
+  .brand b{color:var(--pink)}
+  .safe{display:inline-flex;align-items:center;gap:8px;font:800 13px Montserrat,system-ui,sans-serif;
+    padding:8px 14px;border-radius:999px;background:rgba(30,215,96,.12);color:var(--green);border:1px solid rgba(30,215,96,.35)}
+  .hero{margin:18px 0 26px}
+  .hero h1{font-size:clamp(44px,9vw,96px);line-height:.92;margin:0;font-weight:900;letter-spacing:-.02em}
+  .hero h1 span{display:inline-block}
+  .hero h1 .w{color:var(--yellow);text-shadow:4px 4px 0 var(--bg),7px 7px 0 var(--pink)}
+  .hero h1 .y{color:var(--green)}
+  .hero p{font-weight:700;font-size:clamp(16px,2.2vw,20px);color:#dcdce6;max-width:640px;margin:14px 0 0;line-height:1.4}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:26px;align-items:start}
+  .steps{display:flex;flex-direction:column;gap:22px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px}
+  .step-h{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .num{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:22px;color:var(--bg)}
+  .s1 .num{background:var(--yellow)} .s2 .num{background:var(--pink)} .s3 .num{background:var(--green)}
+  .step-h h2{margin:0;font-size:24px;font-weight:900}
+  .hint{color:var(--mute);font-weight:700;font-size:15px;margin:0 0 14px;line-height:1.45}
+  button,.btn{font:800 16px Montserrat,"Arial Black",system-ui,sans-serif;padding:13px 20px;border-radius:999px;border:0;
+    cursor:pointer;background:#fff;color:var(--bg);transition:transform .12s,opacity .12s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  button:hover{transform:translateY(-2px)}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+  button:disabled{opacity:.45;cursor:wait;transform:none}
+  .big{width:100%;font-size:20px;padding:20px 24px;background:var(--yellow);box-shadow:0 6px 0 #b9ad13}
+  .big:active{transform:translateY(3px);box-shadow:0 3px 0 #b9ad13}
+  .big.ok{background:var(--green);box-shadow:0 6px 0 #11994a}
+  .ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.25)}
+  .pink{background:var(--pink)} .green{background:var(--green)} .blue{background:var(--blue);color:#fff} .orange{background:var(--orange)}
+  .small{font-size:14px;padding:10px 16px}
+  .ais{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .ais>span{display:inline-flex;align-items:center;gap:7px;font:800 13px Montserrat,system-ui,sans-serif;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.07);color:#cfcfdb}
+  details{margin-top:14px}
+  summary{cursor:pointer;font-weight:800;color:var(--mute);font-size:14px}
+  pre{white-space:pre-wrap;word-break:break-word;background:#0E0E12;border:1px solid var(--line);border-radius:14px;padding:14px;
+    font:500 13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d8d8e4;max-height:280px;overflow:auto}
+  textarea,input{width:100%;font:700 16px Montserrat,system-ui,sans-serif;color:#fff;background:#0E0E12;border:2px solid rgba(255,255,255,.14);
+    border-radius:14px;padding:12px 14px}
+  textarea{min-height:130px;resize:vertical;font:500 14px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  textarea:focus,input:focus{border-color:var(--pink);outline:none}
+  input::placeholder,textarea::placeholder{color:#6d6d7d}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .flash{font-weight:800;font-size:14px;min-height:20px;margin-top:10px}
+  .flash.ok{color:var(--green)} .flash.err{color:#ff6b8b}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:18px}
+  .form .full{grid-column:1/-1}
+  .f label{display:block;font-weight:800;font-size:13px;color:#cfcfdb;margin:0 0 6px}
+  .f label i{font-style:normal;color:#6d6d7d;font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .chips button{font-size:13px;padding:7px 12px;background:rgba(255,255,255,.08);color:#fff;gap:7px;border:2px solid transparent}
+  .chips button[aria-pressed="true"]{background:rgba(255,255,255,.16);border-color:#fff}
+  .langs{display:flex;gap:4px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:4px}
+  .langs button{font-size:13px;padding:6px 11px;background:transparent;color:#cfcfdb}
+  .langs button[aria-pressed="true"]{background:#fff;color:var(--bg)}
+  .formtitle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .formtitle h3{margin:0;font-size:17px;font-weight:900}
+  /* étape 3 */
+  .s3{position:sticky;top:16px}
+  .stage{position:relative;width:100%;max-width:380px;margin:0 auto;aspect-ratio:9/16;border-radius:22px;overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);background:#0B0B0D}
+  canvas#c{width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .bars{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px;z-index:2}
+  .bar{flex:1;height:4px;background:rgba(255,255,255,.38);border-radius:3px;overflow:hidden;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+  .bar i{display:block;height:100%;width:0;background:#fff}
+  .loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;background:#0B0B0D;z-index:3}
+  .share-h{text-align:center;font-weight:900;font-size:15px;margin:16px 0 8px;color:#dcdce6}
+  .exports2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .exports2 button{padding:15px 8px;font-size:17px}
+  .yellow{background:var(--yellow)}
+  .exports{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .exports button{padding:10px 8px;font-size:14px}
+  .post{width:100%;margin-top:8px}
+  .status{text-align:center;font:700 13px Montserrat,system-ui,sans-serif;color:#bbb;min-height:38px;margin-top:10px;line-height:1.4}
+  .progress{height:8px;background:#222;border-radius:9px;overflow:hidden;margin-top:6px;display:none}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1ED760,#F7E733,#FF4FD8)}
+  .playrow{display:flex;justify-content:center;gap:8px;margin-top:12px}
+  .themes{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px;font:800 13px Montserrat,system-ui,sans-serif;color:var(--mute)}
+  .themes span{margin-right:4px}
+  .themes button{font-size:13px;padding:8px 13px;background:rgba(255,255,255,.08);color:#fff;border:2px solid transparent}
+  .themes button[aria-pressed="true"]{background:#fff;color:var(--bg)}
+  .gen{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;
+    background:radial-gradient(60% 40% at 20% 15%,rgba(255,79,216,.75),transparent 70%),radial-gradient(60% 45% at 85% 85%,rgba(75,91,255,.8),transparent 70%),#7B2FF7;
+    opacity:0;pointer-events:none;transition:opacity .2s}
+  .gen.on{opacity:1;pointer-events:auto}
+  .gen-t{font:900 clamp(20px,6.5vw,28px)/1.15 Montserrat,system-ui,sans-serif;color:#fff;text-align:center;text-shadow:3px 3px 0 #0B0B0D;min-height:2.4em;display:flex;align-items:center}
+  .gen-bar{width:82%;height:30px;border-radius:999px;background:#fff;border:4px solid #0B0B0D;box-shadow:5px 5px 0 #0B0B0D;overflow:hidden}
+  .gen-bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,#F7E733 0 14px,#FF4FD8 14px 28px);background-size:40px 40px;animation:raye .5s linear infinite;border-right:4px solid #0B0B0D}
+  @keyframes raye{to{background-position:40px 0}}
+  .gen-p{font:900 46px Montserrat,system-ui,sans-serif;color:#F7E733;text-shadow:4px 4px 0 #0B0B0D}
+  .stage.pop{animation:stagepop .5s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes stagepop{0%{transform:scale(.92)}100%{transform:scale(1)}}
+  footer{margin-top:40px;color:#7d7d8c;font-weight:700;font-size:13px;line-height:1.6;text-align:center}
+  footer a{color:#cfcfdb}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff;color:var(--bg);font-weight:900;
+    padding:12px 20px;border-radius:999px;transition:.25s;z-index:20;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .ais a{display:inline-flex;align-items:center;gap:7px;font:800 13px Montserrat,system-ui,sans-serif;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.07);color:#cfcfdb;text-decoration:none;border:1px solid transparent}
+  .ais a:hover{border-color:rgba(255,255,255,.3);color:#fff}
+  .sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(5,5,8,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s}
+  .sheet.on{opacity:1;pointer-events:auto}
+  .sheet-in{width:min(440px,calc(100% - 24px));background:#17171d;border:1px solid var(--line);border-radius:26px;padding:22px 18px 18px;transform:translateY(20px);transition:transform .25s}
+  .sheet.on .sheet-in{transform:none}
+  .sheet h3{margin:0 0 4px;font-size:22px;font-weight:900;color:var(--green)}
+  .sheet p{margin:0 0 16px;color:#cfcfdb;font-weight:700;font-size:15px;line-height:1.4}
+  .openers{display:grid;gap:8px}
+  .openers a{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.07);color:#fff;text-decoration:none;font:800 17px Montserrat,system-ui,sans-serif;border:1px solid transparent}
+  .openers a:hover,.openers a:focus-visible{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.12)}
+  .openers a svg{flex:none}
+  .openers a::after{content:"↗";margin-left:auto;color:#8d8d9c}
+  .sheet .close{width:100%;margin-top:12px}
+  .violet{background:var(--violet);color:#fff}
+  .ami{background:linear-gradient(135deg,#7B2FF7,#FF4FD8);border-radius:24px;padding:18px 20px;margin:0 0 22px}
+  .ami p{margin:0;font-weight:900;font-size:clamp(18px,3vw,24px);line-height:1.25}
+  .ami .row{margin-top:12px}
+  .classement{margin-top:26px}
+  .num.live{background:#FF3355;color:#fff;font-size:16px;animation:clign 1.4s infinite}
+  @keyframes clign{50%{opacity:.45}}
+  .class-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .class-grid h3{margin:0 0 10px;font-size:16px;font-weight:900}
+  .barres,.mots{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .barres li{position:relative;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:800;font-size:15px;display:flex;justify-content:space-between;overflow:hidden}
+  .barres li i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,rgba(123,47,247,.7),rgba(255,79,216,.7));z-index:0}
+  .barres li span{position:relative;z-index:1}
+  .mots li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:800}
+  .mots li b{color:var(--yellow)}
+  .petit{font-size:13px;margin:14px 0 0}
+  .sheet-in.large{width:min(560px,calc(100% - 24px));max-height:92vh;overflow:auto}
+  .cartes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+  .cartes-grid button{padding:0;border-radius:14px;overflow:hidden;background:#000;display:block}
+  .cartes-grid img{width:100%;display:block;aspect-ratio:9/16;object-fit:cover}
+  .duel-img{width:min(100%,300px);display:block;margin:0 auto 12px;border-radius:16px}
+  #sheet2Body input{margin-bottom:10px}
+  #sheet2Body .row{margin-top:0}
+  @media (min-width:901px){ .stage{width:min(100%,380px,max(240px,calc((100vh - 250px)*9/16)))} }
+  @media (max-width:900px){
+    .grid{grid-template-columns:1fr}
+    .s3{position:static}
+    .stage{max-width:340px}
+  }
+  @media (max-width:560px){
+    .sheet{align-items:flex-end}
+    .sheet-in{width:100%;border-radius:26px 26px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
+    .hero{margin:10px 0 18px}
+    .hero h1{font-size:clamp(38px,12.5vw,60px)}
+    .hero p{font-size:15px;margin-top:10px}
+    .grid,.steps{gap:16px}
+    .step-h{margin-bottom:12px}
+    .step-h h2{font-size:21px}
+    .num{width:38px;height:38px;font-size:19px}
+    textarea{min-height:110px}
+    .row button{flex:1 1 auto;white-space:nowrap;padding:12px 14px;font-size:15px}
+    .stage{max-width:none;width:min(100%,calc((100svh - 40px)*9/16))}
+    .exports2 button{padding:16px 8px}
+    .themes span{display:none}
+    .class-grid{grid-template-columns:1fr}
+    .themes button{padding:8px 11px}
+    footer{margin-top:28px}
+    .wrap{padding:14px 12px calc(40px + env(safe-area-inset-bottom))}
+    .card{padding:18px 14px;border-radius:20px}
+    .form{grid-template-columns:1fr}
+    .big{font-size:18px}
+  }
+  @media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/apps/18-ia-wrapped/">Apphéro <b>18/30</b></a>
+    <div class="langs" role="group" aria-label="Langue / Language / Idioma">
+      <button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1><span data-i18n="heroIA">Ton IA</span> <span class="w">Wrapped</span> <span class="y">2026</span></h1>
+    <p data-i18n="heroP">Ton année avec l'IA, façon Wrapped. Un prompt à coller dans ton IA, sa réponse à coller ici, et ta vidéo est prête. En mode humour.</p>
+  </section>
+
+  <div class="ami" id="ami" hidden>
+    <p id="amiTxt"></p>
+    <div class="row"><button class="yellow" id="amiFais" type="button" data-i18n="amiFais">Faire le mien</button><button class="ghost" id="amiDuel" type="button" data-i18n="amiDuel">Le défier en duel</button></div>
+  </div>
+
+  <div class="grid">
+    <div class="steps">
+      <section class="card s1" aria-labelledby="h1">
+        <div class="step-h"><span class="num">1</span><h2 id="h1" data-i18n="h1">Copie le prompt</h2></div>
+        <button class="big" id="copyPrompt" type="button" data-i18n="copy">Copier le prompt</button>
+        <p class="hint" style="margin:14px 0 0" data-i18n="hint1">Colle-le dans Claude (ou ChatGPT, Gemini…), dans une conversation où il te connaît bien. Elle répond avec tes stats de l'année.</p>
+        <div class="ais" id="ais" aria-hidden="true"></div>
+        <details><summary data-i18n="voir">Voir le prompt</summary><pre id="promptTxt"></pre></details>
+      </section>
+
+      <section class="card s2" aria-labelledby="h2">
+        <div class="step-h"><span class="num">2</span><h2 id="h2" data-i18n="h2">Colle le résultat</h2></div>
+        <p class="hint" data-i18n="hint2">Colle toute la réponse de ton IA ici. Ton Wrapped se crée tout seul.</p>
+        <label class="sr" for="paste" data-i18n="pasteLbl">Réponse de l'IA</label>
+        <textarea id="paste" placeholder="```json&#10;{ &quot;pseudo&quot;: &quot;…&quot;, &quot;mot_le_plus_utilise&quot;: &quot;…&quot; }&#10;```" spellcheck="false"></textarea>
+        <div class="row">
+          <button class="pink" id="pasteBtn" type="button" hidden data-i18n="pasteBtn">Coller</button>
+          <button class="pink" id="read" type="button" data-i18n="read">Lire la réponse</button>
+          <button class="ghost small" id="demo" type="button" data-i18n="demo">Exemple</button>
+        </div>
+        <div class="flash" id="flash" role="status" aria-live="polite"></div>
+
+      </section>
+    </div>
+
+    <section class="card s3" id="step3" aria-labelledby="h3">
+      <div class="step-h"><span class="num">3</span><h2 id="h3" data-i18n="h3">Ton Wrapped</h2></div>
+      <div class="stage">
+        <canvas id="c" width="720" height="1280" aria-label="Aperçu animé de ton Wrapped IA"></canvas>
+        <div class="bars" id="bars"></div>
+        <div class="loading" id="loading" data-i18n="loading">Chargement…</div>
+        <div class="gen" id="gen" aria-hidden="true"><div class="gen-t" id="genT"></div><div class="gen-bar"><i id="genFill"></i></div><div class="gen-p" id="genP">0 %</div></div>
+      </div>
+      <div class="playrow"><button class="ghost small" id="play" type="button">Pause</button><button class="ghost small" id="son" type="button" aria-pressed="false"></button></div>
+      <div class="themes" id="pistes" role="group" aria-label="Musique"><span data-i18n="musique">Musique</span><button type="button" data-piste="doit">Do It</button><button type="button" data-piste="lemonade">Lemonade</button><button type="button" data-piste="gofunk">Go Funk</button><button type="button" data-piste="lofi">Lofi</button><button type="button" data-piste="synthe" data-i18n="synthe">Synthé</button></div>
+      <div class="themes" id="themes" role="group" aria-labelledby="styleLbl"><span id="styleLbl" data-i18n="style">Template</span><button type="button" data-theme="pop"></button><button type="button" data-theme="neon"></button><button type="button" data-theme="retro"></button></div>
+      <p class="share-h" data-i18n="shareH">Partage-le sur les réseaux</p>
+      <div class="exports2">
+        <button class="green" id="mp4" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span data-i18n="video">Vidéo</span></button>
+        <button class="yellow" id="jpg" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span data-i18n="jpg">Image JPG</span></button>
+      </div>
+      <div class="exports">
+        <button class="pink small" id="gif" type="button">GIF</button>
+        <button class="blue small" id="html" type="button" data-i18n="html">Page HTML</button>
+      </div>
+      <button class="orange post" id="tweet" type="button" data-i18n="tweet">Copier un texte à poster</button>
+      <button class="violet post" id="lien" type="button" data-i18n="lienBtn">Créer un lien à partager</button>
+      <div class="exports">
+        <button class="ghost small" id="cartes" type="button" data-i18n="cartesBtn">Cartes pour les stories</button>
+        <button class="ghost small" id="duel" type="button" data-i18n="duelBtn">Duel avec un ami</button>
+      </div>
+      <div class="status"><div id="msg" data-i18n="parodie">Parodie, aucun lien avec Spotify ni avec une IA.</div><div class="progress" id="prog"><i></i></div></div>
+    </section>
+  </div>
+
+  <section class="card classement" id="classement" aria-labelledby="hc">
+    <div class="step-h"><span class="num live">●</span><h2 id="hc" data-i18n="classH">Le classement en direct</h2></div>
+    <p class="hint" id="classTotal"></p>
+    <div class="class-grid">
+      <div><h3 data-i18n="classIA">Les IA les plus utilisées</h3><ol id="classIA" class="barres"></ol></div>
+      <div><h3 data-i18n="classMot">Les mots les plus tapés</h3><ol id="classMot" class="mots"></ol></div>
+    </div>
+    <p class="hint petit" data-i18n="classNote">Compté sans rien d'autre que l'IA et ton mot n°1. Un mot apparaît quand au moins 3 personnes l'ont.</p>
+  </section>
+
+  <footer>
+    <span data-i18n="foot1">Parodie de fin d'année, aucun lien avec Spotify ni avec une IA.</span><br>
+    <span data-i18n="foot2">App 18/30 du défi</span> <a href="https://apphero.cloud">Apphéro</a> · <span data-i18n="foot3">défi « Un seul fichier »</span> · <a href="https://github.com/Naod6473/AppHero/tree/main/apps/18-ia-wrapped" data-i18n="code">le code</a><br><span data-i18n="credits">Musiques : « Do It », « Lemonade » et « Go Funk » par Infraction, lofi libre de droits. Bruitages générés par l'app.</span>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sheet" id="sheet2" role="dialog" aria-modal="true" aria-labelledby="sheet2H">
+  <div class="sheet-in large">
+    <h3 id="sheet2H"></h3>
+    <p id="sheet2P"></p>
+    <div id="sheet2Body"></div>
+    <button class="ghost close" id="sheet2Close" type="button" data-i18n="fermer">Fermer</button>
+  </div>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetH">
+  <div class="sheet-in">
+    <h3 id="sheetH" data-i18n="sheetH">Prompt copié ✓</h3>
+    <p data-i18n="sheetP">Ouvre ton IA, colle le prompt et envoie. Puis reviens ici avec sa réponse.</p>
+    <div class="openers" id="openers"></div>
+    <button class="ghost close" id="sheetClose" type="button" data-i18n="sheetClose">Autre IA, je m'en occupe</button>
+  </div>
+</div>
+
+<script id="donnees">
+/* Les données du Wrapped : chaque slide lit ses textes et ses chiffres ici. */
+const data = {};
+</script>
+<script id="engine">
+"use strict";
+/* ============================================================
+   IA Wrapped 2026 : moteur d'animation. Tout est dessiné par drawFrame(t),
+   à partir de l'objet `data`.
+   ============================================================ */
+const W = 720, H = 1280;
+const C = {
+  green:'#1ED760', pink:'#FF4FD8', blue:'#4B5BFF', yellow:'#F7E733', orange:'#FF6B35',
+  violet:'#7B2FF7', red:'#FF0033', black:'#0B0B0D', claude:'#D97757', white:'#FFFFFF'
+};
+const CONF = [C.green, C.pink, C.blue, C.yellow, C.orange, C.violet, C.red, '#FFFFFF'];
+const CONF_BASE = CONF.slice();
+/* Templates : même vidéo, autre palette + effet final */
+const C0 = { ...C };
+const THEMES = {
+  pop: {},
+  neon: { green: '#00FFA3', pink: '#FF2E88', blue: '#3D2BFF', yellow: '#E6FF3A', orange: '#FF5E3A', violet: '#2A0E6B', red: '#FF2E63', black: '#05030F' },
+  retro: { green: '#3FA672', pink: '#E5739A', blue: '#2F5DB8', yellow: '#F2C14E', orange: '#E27B3E', violet: '#6B4C9A', red: '#C9393F', black: '#221C18' }
+};
+let themeActif = 'pop';
+function themeCourant() { const t = typeof data !== 'undefined' && data.theme; return THEMES[t] ? t : 'pop'; }
+function majTheme() {
+  const t = themeCourant(); if (t === themeActif) return; themeActif = t;
+  const map = {};
+  for (const k in C0) { const v = THEMES[t][k] || C0[k]; map[C0[k]] = v; C[k] = v; }
+  CONF_BASE.forEach((v, i) => { CONF[i] = map[v] || v; });
+  if (typeof SLIDES !== 'undefined') SLIDES.forEach(sl => { if (!sl.accent0) sl.accent0 = sl.accent; sl.accent = map[sl.accent0] || sl.accent0; });
+}
+function themeFx(c) {
+  const t = themeActif; if (t === 'pop') return;
+  c.save(); c.globalAlpha = 1;
+  if (t === 'neon') {
+    c.globalCompositeOperation = 'multiply'; c.fillStyle = '#B3A2EC'; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'screen';
+    const n1 = c.createRadialGradient(W * 0.15, H * 0.1, 0, W * 0.15, H * 0.1, W * 0.9); n1.addColorStop(0, 'rgba(255,46,136,.35)'); n1.addColorStop(1, 'rgba(255,46,136,0)');
+    c.fillStyle = n1; c.fillRect(0, 0, W, H);
+    const n2 = c.createRadialGradient(W * 0.9, H * 0.95, 0, W * 0.9, H * 0.95, W * 0.9); n2.addColorStop(0, 'rgba(0,229,255,.32)'); n2.addColorStop(1, 'rgba(0,229,255,0)');
+    c.fillStyle = n2; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'source-over';
+    const g = c.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.75);
+    g.addColorStop(0, 'rgba(5,3,15,0)'); g.addColorStop(1, 'rgba(5,3,15,.6)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    scanlines(c);
+  } else {
+    c.globalCompositeOperation = 'multiply'; c.fillStyle = '#F2E2C0'; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'source-over';
+    const g = c.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.78);
+    g.addColorStop(0, 'rgba(70,40,10,0)'); g.addColorStop(1, 'rgba(70,40,10,.42)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  }
+  c.restore();
+}
+const FONT = 'Montserrat, "Arial Black", "Helvetica Neue", Arial, system-ui, sans-serif';
+const TAU = Math.PI * 2;
+
+/* ---------- Easings (écrits à la main) ---------- */
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+function easeOutBack(x, s = 1.70158) { x = clamp(x); const c3 = s + 1; return 1 + c3 * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); }
+function easeOutElastic(x) { x = clamp(x); if (x === 0 || x === 1) return x; const c4 = TAU / 3; return Math.pow(2, -10 * x) * Math.sin((x * 10 - 0.75) * c4) + 1; }
+function easeInOutCubic(x) { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+const easeOutCubic = x => 1 - Math.pow(1 - clamp(x), 3);
+const easeInCubic = x => Math.pow(clamp(x), 3);
+const prog = (lt, a, d) => clamp((lt - a) / d);
+
+/* ---------- Hasard déterministe ---------- */
+function hash(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- Couleurs ---------- */
+const _rgba = {};
+function hexA(hex, a) {
+  let c = _rgba[hex];
+  if (!c) { const h = hex.replace('#', ''); c = _rgba[hex] = [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  return `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+}
+const hsl = (h, s = 95, l = 58) => `hsl(${((h % 360) + 360) % 360},${s}%,${l}%)`;
+function hslToHex(h, s, l) {
+  s /= 100; l /= 100; const k = n => (n + h / 30) % 12; const a = s * Math.min(l, 1 - l);
+  const f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))))).toString(16).padStart(2, '0');
+  return ('#' + f(0) + f(8) + f(4)).toUpperCase();
+}
+
+/* ---------- Texte ---------- */
+const NB = ' ';
+function prep(t) { return t.replace(/ ([?!:;%»])/g, NB + '$1').replace(/« /g, '«' + NB); }
+function setFont(c, size, weight = 900) { c.font = `${weight} ${size}px ${FONT}`; }
+function fit(c, text, maxW, size, weight = 900) { setFont(c, size, weight); const w = c.measureText(text).width; return w > maxW ? size * maxW / w : size; }
+function wrap(c, text, maxW) {
+  const words = text.split(' '); const lines = []; let cur = '';
+  for (const w of words) { const test = cur ? cur + ' ' + w : w; if (c.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; } else cur = test; }
+  if (cur) lines.push(cur); return lines;
+}
+function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, tr('sep')); }
+function rrect(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+/* Typo cinétique : chaque lettre arrive avec rebond, rotation, échelle, décalage */
+function kText(c, text, o) {
+  const size = o.size; setFont(c, size, o.weight || 900);
+  const chars = [...text]; const n = chars.length;
+  const total = c.measureText(text).width;
+  const x0 = (o.align === 'left' ? o.x : o.x - total / 2) + (o.ox || 0);
+  const y0 = o.y + (o.oy || 0);
+  let hlStart = -1, hlEnd = -1;
+  if (o.hl) { hlStart = text.indexOf(o.hl.word); if (hlStart >= 0) hlEnd = hlStart + [...o.hl.word].length; }
+  let acc = '';
+  const stag = o.stagger ?? 0.03, dur = o.dur || 0.6, anim = o.anim || 'pop', wob = o.wobble ?? 1;
+  const jf = Math.floor(o.lt * 30);
+  for (let i = 0; i < n; i++) {
+    const ch = chars[i];
+    const before = c.measureText(acc).width; acc += ch;
+    const cw = c.measureText(ch).width;
+    if (ch === ' ' || ch === NB) continue;
+    const order = o.reverse ? n - 1 - i : i;
+    const p = prog(o.lt, (o.delay || 0) + order * stag, dur);
+    if (p <= 0) continue;
+    let sc = 1, rot = 0, dy = 0, dx = 0, alpha = 1;
+    if (anim === 'pop') { sc = easeOutBack(p, 2.4); rot = (1 - easeOutElastic(p)) * (i % 2 ? 0.7 : -0.7); dy = (1 - easeOutCubic(p)) * size * 0.5; }
+    else if (anim === 'drop') { dy = -(1 - easeOutElastic(p)) * size * 1.4; rot = (1 - easeOutBack(p)) * (hash(i) - 0.5) * 1.4; sc = 0.6 + 0.4 * easeOutBack(p); alpha = clamp(p * 4); }
+    else if (anim === 'spin') { sc = easeOutBack(p, 1.8); rot = (1 - easeOutCubic(p)) * Math.PI * 1.3 * (i % 2 ? 1 : -1); }
+    else if (anim === 'slide') { dx = (1 - easeOutBack(p, 1.3)) * (o.from || -1) * W * 0.7; alpha = clamp(p * 3); rot = (1 - easeOutBack(p)) * 0.5 * (o.from || -1); }
+    else if (anim === 'rise') { dy = (1 - easeOutBack(p, 1.6)) * size * 1.1; alpha = clamp(p * 2.5); sc = 0.8 + 0.2 * easeOutBack(p, 2); }
+    sc = Math.max(0, sc);
+    const ph = o.lt * 4.2 + i * 0.7;
+    dy += Math.sin(ph) * size * 0.035 * wob; rot += Math.sin(ph * 0.8 + 1) * 0.04 * wob;
+    let j = o.jitter || 0; const inHl = i >= hlStart && i < hlEnd;
+    if (inHl && o.hl.jitter) j += o.hl.jitter;
+    if (j) { dx += (hash(i * 13.1 + jf) - 0.5) * j; dy += (hash(i * 7.3 + jf + 0.37) - 0.5) * j; }
+    c.save();
+    c.translate(x0 + before + cw / 2 + dx, y0 + dy);
+    c.rotate(rot); c.scale(sc, sc);
+    c.globalAlpha *= alpha;
+    let col = typeof o.color === 'function' ? o.color(i) : o.color;
+    if (inHl) col = typeof o.hl.color === 'function' ? o.hl.color(i) : o.hl.color;
+    const glyph = () => {
+      if (o.shadow) { c.fillStyle = o.shadow; c.fillText(ch, -cw / 2 + size * 0.055, size * 0.055); }
+      c.fillStyle = col; c.fillText(ch, -cw / 2, 0);
+    };
+    const b = o.split || 0;
+    if (b > 0.001) {
+      const dxs = (hash(i * 3.1) - 0.5) * 120 * b, dys = (22 + hash(i * 7.7) * 46) * b, rr = (hash(i * 11.3) - 0.5) * 1.4 * b;
+      const sl = (hash(i * 5.5) - 0.5) * size * 0.5;
+      for (const s of [-1, 1]) {
+        c.save(); c.translate(dxs * s, dys * s); c.rotate(rr * s);
+        c.beginPath();
+        if (s < 0) { c.moveTo(-cw, -size); c.lineTo(cw, -size); c.lineTo(cw, sl * 0.3); c.lineTo(-cw, -sl * 0.3); }
+        else { c.moveTo(-cw, -sl * 0.3); c.lineTo(cw, sl * 0.3); c.lineTo(cw, size); c.lineTo(-cw, size); }
+        c.closePath(); c.clip(); glyph(); c.restore();
+      }
+    } else glyph();
+    c.restore();
+  }
+}
+/* Bloc multiligne : renvoie le y de la dernière ligne */
+/* Bloc multiligne : renvoie le y de la dernière ligne.
+   maxH : hauteur maximale ; la taille baisse jusqu'à ce que le bloc tienne (textes longs). */
+function kBlock(c, text, o) {
+  text = prep(text);
+  let size = o.size; const maxW = o.maxW || W - 120;
+  const lhf = o.lh || 1.1;
+  setFont(c, size, o.weight || 900);
+  let lines = wrap(c, text, maxW);
+  let widest = Math.max(...lines.map(l => c.measureText(l).width));
+  if (widest > maxW) { size *= maxW / widest; setFont(c, size, o.weight || 900); lines = wrap(c, text, maxW); }
+  if (o.maxH) {
+    let guard = 0;
+    while (lines.length * size * lhf > o.maxH && size > 14 && guard++ < 40) {
+      size *= 0.92; setFont(c, size, o.weight || 900); lines = wrap(c, text, maxW);
+      widest = Math.max(...lines.map(l => c.measureText(l).width));
+      if (widest > maxW) { size *= maxW / widest; setFont(c, size, o.weight || 900); lines = wrap(c, text, maxW); }
+    }
+  }
+  const lh = size * lhf;
+  const y0 = o.cy !== undefined ? o.cy - (lines.length - 1) * lh / 2 : o.y;
+  let d = o.delay || 0; const st = o.stagger ?? 0.03;
+  lines.forEach((ln, k) => {
+    kText(c, ln, { ...o, size, x: o.x ?? 360, y: y0 + k * lh, delay: d });
+    d += [...ln].length * st * 0.7 + (o.lineDelay ?? 0.05);
+  });
+  return y0 + (lines.length - 1) * lh;
+}
+function label(c, text, lt, y, color, size = 46, delay = 0.08) {
+  return kBlock(c, text, { y, size, color, lt, delay, stagger: 0.012, dur: 0.5, anim: 'rise', weight: 800, maxW: 620, lh: 1.16, wobble: 0.4 });
+}
+/* Compteur qui défile avec léger overshoot */
+function counter(c, lt, a, d, target, o) {
+  if (lt < a - 0.12) return;
+  const p = prog(lt, a, d);
+  const v = target * (o.curve ? o.curve(p) : easeOutBack(p, 1.1));
+  const s = fmt(Math.max(0, v)) + (o.suffix || '');
+  const pin = easeOutBack(prog(lt, a - 0.12, 0.4), 2.2);
+  const pulse = 1 + 0.07 * Math.sin(lt * 16) * (1 - p) + 0.03 * Math.sin(lt * 6);
+  const size = fit(c, fmt(target) + (o.suffix || ''), o.maxW || 600, o.size);
+  c.save(); c.translate(o.x, o.y); c.rotate((o.rot || 0) + Math.sin(lt * 3) * 0.03); c.scale(pin * pulse, pin * pulse);
+  setFont(c, size); c.textAlign = 'center';
+  if (o.shadow) { c.fillStyle = o.shadow; c.fillText(s, size * 0.05, size * 0.05); }
+  c.fillStyle = o.color; c.fillText(s, 0, 0);
+  c.restore();
+}
+
+/* ---------- Fonds : blobs flous déformés + formes qui flottent ---------- */
+function bg(c, lt, seed, P) {
+  c.fillStyle = P.bg; c.fillRect(0, 0, W, H);
+  const r = rng(seed * 101 + 7);
+  const ba = P.blobAlpha ?? 0.85;
+  for (let i = 0; i < P.blobs.length; i++) {
+    const bx = W * (0.1 + 0.8 * r()), by = H * (0.1 + 0.8 * r()), rad = W * (0.5 + 0.35 * r()), sp = 0.7 + r() * 0.9, ph = r() * TAU;
+    const x = bx + Math.sin(lt * sp + ph) * W * 0.25, y = by + Math.cos(lt * sp * 0.8 + ph * 1.3) * H * 0.13;
+    const rr = rad * (1 + 0.16 * Math.sin(lt * 1.7 + ph));
+    c.save(); c.translate(x, y); c.rotate(lt * 0.4 * sp + ph);
+    c.scale(1 + 0.32 * Math.sin(lt * 1.3 + ph), 1 - 0.22 * Math.sin(lt * 1.1 + ph * 2));
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, rr);
+    g.addColorStop(0, hexA(P.blobs[i], ba)); g.addColorStop(0.5, hexA(P.blobs[i], ba * 0.45)); g.addColorStop(1, hexA(P.blobs[i], 0));
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, rr, 0, TAU); c.fill(); c.restore();
+  }
+  shapes(c, lt, seed, P.n ?? 8, P.shapes, P);
+}
+function star(c, R, r, n = 5) { c.beginPath(); for (let k = 0; k < n * 2; k++) { const a = -Math.PI / 2 + k * Math.PI / n, rad = k % 2 ? r : R; c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); } c.closePath(); }
+function shapes(c, lt, seed, n, cols, P = {}) {
+  const r = rng(seed * 7 + 3); const dir = P.dir ?? 1; const alpha = P.shapeAlpha ?? 0.9;
+  for (let i = 0; i < n; i++) {
+    const type = Math.floor(r() * 6), x0 = r() * W, y0 = r() * H, sz = 28 + r() * 58, sp = (50 + r() * 90) * dir, rs = (r() - 0.5) * 2.6, ph = r() * TAU, col = cols[Math.floor(r() * cols.length)];
+    const span = H + 240; const y = (((y0 - lt * sp) % span) + span) % span - 120;
+    const x = x0 + Math.sin(lt * 1.3 + ph) * 40;
+    const sc = 1 + 0.2 * Math.sin(lt * 3 + ph);
+    c.save(); c.translate(x, y); c.rotate(ph + lt * rs); c.scale(sc, sc); c.globalAlpha = alpha;
+    c.fillStyle = col; c.strokeStyle = col; c.lineCap = 'round'; c.lineJoin = 'round';
+    switch (type) {
+      case 0: c.beginPath(); c.arc(0, 0, sz * 0.45, 0, TAU); c.fill(); break;
+      case 1: c.lineWidth = sz * 0.17; c.beginPath(); c.arc(0, 0, sz * 0.42, 0, TAU); c.stroke(); break;
+      case 2: star(c, sz * 0.62, sz * 0.27); c.fill(); break;
+      case 3: c.lineWidth = sz * 0.16; c.beginPath();
+        for (let k = 0; k <= 24; k++) { const u = k / 24; c.lineTo((u - 0.5) * sz * 2, Math.sin(u * TAU * 1.5 + lt * 7) * sz * 0.25); }
+        c.stroke(); break;
+      case 4: c.beginPath(); c.arc(0, 0, sz * 0.55, 0, Math.PI); c.closePath(); c.fill(); break;
+      case 5: c.lineWidth = sz * 0.2; c.beginPath(); c.moveTo(-sz * 0.4, 0); c.lineTo(sz * 0.4, 0); c.moveTo(0, -sz * 0.4); c.lineTo(0, sz * 0.4); c.stroke(); break;
+    }
+    c.restore();
+  }
+}
+function textPattern(c, lt, word, color, alpha, size, angle, speed) {
+  c.save(); c.globalAlpha = alpha; c.fillStyle = color; setFont(c, size); c.textAlign = 'left';
+  c.translate(W / 2, H / 2); c.rotate(angle);
+  const unit = word + '   '; const uw = c.measureText(unit).width; const gap = size * 1.15; const rows = Math.ceil(H * 1.4 / gap / 2);
+  for (let rI = -rows; rI <= rows; rI++) {
+    const dir = rI % 2 ? 1 : -1; const off = (((lt * speed * dir + rI * 97) % uw) + uw) % uw;
+    for (let x = -W - off; x < W; x += uw) c.fillText(unit, x, rI * gap);
+  }
+  c.restore();
+}
+
+/* ---------- Confettis (physique en forme close) ---------- */
+function confetto(c, shape, w, h, col) {
+  c.fillStyle = col;
+  if (shape < 0.6) c.fillRect(-w / 2, -h / 2, w, h);
+  else if (shape < 0.85) { c.beginPath(); c.arc(0, 0, w * 0.6, 0, TAU); c.fill(); }
+  else { star(c, w, w * 0.45); c.fill(); }
+}
+function confettiBurst(c, lt, t0, seed, cx, cy, n, power) {
+  const tt0 = lt - t0; if (tt0 < 0) return;
+  const r = rng(seed); const k = 1.7, g = 1500;
+  for (let i = 0; i < n; i++) {
+    const a = r() * TAU, sp = power * (0.25 + r() * 0.85), vx = Math.cos(a) * sp, vy = Math.sin(a) * sp - power * 0.35,
+      col = CONF[(r() * CONF.length) | 0], w = 9 + r() * 10, h = 14 + r() * 14, spn = (r() - 0.5) * 24, shape = r(), del = r() * 0.06;
+    const tt = tt0 - del; if (tt < 0) continue;
+    const e = (1 - Math.exp(-k * tt)) / k;
+    const x = cx + vx * e, y = cy + vy * e + g / k * (tt - e);
+    if (y > H + 40) continue;
+    c.save(); c.translate(x, y); c.rotate(spn * tt * 0.6 + a); c.scale(Math.cos(spn * tt), 1); confetto(c, shape, w, h, col); c.restore();
+  }
+}
+function confettiRain(c, lt, seed, n) {
+  const r = rng(seed);
+  for (let i = 0; i < n; i++) {
+    const x0 = r() * W, y0 = r() * H, sp = 150 + r() * 220, col = CONF[(r() * CONF.length) | 0], w = 8 + r() * 8, h = 12 + r() * 12, spn = 2 + r() * 5, ph = r() * TAU, shape = r();
+    const y = ((y0 + lt * sp) % (H + 60)) - 30, x = x0 + Math.sin(lt * 2 + ph) * 30;
+    c.save(); c.translate(x, y); c.rotate(lt * spn + ph); c.scale(Math.cos(lt * spn * 1.3 + ph), 1); confetto(c, shape, w, h, col); c.restore();
+  }
+}
+
+/* ---------- Mascotte : petit soleil orange ---------- */
+function mascot(c, x, y, s, lt, mood = 'happy', o = {}) {
+  const pin = o.pop !== undefined ? Math.max(0, easeOutElastic(prog(lt, o.pop, 0.9))) : 1;
+  if (pin <= 0.001) return;
+  c.save(); c.translate(x, y);
+  const sh = o.shake || 0;
+  if (sh) c.translate((Math.sin(lt * 71) + Math.sin(lt * 53)) * s * 0.05 * sh, (Math.cos(lt * 67) + Math.sin(lt * 91)) * s * 0.04 * sh);
+  let by = Math.sin(lt * 5.2) * s * 0.07, nod = 0;
+  if (mood === 'nod') { nod = Math.pow(Math.abs(Math.sin(lt * 5.5)), 1.5); by += nod * s * 0.16; }
+  c.translate(0, by);
+  c.rotate((o.tilt || 0) + Math.sin(lt * 3.1) * 0.07);
+  c.scale(pin * (1 + 0.045 * Math.sin(lt * 10)), pin * (1 - 0.045 * Math.sin(lt * 10)));
+  const st = styleIA();
+  corps(c, s, lt, o, st);
+  c.fillStyle = 'rgba(255,255,255,0.22)'; c.beginPath(); c.ellipse(-s * 0.36, -s * 0.48, s * 0.3, s * 0.16, -0.5, 0, TAU); c.fill();
+  c.fillStyle = 'rgba(255,79,216,0.45)';
+  c.beginPath(); c.ellipse(-s * 0.56, s * 0.24, s * 0.16, s * 0.1, 0, 0, TAU); c.fill();
+  c.beginPath(); c.ellipse(s * 0.56, s * 0.24, s * 0.16, s * 0.1, 0, 0, TAU); c.fill();
+  const ink = '#2A160E'; c.fillStyle = ink; c.strokeStyle = ink; c.lineCap = 'round'; c.lineJoin = 'round';
+  const ex = s * 0.36, ey = -s * 0.1 + nod * s * 0.08;
+  const blink = !['eyeroll', 'dizzy', 'happy', 'nod'].includes(mood) && ((lt * 1.3 + (o.seed || 0)) % 2.1) < 0.1;
+  c.lineWidth = s * 0.09;
+  for (const sd of [-1, 1]) {
+    const cx = sd * ex;
+    if (blink) { c.beginPath(); c.moveTo(cx - s * 0.11, ey); c.lineTo(cx + s * 0.11, ey); c.stroke(); continue; }
+    if (mood === 'happy' || mood === 'nod') { c.beginPath(); c.arc(cx, ey + s * 0.06, s * 0.13, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
+    else if (mood === 'shake' || mood === 'wow') {
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(cx, ey, s * 0.18, 0, TAU); c.fill();
+      c.lineWidth = s * 0.05; c.beginPath(); c.arc(cx, ey, s * 0.18, 0, TAU); c.stroke(); c.lineWidth = s * 0.09;
+      c.fillStyle = ink; c.beginPath(); c.arc(cx + Math.sin(lt * 40 + sd) * s * 0.04, ey + Math.cos(lt * 33) * s * 0.04, s * 0.065, 0, TAU); c.fill();
+    } else if (mood === 'eyeroll') {
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(cx, ey, s * 0.17, 0, TAU); c.fill();
+      c.lineWidth = s * 0.05; c.beginPath(); c.arc(cx, ey, s * 0.17, 0, TAU); c.stroke(); c.lineWidth = s * 0.09;
+      const a = -Math.PI / 2 + Math.sin(lt * 3.2) * 1.1;
+      c.fillStyle = ink; c.beginPath(); c.arc(cx + Math.cos(a) * s * 0.09, ey + Math.sin(a) * s * 0.09, s * 0.07, 0, TAU); c.fill();
+      c.fillStyle = st.solid; c.fillRect(cx - s * 0.2, ey + s * 0.06, s * 0.4, s * 0.14);
+      c.beginPath(); c.moveTo(cx - s * 0.18, ey + s * 0.07); c.lineTo(cx + s * 0.18, ey + s * 0.07); c.stroke();
+    } else if (mood === 'tired') {
+      c.beginPath(); c.ellipse(cx, ey + s * 0.02, s * 0.11, s * 0.08, 0, 0, Math.PI); c.fill();
+      c.lineWidth = s * 0.06; c.beginPath(); c.moveTo(cx - s * 0.14, ey); c.lineTo(cx + s * 0.14, ey); c.stroke();
+      c.strokeStyle = 'rgba(42,22,14,.35)'; c.beginPath(); c.arc(cx, ey + s * 0.1, s * 0.12, 0.2, Math.PI - 0.2); c.stroke(); c.strokeStyle = ink; c.lineWidth = s * 0.09;
+    } else if (mood === 'dizzy') {
+      c.lineWidth = s * 0.045; c.beginPath();
+      for (let k = 0; k < 40; k++) { const u = k / 40, a = u * TAU * 2.2 + lt * 9 * sd, rr = u * s * 0.17; c.lineTo(cx + Math.cos(a) * rr, ey + Math.sin(a) * rr); }
+      c.stroke(); c.lineWidth = s * 0.09;
+    } else { c.beginPath(); c.ellipse(cx, ey, s * 0.09, s * 0.13, 0, 0, TAU); c.fill(); }
+  }
+  // bouche
+  const my = s * 0.34 + nod * s * 0.06; c.lineWidth = s * 0.08;
+  if (mood === 'happy') {
+    c.beginPath(); c.arc(0, my - s * 0.08, s * 0.27, 0.05, Math.PI - 0.05); c.closePath(); c.fill();
+    c.fillStyle = '#FF7BA0'; c.beginPath(); c.ellipse(0, my + s * 0.09, s * 0.12, s * 0.06, 0, 0, TAU); c.fill();
+  } else if (mood === 'nod') { c.beginPath(); c.arc(0, my - s * 0.16, s * 0.24, 0.35, Math.PI - 0.35); c.stroke(); }
+  else if (mood === 'shake') {
+    c.fillStyle = '#fff'; rrect(c, -s * 0.28, my - s * 0.1, s * 0.56, s * 0.2, s * 0.06); c.fill(); c.lineWidth = s * 0.05; c.stroke();
+    c.beginPath(); for (let k = -2; k <= 2; k++) { c.moveTo(k * s * 0.1, my - s * 0.1); c.lineTo(k * s * 0.1, my + s * 0.1); } c.stroke();
+  } else if (mood === 'wow' || mood === 'tired') {
+    const oo = mood === 'wow' ? 0.13 + 0.03 * Math.sin(lt * 20) : 0.06;
+    c.beginPath(); c.ellipse(0, my, s * oo * 0.8, s * oo, 0, 0, TAU); c.fill();
+  } else if (mood === 'eyeroll') { c.beginPath(); c.moveTo(-s * 0.2, my + s * 0.03); c.lineTo(s * 0.2, my - s * 0.03); c.stroke(); }
+  else {
+    c.beginPath(); for (let k = 0; k <= 16; k++) { const u = k / 16; c.lineTo((u - 0.5) * s * 0.55, my + Math.sin(u * TAU * 1.5 + lt * 12) * s * 0.05); } c.stroke();
+  }
+  // gouttes de sueur
+  if (o.sweat || mood === 'sweat') {
+    for (let k = 0; k < 2; k++) {
+      const ph = (lt * 1.1 + k * 0.5) % 1; const sx = (k ? -1 : 1) * s * 0.82, sy = -s * 0.55 + ph * s * 0.9;
+      c.save(); c.globalAlpha = 1 - ph * 0.8; c.translate(sx, sy); c.scale(s / 60, s / 60);
+      c.fillStyle = '#8FE3FF'; c.beginPath(); c.moveTo(0, -16); c.quadraticCurveTo(12, 2, 0, 10); c.quadraticCurveTo(-12, 2, 0, -16); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(-3, 2, 3, 0, TAU); c.fill(); c.restore();
+    }
+  }
+  if (o.helmet) {
+    c.fillStyle = C.yellow; c.strokeStyle = C.black; c.lineWidth = s * 0.06;
+    c.beginPath(); c.arc(0, -s * 0.42, s * 0.82, Math.PI, TAU); c.closePath(); c.fill(); c.stroke();
+    rrect(c, -s * 1.08, -s * 0.5, s * 2.16, s * 0.18, s * 0.09); c.fill(); c.stroke();
+    c.fillRect(-s * 0.1, -s * 1.2, s * 0.2, s * 0.7);
+  }
+  c.restore();
+}
+
+/* ---------- Décors spécifiques ---------- */
+function speedLines(c, lt) {
+  const r = rng(33); const ph = lt * 700 + lt * lt * 1300;
+  c.save(); c.translate(360, 640); c.lineCap = 'round';
+  for (let i = 0; i < 80; i++) {
+    const a = r() * TAU, base = r() * 900, w = 2 + r() * 5, red = r() < 0.3, sp = 0.6 + r() * 0.8, lf = 0.5 + r();
+    const d = ((base + ph * sp) % 900) + 60, len = (40 + (lt * 160 + 60)) * lf;
+    c.strokeStyle = red ? C.red : '#fff'; c.globalAlpha = 0.2 + 0.55 * clamp(d / 500); c.lineWidth = w;
+    c.beginPath(); c.moveTo(Math.cos(a) * d, Math.sin(a) * d); c.lineTo(Math.cos(a) * (d + len), Math.sin(a) * (d + len)); c.stroke();
+  }
+  c.restore();
+}
+function eqBars(c, lt) {
+  const n = 12, x0 = 60, total = 600, gap = 10, bw = (total - gap * (n - 1)) / n, base = 1195, maxH = 330;
+  const cols = [C.black, C.yellow, '#FFFFFF', C.pink];
+  for (let i = 0; i < n; i++) {
+    const w1 = 5 + hash(i) * 6, w2 = 9 + hash(i + 9) * 8, p1 = hash(i * 3) * TAU;
+    const lvl = 0.15 + 0.85 * Math.abs(Math.sin(lt * w1 + p1) * 0.6 + Math.sin(lt * w2 + i) * 0.4);
+    const h = maxH * lvl * easeOutBack(prog(lt, 0.15 + i * 0.025, 0.5), 2);
+    if (h <= 1) continue;
+    const x = x0 + i * (bw + gap);
+    c.fillStyle = cols[i % cols.length]; rrect(c, x, base - h, bw, h, bw / 2); c.fill();
+    c.fillRect(x, base - h - 22 - 10 * Math.abs(Math.sin(lt * 3 + i)), bw, 8);
+  }
+}
+function qmarks(c, lt) {
+  const Q = [[95, 1165, 210, C.pink], [625, 1160, 250, C.blue], [130, 865, 130, C.violet], [600, 860, 150, C.orange], [615, 165, 120, C.pink], [110, 170, 100, C.blue]];
+  Q.forEach(([x, y, s, col], k) => {
+    const pin = easeOutElastic(prog(lt, 0.1 + k * 0.07, 0.8)); if (pin <= 0) return;
+    const ph = k * 1.3, b = Math.abs(Math.sin(lt * 4.5 + ph));
+    const sq = Math.pow(1 - b, 6);
+    c.save(); c.translate(x, y - b * s * 0.45); c.rotate(Math.sin(lt * 3 + ph) * 0.3);
+    c.scale(pin * (1 + 0.25 * sq), pin * (1 - 0.25 * sq));
+    setFont(c, s); c.textAlign = 'center';
+    c.fillStyle = C.black; c.fillText('?', s * 0.05, s * 0.05);
+    c.fillStyle = col; c.fillText('?', 0, 0); c.restore();
+  });
+}
+function badge(c, lt, x, y) {
+  const pin = easeOutElastic(prog(lt, 0.1, 0.9)); if (pin <= 0) return;
+  const R = 150;
+  c.save(); c.translate(x, y); c.scale(pin, pin);
+  c.save(); c.rotate(lt * 1.4);
+  const path = (rad) => { c.beginPath(); for (let k = 0; k <= 240; k++) { const a = k / 240 * TAU, rr = rad * (1 + 0.065 * Math.cos(22 * a)); c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); };
+  c.translate(10, 12); path(R); c.fillStyle = C.pink; c.fill(); c.translate(-10, -12);
+  path(R); c.fillStyle = C.yellow; c.fill(); c.lineWidth = 6; c.strokeStyle = C.black; c.stroke();
+  c.rotate(-lt * 2.8); c.setLineDash([14, 12]); c.lineWidth = 5; c.beginPath(); c.arc(0, 0, R * 0.8, 0, TAU); c.stroke(); c.setLineDash([]);
+  c.restore();
+  c.restore();
+  mascot(c, x, y + 8, 56, lt, 'sweat', { helmet: true, pop: 0.25, seed: 1 });
+}
+function hazardTape(c, lt, y, ang) {
+  c.save(); c.translate(360, y); c.rotate(ang + Math.sin(lt * 2) * 0.01);
+  c.beginPath(); c.rect(-460, -36, 920, 72); c.clip();
+  c.fillStyle = C.yellow; c.fillRect(-460, -36, 920, 72);
+  c.fillStyle = C.black; const off = (lt * 160) % 70;
+  for (let x = -560 + off; x < 520; x += 70) { c.beginPath(); c.moveTo(x, -36); c.lineTo(x + 35, -36); c.lineTo(x + 5, 36); c.lineTo(x - 30, 36); c.closePath(); c.fill(); }
+  c.restore();
+}
+function stars(c, lt) {
+  const r = rng(99); c.fillStyle = '#fff';
+  for (let i = 0; i < 60; i++) {
+    const x = r() * W, y = r() * H, s = 1 + r() * 3.5, ph = r() * TAU, sp = 2 + r() * 6;
+    c.globalAlpha = 0.2 + 0.8 * Math.abs(Math.sin(lt * sp + ph));
+    if (s > 3.6) { c.save(); c.translate(x, y); c.rotate(lt); star(c, s * 2.4, s * 0.6, 4); c.fill(); c.restore(); }
+    else { c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill(); }
+  }
+  c.globalAlpha = 1;
+}
+let moonCv = null;
+function crescent(c, x, y, r, rot, color) {
+  if (!moonCv) { moonCv = document.createElement('canvas'); moonCv.width = moonCv.height = 280; }
+  const m = moonCv.getContext('2d'); m.clearRect(0, 0, 280, 280); m.fillStyle = color;
+  m.beginPath(); m.arc(140, 140, r, 0, TAU); m.fill();
+  m.globalCompositeOperation = 'destination-out'; m.beginPath(); m.arc(140 + r * 0.55, 140 - r * 0.28, r * 0.88, 0, TAU); m.fill();
+  m.globalCompositeOperation = 'source-over';
+  c.save(); c.translate(x, y); c.rotate(rot); c.drawImage(moonCv, -140, -140); c.restore();
+}
+function alarmClock(c, lt, x, y, R) {
+  const pin = easeOutElastic(prog(lt, 0.15, 0.8)); if (pin <= 0) return;
+  c.save(); c.translate(x + Math.sin(lt * 60) * 5, y + Math.cos(lt * 47) * 4); c.rotate(Math.sin(lt * 31) * 0.1); c.scale(pin, pin);
+  c.lineCap = 'round';
+  for (const s of [-1, 1]) {
+    c.save(); c.translate(s * R * 0.62, -R * 0.86); c.rotate(s * 0.5 + Math.sin(lt * 70) * 0.2);
+    c.fillStyle = C.yellow; c.beginPath(); c.arc(0, 0, R * 0.34, Math.PI, TAU); c.closePath(); c.fill(); c.restore();
+  }
+  c.strokeStyle = C.pink; c.lineWidth = 12;
+  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * R * 0.5, R * 0.78); c.lineTo(s * R * 0.72, R * 1.08); c.stroke(); }
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.fill(); c.stroke();
+  c.strokeStyle = C.black; c.lineWidth = 5;
+  for (let k = 0; k < 12; k++) { const a = k * TAU / 12; c.beginPath(); c.moveTo(Math.cos(a) * R * 0.78, Math.sin(a) * R * 0.78); c.lineTo(Math.cos(a) * R * 0.88, Math.sin(a) * R * 0.88); c.stroke(); }
+  const ha = lt * 9 - Math.PI / 2, ma = lt * 55 - Math.PI / 2;
+  c.lineWidth = 9; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(ha) * R * 0.45, Math.sin(ha) * R * 0.45); c.stroke();
+  c.strokeStyle = C.red; c.lineWidth = 6; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(ma) * R * 0.72, Math.sin(ma) * R * 0.72); c.stroke();
+  c.fillStyle = C.black; c.beginPath(); c.arc(0, 0, 8, 0, TAU); c.fill();
+  c.restore();
+}
+function swatchRow(c, lt, y, dir, seed) {
+  const cw = 150, gap = 18, span = cw + gap, ch = 210;
+  const s = dir * (lt * 420 + lt * lt * 140) + seed;
+  const i0 = Math.floor(s / span);
+  for (let j = -1; j < 6; j++) {
+    const idx = i0 + j; const x = idx * span - s + 20;
+    const hue = (((idx * 37 + seed) % 360) + 360) % 360;
+    c.save(); c.translate(x + cw / 2, y); c.rotate(Math.sin(lt * 3 + idx) * 0.06);
+    c.fillStyle = 'rgba(0,0,0,.35)'; rrect(c, -cw / 2 + 6, -ch / 2 + 8, cw, ch, 14); c.fill();
+    c.fillStyle = '#fff'; rrect(c, -cw / 2, -ch / 2, cw, ch, 14); c.fill();
+    c.fillStyle = hsl(hue, 90, 58); rrect(c, -cw / 2 + 8, -ch / 2 + 8, cw - 16, ch - 62, 9); c.fill();
+    setFont(c, 22, 800); c.textAlign = 'center'; c.fillStyle = C.black;
+    c.fillText(hslToHex(hue, 90, 58), 0, ch / 2 - 28);
+    c.restore();
+  }
+}
+let scanPat = new WeakMap();
+function scanlines(c) {
+  let p = scanPat.get(c);
+  if (!p) { const s = document.createElement('canvas'); s.width = 4; s.height = 4; const g = s.getContext('2d'); g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, 0, 4, 2); p = c.createPattern(s, 'repeat'); scanPat.set(c, p); }
+  c.fillStyle = p; c.fillRect(0, 0, W, H);
+}
+function vhs(c, lt) {
+  const f = Math.floor(lt * 15);
+  for (let k = 0; k < 3; k++) {
+    const y = hash(f * 3 + k) * H, h = 20 + hash(f * 5 + k) * 70, dx = (hash(f * 7 + k) - 0.5) * 60;
+    c.drawImage(c.canvas, 0, y, W, h, dx, y, W, h);
+  }
+  scanlines(c);
+  const by = H - ((lt * 520) % (H + 200)); const r = rng(f + 5);
+  c.fillStyle = 'rgba(255,255,255,.55)';
+  for (let k = 0; k < 40; k++) c.fillRect(r() * W, by + r() * 50, 10 + r() * 60, 2 + r() * 3);
+  // affichage magnétoscope
+  c.save(); c.globalAlpha = 0.6 + 0.4 * Math.abs(Math.sin(lt * 6)); c.fillStyle = '#fff';
+  for (let k = 0; k < 2; k++) { c.beginPath(); c.moveTo(70 + k * 30, 95); c.lineTo(70 + k * 30, 135); c.lineTo(40 + k * 30, 115); c.closePath(); c.fill(); }
+  setFont(c, 34, 800); c.textAlign = 'left'; c.fillText('REW', 118, 117);
+  const secs = Math.max(0, 13632 - lt * 1900); const hh = Math.floor(secs / 3600), mm = Math.floor(secs / 60) % 60, ss = Math.floor(secs) % 60;
+  c.textAlign = 'right'; c.fillText(`${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`, 680, 117);
+  c.restore();
+}
+
+/* ---------- Données : chaque slide lit ses textes et ses chiffres dans `data` ---------- */
+/* Valeur drôle quand un champ est vide */
+/* ---------- Langues : français, anglais, espagnol (data.lang) ---------- */
+const I18N = {
+  fr: {
+    sep: NB, dec: ',', pct: NB + '%', ton: 'Ton', ia: 'IA', sujet: 'Ton IA',
+    intro: "Prêt à voir ce que t'as fait subir à ton IA ?", mot: 'Ton mot le plus utilisé', fois: 'fois', ordre: 'Ton top ordre',
+    phrase: 'Ta phrase n°1', autoriserQ: 'Nombre de fois où tu as cliqué sur Autoriser sans lire la demande', autoriserBtn: 'Autoriser',
+    genre: "Ton genre de l'année", humeur: 'Ton humeur', perso: 'Ta personnalité', top: 'Tu fais partie du top',
+    session: 'Ta session la plus longue', revirement: 'Ton plus gros revirement', raison: 'Vous avez tout à fait raison',
+    aDit: s => s + ' t\'a dit "Vous avez tout à fait raison"', ecoute: s => s + " t'a écouté", heures: 'heures', annee: 'cette année.',
+    jamaisNon: connu => (connu ? 'Il' : 'Elle') + " ne t'a jamais dit non (dommage).", signature: 'Fait avec Apphéro 18/30 · apphero.cloud',
+    unites: { h: 'h', min: 'min', j: 'j', s: 's', mois: 'mois', an: 'ans', sem: 'sem.' },
+    pointe: 'Ton heure de pointe', heure: h => h + NB + 'h', jour: 'Ton jour le plus intense', messages: 'messages', aPropos: s => 'Sujet : ' + s,
+    ageQ: "D'après ta façon d'écrire, tu as", ans: 'ans', phases: 'Ton année en 3 phases', moments: ['JANVIER', 'ÉTÉ', 'DÉCEMBRE'], top5: "Ton top 5 de l'année",
+    def: {}
+  },
+  en: {
+    sep: ',', dec: '.', pct: '%', ton: 'Your', ia: 'AI', sujet: 'Your AI',
+    intro: 'Ready to see what you put your AI through?', mot: 'Your most used word', fois: 'times', ordre: 'Your top command',
+    phrase: 'Your #1 phrase', autoriserQ: 'Times you clicked Allow without reading the request', autoriserBtn: 'Allow',
+    genre: 'Your genre of the year', humeur: 'Your mood', perso: 'Your personality', top: "You're in the top",
+    session: 'Your longest session', revirement: 'Your biggest U-turn', raison: "You're absolutely right!",
+    aDit: s => s + ' told you "You\'re absolutely right!"', ecoute: s => s + ' listened to you for', heures: 'hours', annee: 'this year.',
+    jamaisNon: () => 'Never said no to you (sadly).', signature: 'Made with Apphéro 18/30 · apphero.cloud',
+    unites: { h: 'h', min: 'min', j: 'd', s: 's', mois: 'mo', an: 'yrs', sem: 'wk' },
+    pointe: 'Your peak hour', heure: h => ((h % 12) || 12) + NB + (h < 12 ? 'AM' : 'PM'), jour: 'Your busiest day', messages: 'messages', aPropos: s => 'Topic: ' + s,
+    ageQ: 'Judging by how you type, you are', ans: 'years old', phases: 'Your year in 3 phases', moments: ['JANUARY', 'SUMMER', 'DECEMBER'], top5: 'Your top 5 of the year',
+    def: {
+      top_5: 'Bugs | Recipes | Annoying emails | Code | Excuses', phase_1: 'The Polite Apprentice', phase_2: 'The Site Foreman', phase_3: 'The Exhausted Negotiator',
+      age_ia_pourquoi: 'You still sign off "Best regards"', jour_intense: 'March 14', jour_intense_sujet: 'one misplaced comma', heure_de_pointe: '11 PM',
+      comparaison: 'You say "thanks" more than 94% of people',
+      mot_le_plus_utilise: 'please', top_ordre: 'just do it', phrase_numero_1: 'can you redo it?',
+      genre_annee: 'Copy-paste without reading', humeur: 'why is it broken again??',
+      personnalite: 'The Eternal Intern', personnalite_desc: 'You ask everything. You remember nothing.',
+      top_pourcent: '0.1% of people who say thanks to an AI', session_la_plus_longue: '9 h to center a div',
+      plus_gros_revirement: 'no, the first version', mot_de_fin: 'Thanks for being my favorite human of 2026',
+      sous_phrase: '(without saying what)', sous_autoriser: "We'll never know what you agreed to.",
+      sous_raison: 'right before making the same mistake', sous_pourcent: 'of people who type in ALL CAPS at 2 a.m.',
+      sous_session: 'to change one color'
+    }
+  },
+  es: {
+    sep: '.', dec: ',', pct: NB + '%', ton: 'Tu', ia: 'IA', sujet: 'Tu IA',
+    intro: '¿Listo para ver lo que le hiciste pasar a tu IA?', mot: 'Tu palabra más usada', fois: 'veces', ordre: 'Tu orden estrella',
+    phrase: 'Tu frase n.º 1', autoriserQ: 'Veces que pulsaste Permitir sin leer la solicitud', autoriserBtn: 'Permitir',
+    genre: 'Tu género del año', humeur: 'Tu estado de ánimo', perso: 'Tu personalidad', top: 'Estás en el top',
+    session: 'Tu sesión más larga', revirement: 'Tu mayor cambio de opinión', raison: 'Tienes toda la razón',
+    aDit: s => s + ' te dijo "Tienes toda la razón"', ecoute: s => s + ' te escuchó', heures: 'horas', annee: 'este año.',
+    jamaisNon: () => 'Nunca te dijo que no (qué pena).', signature: 'Hecho con Apphéro 18/30 · apphero.cloud',
+    unites: { h: 'h', min: 'min', j: 'd', s: 's', mois: 'meses', an: 'años', sem: 'sem.' },
+    pointe: 'Tu hora punta', heure: h => h + NB + 'h', jour: 'Tu día más intenso', messages: 'mensajes', aPropos: s => 'Tema: ' + s,
+    ageQ: 'Por tu forma de escribir, tienes', ans: 'años', phases: 'Tu año en 3 fases', moments: ['ENERO', 'VERANO', 'DICIEMBRE'], top5: 'Tu top 5 del año',
+    def: {
+      top_5: 'Bugs | Recetas | Correos pesados | Código | Excusas', phase_1: 'El aprendiz educado', phase_2: 'El jefe de obra', phase_3: 'El negociador agotado',
+      age_ia_pourquoi: 'Aún firmas con «saludos cordiales»', jour_intense: '14 de marzo', jour_intense_sujet: 'una coma mal puesta', heure_de_pointe: '23 h',
+      comparaison: 'Dices «gracias» más que el 94 % de la gente',
+      mot_le_plus_utilise: 'porfa', top_ordre: 'hazlo ya', phrase_numero_1: '¿puedes rehacerlo?',
+      genre_annee: 'Copiar y pegar sin leer', humeur: '¿¡por qué falla otra vez!?',
+      personnalite: 'El Becario eterno', personnalite_desc: 'Lo preguntas todo. No recuerdas nada.',
+      top_pourcent: '0,1 % de quienes dan las gracias a una IA', session_la_plus_longue: '9 h para centrar un div',
+      plus_gros_revirement: 'no, la primera versión', mot_de_fin: 'Gracias por ser mi humano favorito de 2026',
+      sous_phrase: '(sin decir qué)', sous_autoriser: 'Nunca sabremos qué aceptaste.',
+      sous_raison: 'justo antes de repetir el mismo error', sous_pourcent: 'de quienes escriben en MAYÚSCULAS a las 2 de la mañana',
+      sous_session: 'para cambiar un color'
+    }
+  }
+};
+function langue() { return (typeof data !== 'undefined' && I18N[data.lang]) ? data.lang : 'fr'; }
+function tr(k) { return I18N[langue()][k]; }
+function defaut(k) { const d = I18N[langue()].def; return k in d ? d[k] : DEFAUTS[k]; }
+const DEFAUTS = {
+  ia: '',
+  pseudo: '',
+  mot_le_plus_utilise: 'stp', mot_nb: 9999,
+  top_ordre: 'fais-le',
+  phrase_numero_1: 'tu peux refaire ?',
+  autoriser_sans_lire_nb: 12345,
+  genre_annee: 'Copier-coller sans lire',
+  humeur: 'pourquoi ça plante encore ??',
+  personnalite: 'Le Stagiaire éternel', personnalite_desc: 'Tu demandes tout. Tu ne retiens rien.',
+  top_pourcent: '0,1 % des gens qui disent merci à une IA',
+  session_la_plus_longue: '9 h pour centrer une div',
+  plus_gros_revirement: 'non, la première version',
+  vous_avez_raison_nb: 2026,
+  heures_ensemble: 1312,
+  heure_de_pointe: '23 h',
+  jour_intense: '14 mars', jour_intense_nb: 212, jour_intense_sujet: 'une virgule mal placée',
+  age_ia: 67, age_ia_pourquoi: 'Tu dis encore « cordialement »',
+  phase_1: "L'apprenti poli", phase_2: 'Le chef de chantier', phase_3: 'Le négociateur épuisé',
+  top_5: 'Bugs | Recettes | Mails pénibles | Code | Excuses',
+  comparaison: 'Tu dis « merci » plus que 94 % des gens',
+  mot_de_fin: "Merci d'avoir été mon humain préféré de 2026",
+  /* textes fixes des slides (non demandés à l'IA) */
+  sous_phrase: '(sans préciser quoi)',
+  sous_autoriser: "On ne saura jamais ce que t'as accepté.",
+  sous_raison: 'juste avant de refaire la même erreur',
+  sous_pourcent: "des gens qui écrivent en MAJUSCULES à 2h du mat'",
+  sous_session: 'pour changer une couleur',
+  signature: 'Fait avec Apphéro 18/30 · apphero.cloud'
+};
+const LIMITE = 90;
+function clampN(v) { return Math.min(999999999999, Math.max(0, v)); }
+function toNum(x) {
+  if (x === null || x === undefined) return null;
+  if (typeof x === 'number') return isFinite(x) ? clampN(x) : null;
+  let s = String(x).trim().replace(/[\s  ]/g, '');
+  if (!s) return null;
+  if (/^\d+([.,]\d{1,2})?$/.test(s)) return clampN(parseFloat(s.replace(',', '.')));
+  const d = s.replace(/[^\d]/g, ''); if (!d) return null;
+  return clampN(parseInt(d.slice(0, 13), 10));
+}
+function txt(k) {
+  let s = data[k]; if (s === null || s === undefined) s = '';
+  s = String(s).replace(/\s+/g, ' ').trim();
+  if ([...s].length > LIMITE) s = [...s].slice(0, LIMITE - 1).join('') + '…';
+  return s || defaut(k);
+}
+function num(k) { const v = toNum(data[k]); return v === null ? defaut(k) : v; }
+const iaNom = () => txt('ia');
+const iaSujet = () => iaNom() || tr('sujet');
+function motFort(s) {
+  const words = s.split(' ').map(w => w.replace(/[.,!?;:«»"'()]/g, '')).filter(Boolean);
+  const caps = words.find(w => w.length >= 3 && w === w.toUpperCase() && w !== w.toLowerCase());
+  if (caps) return caps;
+  return words.reduce((a, b) => (b.length > a.length ? b : a), '');
+}
+function pourcent() {
+  const s = txt('top_pourcent');
+  const m = s.match(/^\s*(?:le\s+|the\s+|el\s+)?(?:top\s*)?(\d+(?:[.,]\d+)?)\s*(?:%|pour\s?cent|percent|por\s?ciento)?\s*(.*)$/i);
+  if (m) return { big: m[1].replace(/[.,]/, tr('dec')) + tr('pct'), rest: m[2].trim() || defaut('sous_pourcent') };
+  return { big: '0' + tr('dec') + '1' + tr('pct'), rest: s };
+}
+function familleUnite(u) {
+  u = u.toLowerCase();
+  if (/^(h|hrs?|heures?|hours?|horas?)$/.test(u)) return 'h';
+  if (/^(min|mins|minutes?|minutos?)$/.test(u)) return 'min';
+  if (/^(j|d|jours?|days?|d[ií]as?)$/.test(u)) return 'j';
+  if (/^(s|sec|secs|secondes?|seconds?|segundos?)$/.test(u)) return 's';
+  if (/^(mois|months?|mes|meses)$/.test(u)) return 'mois';
+  if (/^(ans?|years?|yrs?|a[ñn]os?)$/.test(u)) return 'an';
+  return 'sem';
+}
+function session() {
+  const s = txt('session_la_plus_longue');
+  const m = s.match(/^\s*(\d+(?:[.,]\d+)?)\s*(heures?|hours?|horas?|hrs?|h|minutes?|minutos?|mins?|jours?|days?|d[ií]as?|j|d|secondes?|seconds?|segundos?|secs?|s|mois|months?|meses|mes|ans?|years?|yrs?|a[ñn]os?|semaines?|weeks?|semanas?|wks?)(?![a-zà-ÿ])\.?\s*(.*)$/i);
+  if (m) return { big: m[1].replace(/[.,]/, tr('dec')) + NB + tr('unites')[familleUnite(m[2])], rest: m[3].trim() || defaut('sous_session') };
+  return { big: '24' + NB + 'h', rest: s };
+}
+/* Nouvelles stats façon Spotify / YouTube */
+function top5() {
+  const coupe = v => String(v || '').split(/\s*[|\n;]\s*/).map(x => x.replace(/^\s*#?\d+\s*[.):\-]?\s+/, '').trim()).filter(Boolean);
+  let l = coupe(data.top_5); if (l.length === 1 && l[0].includes(',')) l = l[0].split(/\s*,\s*/).filter(Boolean);
+  const d = coupe(defaut('top_5'));
+  for (let i = l.length; i < 5; i++) l.push(d[i]);
+  return l.slice(0, 5).map(x => [...x].length > 34 ? [...x].slice(0, 33).join('') + '…' : x);
+}
+function heurePointe() {
+  const m = String(data.heure_de_pointe || defaut('heure_de_pointe')).match(/(\d{1,2})\s*(?:[:h.]\s*\d{0,2})?\s*(a\.?\s?m\.?|p\.?\s?m\.?)?/i);
+  if (!m) return 23; let h = +m[1];
+  if (m[2] && /p/i.test(m[2]) && h < 12) h += 12; if (m[2] && /a/i.test(m[2]) && h === 12) h = 0;
+  return h > 23 ? 23 : h;
+}
+function datePage() {
+  const s = txt('jour_intense');
+  let m = s.match(/^\D*?(\d{1,2})(?:er|st|nd|rd|th|º)?\s*(?:de\s+)?(.*)$/i);
+  if (m && m[2]) return { n: m[1], mois: m[2].replace(/\s*de\s*/i, ' ').trim().toUpperCase() };
+  m = s.match(/^(.*?)\s*(\d{1,2})(?:st|nd|rd|th)?\b/i);
+  if (m && m[1]) return { n: m[2], mois: m[1].replace(/,/g, '').trim().toUpperCase() };
+  return { n: '!', mois: s.toUpperCase() };
+}
+function dernierMot(s) { const w = s.split(' ').map(x => x.replace(/[.,!?;:«»"'()]/g, '')).filter(Boolean); return w[w.length - 1] || ''; }
+
+/* Logos officiels (tracés Simple Icons, CC0) */
+const LOGOS = {"Claude": {"c": "#D97757", "d": "m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"}, "ChatGPT": {"c": "#FFFFFF", "d": "M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"}, "Gemini": {"c": "url(#gem)", "d": "M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"}, "Le Chat": {"c": "#FA520F", "d": "M17.143 3.429v3.428h-3.429v3.429h-3.428V6.857H6.857V3.43H3.43v13.714H0v3.428h10.286v-3.428H6.857v-3.429h3.429v3.429h3.429v-3.429h3.428v3.429h-3.428v3.428H24v-3.428h-3.43V3.429z"}, "Perplexity": {"c": "#1FB8CD", "d": "M22.3977 7.0896h-2.3106V.0676l-7.5094 6.3542V.1577h-1.1554v6.1966L4.4904 0v7.0896H1.6023v10.3976h2.8882V24l6.932-6.3591v6.2005h1.1554v-6.0469l6.9318 6.1807v-6.4879h2.8882V7.0896zm-3.4657-4.531v4.531h-5.355l5.355-4.531zm-13.2862.0676 4.8691 4.4634H5.6458V2.6262zM2.7576 16.332V8.245h7.8476l-6.1149 6.1147v1.9723H2.7576zm2.8882 5.0404v-3.8852h.0001v-2.6488l5.7763-5.7764v7.0111l-5.7764 5.2993zm12.7086.0248-5.7766-5.1509V9.0618l5.7766 5.7766v6.5588zm2.8882-5.0652h-1.733v-1.9723L13.3948 8.245h7.8478v8.087z"}};
+
+/* Mascotte par IA : même animation, forme et couleurs de l'IA */
+const MISTRAL = ['#FFD800', '#FFAF00', '#FF8205', '#FA500F', '#E10500'];
+const STYLES = {
+  Claude: { k: 'sun', fill: C.claude, solid: C.claude },
+  ChatGPT: { k: 'knot', fill: '#10A37F', ray: '#0B7F62', solid: '#10A37F' },
+  Gemini: { k: 'sparkle', fill: 'gem', solid: '#7C83D6' },
+  'Le Chat': { k: 'cat', fill: '#FA520F', ray: '#FFAF00', solid: '#FA520F' },
+  Perplexity: { k: 'perp', fill: '#1FB8CD', ray: '#0E7F8F', solid: '#1FB8CD' },
+  Copilot: { k: 'knot', fill: '#2B88D8', ray: '#7E4FD6', solid: '#2B88D8' },
+  Grok: { k: 'perp', fill: '#2A2A2E', ray: '#FFFFFF', solid: '#2A2A2E' }
+};
+const STYLE_IA = { k: 'bot', fill: '#9B6BFF', ray: C.yellow, solid: '#9B6BFF' };
+function styleIA() { return STYLES[iaNom()] || STYLE_IA; }
+function remplissage(c, st, s) {
+  if (st.fill !== 'gem') return st.fill;
+  const g = c.createLinearGradient(-s * 1.6, -s * 1.6, s * 1.6, s * 1.6);
+  g.addColorStop(0, '#4796E3'); g.addColorStop(0.5, '#9177C7'); g.addColorStop(1, '#CA6673'); return g;
+}
+function corps(c, s, lt, o, st) {
+  const spin = lt * (o.spin ?? 0.5), f = remplissage(c, st, s);
+  c.lineJoin = 'round';
+  if (st.k === 'sun') {
+    const n = 12;
+    c.fillStyle = f; c.strokeStyle = f; c.lineWidth = s * 0.14;
+    for (let i = 0; i < n; i++) {
+      const a = spin + i * TAU / n; const len = s * ((i % 2 ? 1.32 : 1.6) + 0.1 * Math.sin(lt * 7 + i * 1.9));
+      const hw = (i % 2 ? 0.2 : 0.26);
+      c.beginPath();
+      c.moveTo(Math.cos(a - hw) * s * 0.85, Math.sin(a - hw) * s * 0.85);
+      c.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+      c.lineTo(Math.cos(a + hw) * s * 0.85, Math.sin(a + hw) * s * 0.85);
+      c.closePath(); c.fill(); c.stroke();
+    }
+  } else if (st.k === 'knot') {
+    c.fillStyle = st.ray;
+    for (let i = 0; i < 6; i++) {
+      const a = spin * 0.7 + i * TAU / 6, r = s * (0.62 + 0.07 * Math.sin(lt * 6 + i * 1.3));
+      c.save(); c.rotate(a); c.beginPath(); c.ellipse(r, 0, s * 0.72, s * 0.4, 0.5, 0, TAU); c.fill(); c.restore();
+    }
+  } else if (st.k === 'sparkle') {
+    const R = s * (2.3 + 0.14 * Math.sin(lt * 5));
+    c.save(); c.rotate(Math.sin(lt * 1.6) * 0.25 + spin * 0.15); c.fillStyle = f;
+    c.beginPath(); c.moveTo(0, -R);
+    for (let k = 1; k <= 4; k++) { const a = -Math.PI / 2 + k * TAU / 4; c.quadraticCurveTo(0, 0, Math.cos(a) * R, Math.sin(a) * R); }
+    c.fill(); c.restore();
+    for (let k = 0; k < 3; k++) {
+      const a = lt * 1.4 + k * TAU / 3, d = s * 1.55, tw = 0.5 + 0.5 * Math.sin(lt * 7 + k * 2);
+      c.save(); c.translate(Math.cos(a) * d, Math.sin(a) * d); c.scale(tw, tw); c.fillStyle = '#fff';
+      c.beginPath(); const r = s * 0.22; c.moveTo(0, -r);
+      for (let q = 1; q <= 4; q++) { const b = -Math.PI / 2 + q * TAU / 4; c.quadraticCurveTo(0, 0, Math.cos(b) * r, Math.sin(b) * r); }
+      c.fill(); c.restore();
+    }
+  } else if (st.k === 'cat') {
+    for (let i = 0; i < 10; i++) {
+      const a = spin + i * TAU / 10, d = s * (1.32 + 0.1 * Math.sin(lt * 6 + i)), q = s * 0.24;
+      c.save(); c.translate(Math.cos(a) * d, Math.sin(a) * d); c.rotate(Math.round(a / (Math.PI / 2)) * Math.PI / 2);
+      c.fillStyle = MISTRAL[i % 5]; c.fillRect(-q / 2, -q / 2, q, q); c.restore();
+    }
+    c.fillStyle = f; c.strokeStyle = f; c.lineWidth = s * 0.1;
+    for (const sd of [-1, 1]) {
+      const wig = Math.sin(lt * 9 + sd) * 0.08;
+      c.save(); c.rotate(sd * (0.62 + wig)); c.beginPath(); c.moveTo(-s * 0.32, -s * 0.8); c.lineTo(0, -s * 1.42); c.lineTo(s * 0.32, -s * 0.8); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#FFAF00'; c.beginPath(); c.moveTo(-s * 0.16, -s * 0.86); c.lineTo(0, -s * 1.2); c.lineTo(s * 0.16, -s * 0.86); c.closePath(); c.fill(); c.fillStyle = f; c.restore();
+    }
+  } else if (st.k === 'perp') {
+    c.strokeStyle = st.ray; c.lineCap = 'round'; c.lineWidth = s * 0.13;
+    for (let i = 0; i < 8; i++) {
+      const a = spin + i * TAU / 8, len = s * (1.5 + 0.12 * Math.sin(lt * 8 + i * 2));
+      c.beginPath(); c.moveTo(Math.cos(a) * s * 0.8, Math.sin(a) * s * 0.8); c.lineTo(Math.cos(a) * len, Math.sin(a) * len); c.stroke();
+      c.save(); c.translate(Math.cos(a) * len, Math.sin(a) * len); c.rotate(a + Math.PI / 4); c.fillStyle = st.ray; c.fillRect(-s * 0.1, -s * 0.1, s * 0.2, s * 0.2); c.restore();
+    }
+  } else {
+    c.strokeStyle = st.fill; c.lineWidth = s * 0.1; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(0, -s * 0.9); c.quadraticCurveTo(Math.sin(lt * 4) * s * 0.3, -s * 1.3, 0, -s * 1.5); c.stroke();
+    c.fillStyle = st.ray; c.beginPath(); c.arc(0, -s * 1.55, s * (0.17 + 0.04 * Math.sin(lt * 10)), 0, TAU); c.fill();
+    for (let i = 0; i < 6; i++) { const a = spin * 1.5 + i * TAU / 6, d = s * 1.45; c.fillStyle = i % 2 ? '#fff' : st.ray; c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d * 0.75 + s * 0.1, s * 0.11, 0, TAU); c.fill(); }
+  }
+  c.fillStyle = 'rgba(0,0,0,0.18)'; c.beginPath(); c.arc(s * 0.06, s * 0.08, s, 0, TAU); c.fill();
+  c.fillStyle = f; c.beginPath(); c.arc(0, 0, s, 0, TAU); c.fill();
+  if (st.k === 'cat') {
+    c.strokeStyle = 'rgba(42,22,14,.55)'; c.lineWidth = s * 0.045; c.lineCap = 'round';
+    for (const sd of [-1, 1]) for (const dy of [-0.06, 0.08]) { c.beginPath(); c.moveTo(sd * s * 0.62, s * (0.3 + dy)); c.lineTo(sd * s * 1.2, s * (0.24 + dy * 2)); c.stroke(); }
+  }
+}
+/* Petit badge avec le logo officiel de l'IA */
+const _p2d = {};
+function logoBadge(c, x, y, r, lt, at) {
+  const n = iaNom(), L = LOGOS[n]; if (!L) return;
+  const pin = easeOutBack(prog(lt, at, 0.5), 2.2); if (pin <= 0) return;
+  const p = _p2d[n] || (_p2d[n] = new Path2D(L.d));
+  c.save(); c.translate(x, y); c.rotate(Math.sin(lt * 3) * 0.08); c.scale(pin, pin);
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.arc(4, 5, r, 0, TAU); c.fill();
+  c.fillStyle = '#0B0B0D'; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = r * 0.1; c.stroke();
+  const k = r * 1.15 / 24; c.translate(-12 * k, -12 * k); c.scale(k, k);
+  c.fillStyle = L.c.startsWith('url') ? remplissage(c, { fill: 'gem' }, 8) : L.c; c.fill(p);
+  c.restore();
+}
+
+/* ---------- Les slides ---------- */
+const SLIDES = [
+  { dur: 3.0, trans: 'circle', accent: C.yellow, draw(c, lt) {
+    bg(c, lt, 1, { bg: C.violet, blobs: [C.pink, C.blue, C.orange, C.pink], shapes: [C.yellow, C.green, C.pink, '#fff'], n: 10 });
+    confettiRain(c, lt, 11, 26);
+    confettiBurst(c, lt, 0.12, 12, 360, 330, 90, 1300);
+    mascot(c, 360, 320, 92, lt, 'happy', { pop: 0.02, spin: 0.9 });
+    logoBadge(c, 492, 196, 44, lt, 0.5);
+    const t1 = tr('ton') + ' ' + (iaNom() || tr('ia'));
+    kText(c, t1, { x: 360, y: 585, size: fit(c, t1, 620, 92), color: '#fff', lt, delay: 0.22, stagger: 0.04, anim: 'pop', shadow: 'rgba(0,0,0,.3)' });
+    kText(c, 'Wrapped', { x: 360, y: 712, size: fit(c, 'Wrapped', 620, 160), color: C.yellow, lt, delay: 0.4, stagger: 0.05, anim: 'spin', shadow: C.black });
+    kText(c, '2026', { x: 360, y: 865, size: 190, color: C.green, lt, delay: 0.6, stagger: 0.07, anim: 'drop', shadow: C.black });
+    kBlock(c, tr('intro'), { y: 1045, size: 46, color: '#fff', lt, delay: 1.05, stagger: 0.012, anim: 'rise', maxW: 600, weight: 800 });
+  } },
+  { dur: 3.2, trans: 'diag', accent: C.pink, draw(c, lt) {
+    bg(c, lt, 2, { bg: C.green, blobs: [C.yellow, '#0FA84A', C.blue], shapes: [C.black, C.pink, C.yellow], n: 8, blobAlpha: 0.7 });
+    const mot = txt('mot_le_plus_utilise');
+    textPattern(c, lt, mot, C.black, 0.1, 78, -0.14, 160);
+    label(c, tr('mot'), lt, 300, C.black, 48);
+    kText(c, mot, { x: 360, y: 535, size: fit(c, mot, 620, 170), color: C.black, lt, delay: 0.25, stagger: 0.05, anim: 'drop', shadow: C.pink });
+    counter(c, lt, 0.6, 0.9, num('mot_nb'), { x: 360, y: 790, size: 160, color: '#fff', shadow: C.black });
+    kText(c, tr('fois'), { x: 360, y: 915, size: 76, color: C.black, lt, delay: 0.95, stagger: 0.05, anim: 'pop' });
+    mascot(c, 575, 1110, 62, lt, 'sweat', { pop: 0.35, seed: 2 });
+  } },
+  { dur: 3.2, trans: 'zoom', accent: C.red, draw(c, lt) {
+    bg(c, lt * (1 + lt), 3, { bg: C.black, blobs: [C.red, C.orange, C.red], shapes: [C.red, '#fff'], n: 6, blobAlpha: 0.6 });
+    speedLines(c, lt);
+    c.save(); const z = 1 + 0.07 * lt * lt; c.translate(360, 640); c.scale(z, z); c.translate(-360, -640);
+    label(c, tr('ordre'), lt, 290, '#fff', 50);
+    kBlock(c, txt('top_ordre').toUpperCase(), { cy: 600, size: 200, color: C.red, lt, delay: 0.2, stagger: 0.04, anim: 'pop', shadow: '#fff', maxW: 560, lh: 0.95, maxH: 440, jitter: Math.min(26, 4 + lt * 10) });
+    c.restore();
+    mascot(c, 360, 1050, 72, lt, 'shake', { pop: 0.3, shake: 1 + lt, sweat: true, spin: 2 + lt * 5 });
+  } },
+  { dur: 3.2, trans: 'glitch', accent: C.yellow, draw(c, lt) {
+    bg(c, lt, 4, { bg: C.pink, blobs: [C.violet, C.orange, '#FF9BE9'], shapes: [C.black, C.yellow, '#fff'], n: 8 });
+    label(c, tr('phrase'), lt, 270, C.black, 50);
+    const br = easeOutBack(prog(lt, 0.78, 0.25), 2) * (1 - easeInOutCubic(prog(lt, 1.28, 0.3)));
+    if (br > 0.01) {
+      const r = rng(4); c.save(); c.translate(360, 590);
+      for (let k = 0; k < 14; k++) { const a = r() * TAU, d = 120 + r() * 260, s = 10 + r() * 22; c.save(); c.rotate(a); c.translate(d * br, 0); c.rotate(lt * 8 + k); c.fillStyle = k % 2 ? C.black : '#fff'; c.beginPath(); c.moveTo(0, -s); c.lineTo(s, s); c.lineTo(-s, s * 0.6); c.closePath(); c.fill(); c.restore(); }
+      c.restore();
+    }
+    kBlock(c, txt('phrase_numero_1'), { cy: 590, size: 132, color: '#fff', lt, delay: 0.2, stagger: 0.035, anim: 'pop', shadow: C.black, maxW: 620, lh: 1.0, maxH: 440, split: br, jitter: br * 8 });
+    kBlock(c, defaut('sous_phrase'), { y: 875, size: 48, color: C.black, lt, delay: 1.25, stagger: 0.02, anim: 'rise', weight: 800 });
+    mascot(c, 360, 1080, 64, lt, 'eyeroll', { pop: 0.4 });
+  } },
+  { dur: 3.2, trans: 'stripes', accent: C.green, draw(c, lt) {
+    bg(c, lt, 5, { bg: C.black, blobs: [C.blue, C.violet, '#1B2BCC'], shapes: [C.blue, C.green, '#ffffff'], n: 7, blobAlpha: 0.55, shapeAlpha: 0.45 });
+    label(c, tr('autoriserQ'), lt, 170, '#fff', 40, 0.05);
+    const pin = easeOutBack(prog(lt, 0.15, 0.5), 1.8);
+    const u = Math.max(0, lt - 0.5); const ph = u * 3 + u * u * 11;
+    const clicks = Math.floor(ph), fr = ph - clicks, press = ph > 0 ? Math.pow(1 - fr, 4) : 0;
+    if (pin > 0) {
+      c.save(); c.translate(360, 600); c.scale(pin, pin); c.rotate(Math.sin(lt * 3) * 0.02 + (hash(clicks) - 0.5) * 0.05 * press);
+      c.fillStyle = 'rgba(0,0,0,.4)'; rrect(c, -242, -140, 500, 300, 28); c.fill();
+      c.fillStyle = '#17171F'; rrect(c, -250, -150, 500, 300, 28); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 3; c.stroke();
+      c.fillStyle = styleIA().solid; c.beginPath(); c.arc(-205, -105, 16, 0, TAU); c.fill();
+      const r = rng(55);
+      for (let k = 0; k < 4; k++) { const w0 = 160 + r() * 200; const w = (k ? w0 + 40 : w0 * 0.7) * (0.92 + 0.08 * Math.sin(lt * 5 + k)); c.fillStyle = `rgba(255,255,255,${k ? 0.16 : 0.32})`; rrect(c, k ? -205 : -175, -116 + k * 34 + (k ? 10 : 0), w, 14, 7); c.fill(); }
+      c.save(); c.translate(0, 88); const bs = 1 - 0.08 * press; c.scale(bs, bs);
+      for (let k = 0; k < 3; k++) { const age = (fr + k) / 3; if (ph < k + 1) continue; c.strokeStyle = hexA(C.blue, 0.7 * (1 - age)); c.lineWidth = 10 * (1 - age); rrect(c, -190 - age * 70, -40 - age * 40, 380 + age * 140, 80 + age * 80, 40 + age * 40); c.stroke(); }
+      c.fillStyle = C.blue; rrect(c, -190, -40, 380, 80, 40); c.fill();
+      c.fillStyle = `rgba(255,255,255,${0.25 * press})`; rrect(c, -190, -40, 380, 80, 40); c.fill();
+      setFont(c, 36); c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(tr('autoriserBtn'), 0, 2);
+      c.restore(); c.restore();
+      setFont(c, 34); c.textAlign = 'center';
+      for (let k = 0; k < 4; k++) { const idx = clicks - k; if (idx < 1) continue; const age = (k + fr) / 4; c.globalAlpha = 1 - age; c.fillStyle = k % 2 ? C.green : C.yellow; c.fillText('+1', 470 + hash(idx) * 90, 660 - age * 150); }
+      c.globalAlpha = 1;
+      const cx = 420 + Math.sin(lt * 9) * 14, cy = 700 + press * 8 + Math.cos(lt * 7) * 6;
+      c.save(); c.translate(cx, cy); c.scale(1.7 * (1 - 0.1 * press), 1.7 * (1 - 0.1 * press)); c.rotate(-0.15);
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 30); c.lineTo(8, 23); c.lineTo(14, 36); c.lineTo(19, 33); c.lineTo(13, 21); c.lineTo(23, 21); c.closePath();
+      c.fillStyle = '#fff'; c.fill(); c.strokeStyle = C.black; c.lineWidth = 2.4; c.lineJoin = 'round'; c.stroke(); c.restore();
+    }
+    counter(c, lt, 0.5, 1.1, num('autoriser_sans_lire_nb'), { x: 360, y: 900, size: 132, color: C.green, curve: p => easeOutBack(p * p, 1.0) });
+    kBlock(c, defaut('sous_autoriser'), { y: 1040, size: 34, color: C.yellow, lt, delay: 1.2, stagger: 0.01, anim: 'rise', weight: 800, maxW: 600 });
+    mascot(c, 360, 1178, 46, lt, 'wow', { pop: 0.6, shake: 0.6 });
+  } },
+  { dur: 3.2, trans: 'circle', accent: C.yellow, draw(c, lt) {
+    bg(c, lt, 6, { bg: C.orange, blobs: [C.red, C.yellow, '#FF9A6B'], shapes: [C.black, C.yellow, '#fff'], n: 8 });
+    c.fillStyle = hexA(C.red, 0.28 * Math.pow(Math.abs(Math.sin(lt * 7)), 3)); c.fillRect(0, 0, W, H);
+    label(c, tr('genre'), lt, 270, C.black, 50);
+    kBlock(c, txt('genre_annee'), { cy: 510, size: 124, color: '#fff', lt, delay: 0.2, stagger: 0.035, anim: 'spin', shadow: C.black, maxW: 620, lh: 1.0, maxH: 300 });
+    mascot(c, 360, 745, 56, lt, 'shake', { pop: 0.4, shake: 0.8, sweat: true, tilt: Math.sin(lt * 8) * 0.25 });
+    eqBars(c, lt);
+  } },
+  { dur: 3.2, trans: 'diag', accent: C.pink, draw(c, lt) {
+    bg(c, lt, 7, { bg: C.yellow, blobs: [C.orange, '#FFFFFF', C.green], shapes: [C.pink, C.blue, C.violet], n: 6, blobAlpha: 0.6 });
+    qmarks(c, lt);
+    label(c, tr('humeur'), lt, 260, C.black, 52);
+    kBlock(c, txt('humeur'), { cy: 560, size: 98, color: C.black, lt, delay: 0.2, stagger: 0.03, anim: 'drop', shadow: C.pink, maxW: 620, lh: 1.02, maxH: 480 });
+    mascot(c, 360, 1030, 66, lt, 'eyeroll', { pop: 0.45 });
+  } },
+  { dur: 3.2, trans: 'glitch', accent: C.blue, draw(c, lt) {
+    bg(c, lt, 14, { bg: '#0E1240', blobs: [C.blue, C.violet, C.pink], shapes: [C.yellow, '#fff'], n: 5, blobAlpha: 0.55, shapeAlpha: 0.35 });
+    stars(c, lt);
+    label(c, tr('pointe'), lt, 215, '#fff', 50);
+    const h = heurePointe(), hs = tr('heure')(h);
+    kText(c, hs, { x: 360, y: 400, size: fit(c, hs, 600, 180), color: C.yellow, lt, delay: 0.2, stagger: 0.07, anim: 'pop', shadow: C.pink });
+    const x0 = 60, bw = 600 / 24, base = 850;
+    for (let k = 0; k < 24; k++) {
+      const d0 = Math.abs(k - h), d = Math.min(d0, 24 - d0);
+      const v = 0.1 + 0.9 * Math.exp(-d * d / 7) + 0.1 * hash(k + 3);
+      const g = easeOutBack(prog(lt, 0.4 + k * 0.025, 0.5), 1.6); if (g <= 0) continue;
+      const hh = 300 * Math.min(1, v) * g * (1 + 0.04 * Math.sin(lt * 6 + k));
+      c.fillStyle = k === h ? C.pink : 'rgba(255,255,255,.3)';
+      rrect(c, x0 + k * bw + 3, base - hh, bw - 6, hh, 6); c.fill();
+      if (k === h) { c.fillStyle = C.yellow; c.beginPath(); const ty = base - hh - 18 + Math.sin(lt * 8) * 5; c.moveTo(x0 + k * bw + bw / 2, ty + 12); c.lineTo(x0 + k * bw + bw / 2 - 11, ty - 6); c.lineTo(x0 + k * bw + bw / 2 + 11, ty - 6); c.closePath(); c.fill(); }
+    }
+    c.globalAlpha = clamp((lt - 0.5) * 3); setFont(c, 24, 800); c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.6)';
+    [0, 6, 12, 18].forEach(k => c.fillText(tr('heure')(k), x0 + k * bw + bw / 2, base + 30)); c.globalAlpha = 1; c.textAlign = 'left';
+    kBlock(c, txt('comparaison'), { y: 975, size: 44, color: '#fff', lt, delay: 1.0, stagger: 0.012, anim: 'rise', maxW: 600, weight: 800, lh: 1.15, maxH: 140, hl: { word: motFort(txt('comparaison')), color: C.green } });
+    mascot(c, 360, 1160, 46, lt, 'tired', { pop: 0.5 });
+  } },
+  { dur: 3.2, trans: 'stripes', accent: C.yellow, draw(c, lt) {
+    bg(c, lt, 15, { bg: C.red, blobs: [C.orange, C.pink, '#B80024'], shapes: [C.yellow, '#fff', C.black], n: 8 });
+    label(c, tr('jour'), lt, 190, '#fff', 50);
+    const p = easeOutBack(prog(lt, 0.15, 0.55), 1.8);
+    if (p > 0) {
+      const dp = datePage();
+      c.save(); c.translate(360, 470); c.rotate(-0.06 + Math.sin(lt * 6) * 0.04 * (1 - prog(lt, 0.3, 1.4))); c.scale(p, p);
+      c.fillStyle = 'rgba(0,0,0,.35)'; rrect(c, -188, -156, 400, 340, 34); c.fill();
+      c.fillStyle = '#fff'; rrect(c, -200, -170, 400, 340, 34); c.fill();
+      c.save(); rrect(c, -200, -170, 400, 340, 34); c.clip(); c.fillStyle = C.black; c.fillRect(-200, -170, 400, 92); c.restore();
+      c.fillStyle = C.yellow; [-110, 110].forEach(x => { c.beginPath(); c.arc(x, -170, 15, 0, TAU); c.fill(); });
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      setFont(c, fit(c, dp.mois, 340, 50)); c.fillStyle = '#fff'; c.fillText(dp.mois, 0, -122);
+      setFont(c, fit(c, dp.n, 340, 190)); c.fillStyle = C.red; c.fillText(dp.n, 0, 50);
+      c.restore();
+    }
+    counter(c, lt, 0.6, 0.9, num('jour_intense_nb'), { x: 360, y: 790, size: 140, color: C.yellow, shadow: C.black });
+    kText(c, tr('messages'), { x: 360, y: 895, size: 60, color: '#fff', lt, delay: 0.9, stagger: 0.03, anim: 'pop' });
+    kBlock(c, tr('aPropos')(txt('jour_intense_sujet')), { y: 1010, size: 44, color: C.black, lt, delay: 1.1, stagger: 0.012, anim: 'rise', weight: 800, maxW: 600, lh: 1.15, maxH: 130 });
+    mascot(c, 360, 1170, 46, lt, 'sweat', { pop: 0.6, shake: 0.5 });
+  } },
+  { dur: 3.2, trans: 'zoom', accent: C.yellow, draw(c, lt) {
+    bg(c, lt, 8, { bg: C.blue, blobs: [C.violet, '#7F8BFF', C.pink], shapes: [C.yellow, '#fff', C.green], n: 8 });
+    hazardTape(c, lt, 1190, -0.06);
+    label(c, tr('perso'), lt, 210, '#fff', 50);
+    badge(c, lt, 360, 465);
+    kBlock(c, txt('personnalite'), { cy: 790, size: 104, color: C.yellow, lt, delay: 0.4, stagger: 0.03, anim: 'pop', shadow: C.black, maxW: 620, lh: 1.0, maxH: 260 });
+    kBlock(c, txt('personnalite_desc'), { y: 980, size: 42, color: '#fff', lt, delay: 1.0, stagger: 0.01, anim: 'rise', weight: 800, maxW: 600, lh: 1.2, maxH: 160 });
+  } },
+  { dur: 3.2, trans: 'circle', accent: C.pink, draw(c, lt) {
+    bg(c, lt, 16, { bg: C.yellow, blobs: [C.orange, '#FFFFFF', C.green], shapes: [C.black, C.pink, C.blue], n: 7, blobAlpha: 0.55 });
+    textPattern(c, lt, String(Math.round(num('age_ia'))), C.black, 0.07, 120, -0.1, 140);
+    label(c, tr('ageQ'), lt, 250, C.black, 48);
+    counter(c, lt, 0.3, 1.0, num('age_ia'), { x: 360, y: 545, size: 300, color: C.pink, shadow: C.black });
+    kText(c, tr('ans'), { x: 360, y: 745, size: fit(c, tr('ans'), 600, 84), color: C.black, lt, delay: 0.9, stagger: 0.04, anim: 'pop' });
+    kBlock(c, txt('age_ia_pourquoi'), { y: 885, size: 48, color: C.black, lt, delay: 1.1, stagger: 0.012, anim: 'rise', weight: 800, maxW: 600, lh: 1.15, maxH: 160 });
+    mascot(c, 360, 1130, 62, lt, 'tired', { pop: 0.4 });
+  } },
+  { dur: 3.2, trans: 'stripes', accent: C.violet, draw(c, lt) {
+    bg(c, lt, 9, { bg: C.black, blobs: [C.violet, C.blue, '#3A137A'], shapes: [C.yellow, '#fff'], n: 5, blobAlpha: 0.65, shapeAlpha: 0.3 });
+    stars(c, lt);
+    const mg = c.createRadialGradient(555, 250, 20, 555, 250, 200); mg.addColorStop(0, hexA(C.yellow, 0.35)); mg.addColorStop(1, hexA(C.yellow, 0));
+    c.fillStyle = mg; c.fillRect(300, 0, 420, 480);
+    crescent(c, 555, 250 + Math.sin(lt * 2) * 10, 92 * easeOutBack(prog(lt, 0.05, 0.6), 2), Math.sin(lt * 1.5) * 0.25 - 0.3, C.yellow);
+    alarmClock(c, lt, 170, 270, 86);
+    const pc = pourcent();
+    kText(c, tr('top'), { x: 360, y: 470, size: fit(c, tr('top'), 620, 58), color: '#fff', lt, delay: 0.15, stagger: 0.02, anim: 'rise' });
+    kText(c, pc.big, { x: 360, y: 640, size: fit(c, pc.big, 600, 210), color: C.yellow, lt, delay: 0.35, stagger: 0.07, anim: 'pop', shadow: C.pink });
+    kBlock(c, pc.rest, { y: 820, size: 52, color: '#fff', lt, delay: 0.8, stagger: 0.014, anim: 'rise', maxW: 620, lh: 1.15, maxH: 190, hl: { word: motFort(pc.rest), color: C.pink, jitter: 6 } });
+    mascot(c, 360, 1110, 62, lt, 'tired', { pop: 0.5, sweat: true });
+  } },
+  { dur: 3.2, trans: 'diag', accent: C.green, draw(c, lt) {
+    bg(c, lt, 10, { bg: C.black, blobs: [C.pink, C.green, C.blue], shapes: [C.yellow, C.pink, C.green, C.orange], n: 6, blobAlpha: 0.5, shapeAlpha: 0.6 });
+    swatchRow(c, lt, 195, 1, 0);
+    label(c, tr('session'), lt, 390, '#fff', 42);
+    const se = session();
+    kText(c, se.big, { x: 360, y: 565, size: fit(c, se.big, 620, 220), color: hsl(lt * 300, 95, 60), lt, delay: 0.25, stagger: 0.1, anim: 'spin', shadow: '#fff' });
+    kBlock(c, se.rest, { y: 720, size: 66, color: '#fff', lt, delay: 0.55, stagger: 0.025, anim: 'pop', maxW: 620, lh: 1.08, maxH: 150, hl: { word: dernierMot(se.rest), color: i => hsl(lt * 420 + i * 35, 95, 62) } });
+    mascot(c, 360, 915, 54, lt, 'dizzy', { pop: 0.6, spin: 3 });
+    swatchRow(c, lt, 1120, -1, 180);
+  } },
+  { dur: 3.2, trans: 'glitch', accent: C.pink, draw(c, lt) {
+    bg(c, lt, 11, { bg: '#1C22A8', blobs: [C.blue, C.pink, C.violet], shapes: [C.yellow, C.pink, '#fff'], n: 9, dir: -3.5 });
+    label(c, tr('revirement'), lt, 245, '#fff', 46);
+    const t = txt('plus_gros_revirement');
+    const o = { cy: 610, size: 102, lt, delay: 0.2, stagger: 0.03, anim: 'slide', from: 1, reverse: true, maxW: 620, lh: 1.0, maxH: 500 };
+    const ab = 6 + 4 * Math.sin(lt * 20);
+    kBlock(c, t, { ...o, color: 'rgba(255,0,51,.85)', ox: -ab });
+    kBlock(c, t, { ...o, color: 'rgba(0,229,255,.85)', ox: ab });
+    kBlock(c, t, { ...o, color: '#fff' });
+    mascot(c, 360, 1010, 66, lt, 'eyeroll', { pop: 0.3, spin: -4 });
+    vhs(c, lt);
+  } },
+  { dur: 3.6, trans: 'diag', accent: C.green, draw(c, lt) {
+    bg(c, lt, 17, { bg: C.violet, blobs: [C.pink, C.blue, '#A66BFF'], shapes: [C.yellow, C.green, '#fff'], n: 7 });
+    label(c, tr('phases'), lt, 175, '#fff', 52);
+    const cols = [C.yellow, C.pink, C.green];
+    for (let k = 0; k < 3; k++) {
+      const y = 390 + k * 265, a = 0.3 + k * 0.6, p = easeOutBack(prog(lt, a, 0.5), 1.5);
+      if (p <= 0) continue;
+      const dir = k % 2 ? 1 : -1, txtP = txt('phase_' + (k + 1));
+      c.save(); c.translate(360 + dir * (1 - clamp(p)) * 760, y); c.rotate(dir * 0.025 + Math.sin(lt * 3 + k) * 0.012);
+      c.fillStyle = 'rgba(0,0,0,.35)'; rrect(c, -280, -90, 580, 200, 30); c.fill();
+      c.fillStyle = cols[k]; rrect(c, -290, -100, 580, 200, 30); c.fill();
+      c.textAlign = 'left'; c.textBaseline = 'middle';
+      setFont(c, 28, 900); c.fillStyle = 'rgba(0,0,0,.55)'; c.fillText(tr('moments')[k], -250, -58);
+      let fs = 64; setFont(c, fs); let L = wrap(c, txtP, 510);
+      while ((L.length > 2 || Math.max(...L.map(l => c.measureText(l).width)) > 510) && fs > 26) { fs -= 3; setFont(c, fs); L = wrap(c, txtP, 510); }
+      c.fillStyle = C.black; L.forEach((ln, i) => c.fillText(ln, -250, 18 + (i - (L.length - 1) / 2) * fs * 1.05));
+      c.restore();
+      if (k < 2 && lt > a + 0.35) { c.save(); c.translate(360, y + 133 + Math.sin(lt * 7) * 5); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-22, -12); c.lineTo(22, -12); c.lineTo(0, 14); c.closePath(); c.fill(); c.restore(); }
+    }
+    mascot(c, 600, 1185, 44, lt, 'dizzy', { pop: 1.6, spin: 1 });
+  } },
+  { dur: 3.2, trans: 'circle', accent: C.green, draw(c, lt) {
+    bg(c, lt, 12, { bg: C.violet, blobs: [C.pink, C.blue, '#A66BFF'], shapes: [C.green, C.yellow, '#fff'], n: 7 });
+    textPattern(c, lt, tr('raison'), '#fff', 0.07, 56, 0.12, 120);
+    label(c, tr('aDit')(iaSujet()), lt, 195, '#fff', 50);
+    counter(c, lt, 0.4, 0.8, num('vous_avez_raison_nb'), { x: 360, y: 485, size: 170, color: C.green, shadow: C.black });
+    kText(c, tr('fois'), { x: 360, y: 610, size: 74, color: '#fff', lt, delay: 0.8, anim: 'pop' });
+    kBlock(c, defaut('sous_raison'), { y: 770, size: 56, color: C.yellow, lt, delay: 1.0, stagger: 0.014, anim: 'rise', maxW: 600, lh: 1.12 });
+    mascot(c, 360, 1070, 84, lt, 'nod', { pop: 0.25 });
+  } },
+  { dur: 4.4, trans: 'zoom', accent: C.yellow, draw(c, lt) {
+    bg(c, lt, 18, { bg: C.black, blobs: [C.green, C.blue, C.violet], shapes: [C.green, C.yellow, '#fff'], n: 6, blobAlpha: 0.5, shapeAlpha: 0.4 });
+    label(c, tr('top5'), lt, 165, '#fff', 54);
+    const L = top5(), cols = [C.yellow, C.pink, C.green, C.blue, C.orange];
+    for (let r = 5; r >= 1; r--) {
+      const y = 330 + (r - 1) * 160, a = 0.35 + (5 - r) * 0.42, p = easeOutBack(prog(lt, a, 0.45), 1.7);
+      if (p <= 0) continue;
+      const un = r === 1, sc = un ? 1 + 0.04 * Math.sin(lt * 6) : 1;
+      c.save(); c.translate(360 + (1 - clamp(p)) * 520, y); c.scale(sc, sc);
+      c.fillStyle = un ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.08)'; rrect(c, -310, -66, 620, 132, 30); c.fill();
+      if (un) { c.strokeStyle = C.yellow; c.lineWidth = 5; c.stroke(); }
+      c.fillStyle = cols[r - 1]; c.beginPath(); c.arc(-245, 0, 48, 0, TAU); c.fill();
+      c.textAlign = 'center'; c.textBaseline = 'middle'; setFont(c, 58); c.fillStyle = C.black; c.fillText(String(r), -245, 3);
+      c.textAlign = 'left'; setFont(c, fit(c, L[r - 1], 470, un ? 60 : 48)); c.fillStyle = un ? C.yellow : '#fff'; c.fillText(L[r - 1], -175, 3);
+      c.restore();
+    }
+    confettiBurst(c, lt, 2.1, 181, 360, 330, 120, 1400);
+    mascot(c, 360, 1170, 50, lt, 'happy', { pop: 2.2, spin: 1 });
+  } },
+  { dur: 5.6, trans: 'stripes', accent: C.red, draw(c, lt) {
+    bg(c, lt, 13, { bg: C.black, blobs: [C.red, C.pink, C.violet, C.orange], shapes: [C.red, C.yellow, C.green, C.pink], n: 9, blobAlpha: 0.55, shapeAlpha: 0.7 });
+    confettiRain(c, lt, 131, 18);
+    const zp = easeInCubic(prog(lt, 3.85, 1.0));
+    c.save(); c.translate(360, 640); c.scale(1 + zp * 0.4, 1 + zp * 0.4); c.globalAlpha = 1 - zp * 0.7; c.translate(-360, -640);
+    const ecoute = tr('ecoute')(iaSujet());
+    kText(c, ecoute, { x: 360, y: 195, size: fit(c, ecoute, 620, 58), color: '#fff', lt, delay: 0.1, stagger: 0.02, anim: 'rise' });
+    counter(c, lt, 0.25, 0.9, num('heures_ensemble'), { x: 360, y: 330, size: 150, color: C.green, shadow: C.red });
+    kText(c, tr('heures'), { x: 360, y: 445, size: fit(c, tr('heures'), 620, 66), color: '#fff', lt, delay: 0.55, stagger: 0.03, anim: 'pop' });
+    kText(c, tr('annee'), { x: 360, y: 525, size: 56, color: '#fff', lt, delay: 0.7, stagger: 0.02, anim: 'rise' });
+    kBlock(c, tr('jamaisNon')(!!iaNom()), { y: 640, size: 42, color: C.yellow, lt, delay: 1.0, stagger: 0.012, anim: 'rise', maxW: 600, weight: 800 });
+    kBlock(c, txt('mot_de_fin'), { cy: 885, size: 62, color: C.pink, lt, delay: 1.65, stagger: 0.012, anim: 'pop', maxW: 620, lh: 1.08, maxH: 230, shadow: '#000' });
+    const ps = txt('pseudo');
+    const hp = easeOutBack(prog(lt, 2.1, 0.5), 2);
+    if (ps && hp > 0) {
+      c.save(); c.translate(360, 1200); c.scale(hp, hp); c.rotate(Math.sin(lt * 4) * 0.03);
+      const fs = fit(c, ps, 560, 40); setFont(c, fs, 900); const tw = c.measureText(ps).width;
+      c.fillStyle = '#fff'; rrect(c, -tw / 2 - 28, -34, tw + 56, 68, 34); c.fill();
+      c.fillStyle = C.black; c.textAlign = 'center'; c.fillText(ps, 0, 2); c.restore();
+    }
+    c.restore();
+    mascot(c, 360, 1080, 50, lt, 'happy', { pop: 0.4, spin: 1.5 + zp * 6 });
+    confettiBurst(c, lt, 3.75, 77, 360, 640, 190, 1750);
+    const fp = prog(lt, 3.75, 0.7);
+    if (fp > 0 && fp < 1) { c.save(); c.strokeStyle = '#fff'; c.globalAlpha = 1 - fp; c.lineWidth = 40 * (1 - fp); c.beginPath(); c.arc(360, 640, easeOutCubic(fp) * 900, 0, TAU); c.stroke(); c.restore(); }
+    /* signature discrète */
+    c.save(); c.globalAlpha = 0.7 * clamp(lt / 0.6) * (1 - zp * 0.8); setFont(c, 21, 800); c.textAlign = 'center'; c.fillStyle = '#fff';
+    c.fillText(tr('signature'), 360, 1258); c.restore();
+  } }
+];
+
+const N = SLIDES.length;
+const TR = 0.5;        // transition (s réelles)
+const SLOW = 1.25;     // ralenti : les animations internes tournent 1,25x moins vite
+const STARTS = []; let TOTAL = 0;
+SLIDES.forEach(s => { STARTS.push(TOTAL); TOTAL += s.dur; });
+TOTAL = Math.round(TOTAL * 1000) / 1000;
+
+/* ---------- Transitions ---------- */
+const bufA = document.createElement('canvas'), bufB = document.createElement('canvas');
+bufA.width = bufB.width = W; bufA.height = bufB.height = H;
+const ctxA = bufA.getContext('2d'), ctxB = bufB.getContext('2d');
+
+function renderSlide(c, i, lt) {
+  c.save(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  c.textBaseline = 'middle'; c.textAlign = 'left';
+  SLIDES[i].draw(c, lt / SLOW);
+  c.restore();
+}
+function composite(c, A, B, p, type, accent) {
+  const e = easeInOutCubic(p);
+  c.save();
+  if (type === 'circle') {
+    c.drawImage(A, 0, 0);
+    const R = e * Math.hypot(W, H) * 0.56;
+    c.beginPath(); c.arc(360, 640, R, 0, TAU); c.save(); c.clip(); c.drawImage(B, 0, 0); c.restore();
+    c.strokeStyle = accent; c.lineWidth = 34 * Math.sin(p * Math.PI); c.beginPath(); c.arc(360, 640, R, 0, TAU); c.stroke();
+  } else if (type === 'diag') {
+    c.drawImage(A, 0, 0);
+    const L = Math.hypot(W, H);
+    c.save(); c.translate(W / 2, H / 2); c.rotate(-0.55);
+    const edge = -L / 2 + L * e;
+    c.beginPath(); c.rect(-L / 2, -L, edge + L / 2, 2 * L); c.save(); c.clip(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(B, 0, 0); c.restore();
+    c.fillStyle = accent; c.fillRect(edge - 26 * Math.sin(p * Math.PI), -L, 26 * Math.sin(p * Math.PI), 2 * L);
+    c.fillStyle = '#fff'; c.fillRect(edge - 40 * Math.sin(p * Math.PI), -L, 8 * Math.sin(p * Math.PI), 2 * L);
+    c.restore();
+  } else if (type === 'zoom') {
+    c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+    const sb = lerp(0.55, 1, easeOutBack(p, 1.4)); c.save(); c.globalAlpha = clamp(p * 1.8); c.translate(360, 640); c.scale(sb, sb); c.translate(-360, -640); c.drawImage(B, 0, 0); c.restore();
+    const sa = 1 + 4 * easeInCubic(p); c.save(); c.globalAlpha = 1 - clamp(Math.pow(p, 0.7)); c.translate(360, 640); c.scale(sa, sa); c.rotate(p * 0.4); c.translate(-360, -640); c.drawImage(A, 0, 0); c.restore();
+    c.fillStyle = `rgba(255,255,255,${0.35 * Math.sin(p * Math.PI)})`; c.fillRect(0, 0, W, H);
+  } else if (type === 'glitch') {
+    const inten = Math.sin(p * Math.PI); const f = Math.floor(p * 24);
+    c.drawImage(p < 0.5 ? A : B, 0, 0);
+    let y = 0, k = 0;
+    while (y < H) {
+      const h = 20 + hash(f * 31 + k) * 110; const src = hash(f * 17 + k * 3) < p ? B : A;
+      const dx = (hash(f * 13 + k * 7) - 0.5) * W * 0.35 * inten;
+      c.drawImage(src, 0, y, W, h, dx, y, W, h);
+      if (hash(f * 5 + k) < 0.25 * inten) { c.fillStyle = hash(k + f) < 0.5 ? 'rgba(255,0,51,.45)' : 'rgba(0,229,255,.45)'; c.fillRect(0, y, W, h * 0.4); }
+      y += h; k++;
+    }
+  } else if (type === 'stripes') {
+    const cols = [C.green, C.pink, C.blue, C.yellow, C.orange, C.violet, C.red, accent];
+    const first = p < 0.5; c.drawImage(first ? A : B, 0, 0);
+    const q = first ? p * 2 : (p - 0.5) * 2; const bw = W / 8;
+    for (let k = 0; k < 8; k++) {
+      const l = easeInOutCubic(clamp(q * 1.5 - k * 0.07));
+      c.fillStyle = cols[k];
+      if (first) c.fillRect(k * bw - 1, 0, bw + 2, H * l); else c.fillRect(k * bw - 1, H * l, bw + 2, H * (1 - l));
+    }
+  }
+  c.restore();
+}
+
+/* ---------- Grain ---------- */
+const grainCv = document.createElement('canvas'); grainCv.width = grainCv.height = 256;
+(() => { const g = grainCv.getContext('2d'); const id = g.createImageData(256, 256); const r = rng(42);
+  for (let i = 0; i < id.data.length; i += 4) { const v = r() < 0.5 ? 0 : 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = r() * 60; }
+  g.putImageData(id, 0, 0); })();
+const grainPats = new WeakMap();
+function grain(c, t) {
+  let p = grainPats.get(c); if (!p) { p = c.createPattern(grainCv, 'repeat'); grainPats.set(c, p); }
+  const f = Math.floor(t * 24);
+  c.save(); c.globalAlpha = 0.55; c.translate(-Math.floor(hash(f) * 256), -Math.floor(hash(f + 0.5) * 256));
+  c.fillStyle = p; c.fillRect(0, 0, W + 256, H + 256); c.restore();
+}
+
+/* ---------- drawFrame(t) : l'image exacte à l'instant t ---------- */
+function slideAt(t) { let i = N - 1; for (let k = 0; k < N; k++) if (t < STARTS[k] + SLIDES[k].dur) { i = k; break; } return i; }
+function drawFrame(t, c = mainCtx, opts = {}) {
+  majTheme();
+  t = ((t % TOTAL) + TOTAL) % TOTAL;
+  const i = slideAt(t); const lt = t - STARTS[i];
+  if (lt < TR) {
+    const pv = (i - 1 + N) % N;
+    renderSlide(ctxA, pv, lt + SLIDES[pv].dur);
+    renderSlide(ctxB, i, lt);
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+    composite(c, bufA, bufB, lt / TR, SLIDES[i].trans, SLIDES[i].accent);
+    c.restore();
+  } else renderSlide(c, i, lt);
+  themeFx(c);
+  if (opts.grain !== false) grain(c, t);
+}
+</script>
+<script id="player">
+"use strict";
+/* ---------- Lecteur : canvas, barres de progression, boucle ---------- */
+const canvas = document.getElementById('c');
+const mainCtx = canvas.getContext('2d');
+const barsEl = document.getElementById('bars');
+const barFills = SLIDES.map((s, k) => {
+  const b = document.createElement('div'); b.className = 'bar'; b.title = 'Slide ' + (k + 1);
+  b.onclick = e => { e.stopPropagation(); jump(k); };
+  const i = document.createElement('i'); b.appendChild(i); barsEl.appendChild(b); return i;
+});
+function updateBars(t) {
+  t = ((t % TOTAL) + TOTAL) % TOTAL;
+  SLIDES.forEach((s, k) => { const f = clamp((t - STARTS[k]) / s.dur); barFills[k].style.width = (f * 100).toFixed(2) + '%'; });
+}
+let playing = true, T = 0, last = 0, busy = false;
+function jump(k) { if (busy) return; T = STARTS[k] + TR + 0.01; drawFrame(T); updateBars(T); }
+function tick(now) {
+  if (!busy) {
+    if (playing && last) T = (T + Math.min(0.1, (now - last) / 1000)) % TOTAL;
+    drawFrame(T); updateBars(T);
+  }
+  last = now; requestAnimationFrame(tick);
+}
+const btnPlay = document.getElementById('play');
+const PLAY_TXT = { fr: ['Pause', 'Lecture'], en: ['Pause', 'Play'], es: ['Pausa', 'Reproducir'] };
+function setPlaying(p) { playing = p; if (btnPlay) btnPlay.textContent = PLAY_TXT[langue()][p ? 0 : 1]; }
+if (btnPlay) btnPlay.onclick = () => { if (!busy) setPlaying(!playing); };
+/* Comme des stories : toucher à gauche = retour, à droite = suivant, appui long = pause */
+let appui = 0, tenu = false, jouait = true;
+canvas.addEventListener('pointerdown', e => {
+  if (busy) return; tenu = false; clearTimeout(appui);
+  appui = setTimeout(() => { tenu = true; jouait = playing; setPlaying(false); }, 280);
+});
+function relache(e, tap) {
+  clearTimeout(appui); if (busy) return;
+  if (tenu) { tenu = false; setPlaying(jouait); return; }
+  if (!tap) return;
+  const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+  const tt = ((T % TOTAL) + TOTAL) % TOTAL, i = slideAt(tt);
+  if (x < 0.33) jump(tt - STARTS[i] > 1.2 ? i : (i - 1 + N) % N); else jump((i + 1) % N);
+}
+canvas.addEventListener('pointerup', e => relache(e, true));
+canvas.addEventListener('pointerleave', e => relache(e, false));
+canvas.addEventListener('pointercancel', e => relache(e, false));
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+/* Démarrage après chargement des polices */
+(async () => {
+  try {
+    await Promise.race([
+      Promise.all([document.fonts.load('900 100px Montserrat'), document.fonts.load('800 40px Montserrat')]),
+      new Promise(r => setTimeout(r, 4000))
+    ]);
+  } catch (e) {}
+  const ld = document.getElementById('loading'); if (ld) ld.remove();
+  window.drawFrame = drawFrame; window.TOTAL = TOTAL;
+  if (/[?&]capture\b/.test(location.search)) { window.capture = t => { drawFrame(t); updateBars(t); }; }
+  else requestAnimationFrame(tick);
+  window.wrappedPret = true;
+})();
+</script>
+<script>
+"use strict";
+/* ---------- Générateur : prompt, collage, formulaire, exports ---------- */
+/* ---------- Textes de l'interface (fr, en, es) ---------- */
+const PROMPTS = {
+  fr: { intro: `Fais mon « Wrapped IA 2026 » façon Spotify Wrapped, en mode humour. Base-toi sur nos conversations passées et sur ce que tu sais de moi (mémoire, historique si tu y as accès).
+Les CHIFFRES doivent être au plus proche de la réalité : compte ou estime à partir de ce que tu vois vraiment (nombre de conversations, longueur des échanges, mots et demandes qui reviennent). Si tu n'as pas l'info, donne ta meilleure estimation réaliste, sans exagérer et sans te justifier.
+Les TEXTES, eux, sont drôles et piquants, mais tirés de mes vraies habitudes. Réponds UNIQUEMENT avec ce JSON rempli, en français, dans un bloc de code json :`,
+    ia: 'ton nom (Claude, ChatGPT, Gemini, Le Chat…)', fin: `Les textes font 6 mots max.
+top_5 = mes 5 sujets ou projets de l'année, du n°1 au n°5. phase_1, phase_2, phase_3 = mon année en 3 phases (janvier, été, décembre), chacune comme un surnom. age_ia = l'âge que je semble avoir d'après ma façon de t'écrire. jour_intense = la date de notre journée la plus chargée (ex. 14 mars), avec son nombre de messages et son sujet. heure_de_pointe = l'heure où je t'écris le plus (ex. 23 h). comparaison = une comparaison drôle mais crédible avec les autres utilisateurs (ex. « Tu dis merci plus que 94 % des gens »).` },
+  en: { intro: `Make my "AI Wrapped 2026", Spotify Wrapped style, in a funny way. Use our past conversations and what you know about me (memory, chat history if you have access).
+The NUMBERS must be as close to reality as possible: count or estimate from what you actually see (number of chats, length of exchanges, recurring words and requests). If you don't have the info, give your best realistic estimate, without exaggerating and without explaining.
+The TEXTS should be funny and sharp, but based on my real habits. Reply ONLY with this filled-in JSON, in English, in a json code block:`,
+    ia: 'your name (Claude, ChatGPT, Gemini, Le Chat…)', fin: `Texts are 6 words max.
+top_5 = my 5 topics or projects of the year, from #1 to #5. phase_1, phase_2, phase_3 = my year in 3 phases (January, summer, December), each as a nickname. age_ia = how old I seem based on the way I write to you. jour_intense = the date of our busiest day (e.g. March 14), with its number of messages and its topic. heure_de_pointe = the hour I write to you the most (e.g. 11 PM). comparaison = a funny but believable comparison with other users (e.g. "You say thanks more than 94% of people").` },
+  es: { intro: `Haz mi «Wrapped IA 2026» al estilo Spotify Wrapped, con humor. Básate en nuestras conversaciones pasadas y en lo que sabes de mí (memoria, historial si tienes acceso).
+Las CIFRAS deben ser lo más cercanas posible a la realidad: cuenta o estima a partir de lo que ves de verdad (número de conversaciones, duración de los intercambios, palabras y peticiones que se repiten). Si no tienes el dato, da tu mejor estimación realista, sin exagerar y sin justificarte.
+Los TEXTOS, en cambio, son divertidos y mordaces, pero sacados de mis hábitos reales. Responde ÚNICAMENTE con este JSON relleno, en español, en un bloque de código json:`,
+    ia: 'tu nombre (Claude, ChatGPT, Gemini, Le Chat…)', fin: `Los textos tienen 6 palabras como máximo.
+top_5 = mis 5 temas o proyectos del año, del n.º 1 al n.º 5. phase_1, phase_2, phase_3 = mi año en 3 fases (enero, verano, diciembre), cada una como un apodo. age_ia = la edad que parezco tener por mi forma de escribirte. jour_intense = la fecha de nuestro día más intenso (ej. 14 de marzo), con su número de mensajes y su tema. heure_de_pointe = la hora en la que más te escribo (ej. 23 h). comparaison = una comparación divertida pero creíble con los demás usuarios (ej. «Dices gracias más que el 94 % de la gente»).` }
+};
+const PROMPT_JSON = ia => `{
+ "ia": "${ia}",
+ "pseudo": "",
+ "mot_le_plus_utilise": "", "mot_nb": 0,
+ "top_ordre": "",
+ "phrase_numero_1": "",
+ "autoriser_sans_lire_nb": 0,
+ "genre_annee": "",
+ "humeur": "",
+ "personnalite": "", "personnalite_desc": "",
+ "top_pourcent": "",
+ "session_la_plus_longue": "",
+ "plus_gros_revirement": "",
+ "heure_de_pointe": "",
+ "jour_intense": "", "jour_intense_nb": 0, "jour_intense_sujet": "",
+ "age_ia": 0, "age_ia_pourquoi": "",
+ "phase_1": "", "phase_2": "", "phase_3": "",
+ "top_5": ["", "", "", "", ""],
+ "comparaison": "",
+ "vous_avez_raison_nb": 0,
+ "heures_ensemble": 0,
+ "mot_de_fin": ""
+}`;
+function promptTexte() { const p = PROMPTS[langue()]; return p.intro + '\n' + PROMPT_JSON(p.ia) + '\n' + p.fin; }
+const UI = {
+  fr: {
+    musique: 'Musique', credits: "Musiques : « Do It », « Lemonade » et « Go Funk » par Infraction, lofi libre de droits. Bruitages générés par l'app.", synthe: 'Synthé', style: 'Template', themes: { pop: 'Pop', neon: 'Néon nuit', retro: 'Rétro papier' }, son: 'Son', gen: ['On compte tes « stp »…', 'On mesure ta mauvaise foi…', 'On emballe ton année…'],
+    lienBtn: '🔗 Créer un lien à partager', lienOk: 'Lien copié ! Colle-le où tu veux.', lienKo: 'Impossible de créer le lien : ', lienNote: 'Toute personne qui a le lien voit ton Wrapped.',
+    cartesBtn: '📸 Cartes pour les stories', cartesH: 'Tes cartes pour les stories', cartesP: 'Touche une carte pour la partager ou la télécharger.', toutPartager: 'Tout partager',
+    duelBtn: '⚔️ Duel avec un ami', duelH: 'Duel avec un ami', duelP: "Colle le lien du Wrapped d'un ami.", duelGo: 'Lancer le duel', duelLien: 'https://apphero.cloud/18/w/…',
+    duelSans: "Fais d'abord ton propre Wrapped (étape 2), puis lance le duel.", duelLienKo: "Ce lien n'est pas un Wrapped partagé.", duelImg: "Télécharger l'image du duel", partagerImg: "Partager l'image",
+    duelTitre: 'DUEL', moi: 'Moi', ami: 'Mon ami', egalite: 'Égalité parfaite.', gagne: n => `${n} gagne le duel !`,
+    duelStats: [['autoriser_sans_lire_nb', '« Autoriser » sans lire'], ['mot_nb', 'Mot n°1 tapé'], ['vous_avez_raison_nb', '« Vous avez raison »'], ['heures_ensemble', 'Heures avec son IA'], ['jour_intense_nb', 'Messages en un jour'], ['age_ia', 'Âge IA']],
+    amiVoir: (p, ia) => `Tu regardes le Wrapped ${ia || 'IA'} de ${p || 'ton ami'}.`, amiFais: 'Faire le mien', amiDuel: 'Le défier en duel', amiKo: "Ce Wrapped n'existe plus. Fais le tien !",
+    classH: 'Le classement en direct', classIA: 'Les IA les plus utilisées', classMot: 'Les mots les plus tapés', classTotal: n => `${n} Wrapped créés pour l'instant.`, classVide: 'Pas encore assez de monde.',
+    classNote: "Compté sans rien d'autre que l'IA et ton mot n°1. Un mot apparaît quand au moins 3 personnes l'ont.", fermer: 'Fermer', autre: 'Autre',
+    pasteBtn: 'Coller', sheetH: 'Prompt copié ✓', sheetP: 'Ouvre ton IA, colle le prompt et envoie. Puis reviens ici avec sa réponse.', sheetClose: "Autre IA, je m'en occupe", ouvrir: n => `Ouvrir ${n}`, retour: 'Re ! Copie toute la réponse de ton IA, puis touche « Coller ».', collerRate: 'Collage refusé : appuie longuement dans la case et choisis Coller.',
+    title: 'IA Wrapped 2026 · Apphéro 18/30', heroIA: 'Ton IA', heroP: "Ton année avec l'IA, façon Wrapped. Un prompt à coller dans ton IA, sa réponse à coller ici, et ta vidéo est prête. En mode humour.",
+    h1: 'Copie le prompt', copy: 'Copier le prompt', copied: 'Prompt copié ✓', hint1: "Colle-le dans Claude (ou ChatGPT, Gemini…), dans une conversation où il te connaît bien. Elle répond avec tes stats de l'année.",
+    voir: 'Voir le prompt', h2: 'Colle le résultat', hint2: 'Colle toute la réponse de ton IA ici. Ton Wrapped se crée tout seul.', pasteLbl: "Réponse de l'IA",
+    read: 'Lire la réponse', demo: 'Exemple', h3: 'Ton Wrapped', loading: 'Chargement…', shareH: 'Partage-le sur les réseaux', video: 'Vidéo', jpg: 'Image JPG', html: 'Page HTML',
+    tweet: 'Copier un texte à poster', parodie: 'Parodie, aucun lien avec Spotify ni avec une IA.', foot1: "Parodie de fin d'année, aucun lien avec Spotify ni avec une IA.",
+    foot2: 'App 18/30 du défi', foot3: 'défi « Un seul fichier »', code: 'le code', canvas: 'Aperçu animé de ton Wrapped IA',
+    vide: "Colle d'abord la réponse de ton IA.", rate: "Je n'ai pas trouvé tes stats dans ce texte. Vérifie que tu as collé toute la réponse (avec les accolades { }).",
+    pret: ia => `C'est bon, ton Wrapped ${ia || 'IA'} est prêt ! Partage-le en vidéo ou en image.`, exemple: "Exemple chargé : le Wrapped de Simon, l'auteur d'Apphéro.",
+    revenu: 'Ton dernier Wrapped est revenu (gardé sur cet appareil).', toastPrompt: 'Prompt copié. Colle-le dans ton IA.', copieBloquee: 'Copie bloquée : sélectionne le prompt à la main.',
+    texteCopie: 'Texte copié, prêt à poster.', copieImpossible: 'Copie impossible sur ce navigateur.',
+    tw: { autoriser: n => `${n} clics sur « Autoriser » sans lire`, mot: (m, n) => `« ${m} » écrit ${n} fois`, raison: n => `${n} « Vous avez tout à fait raison »`, heures: (n, ia) => `${n} h passées avec ${ia || 'mon IA'}`,
+      titre: ia => `Mon Wrapped ${ia || 'IA'} 2026 est tombé 🎁`, fin: 'Fais le tien 👉' },
+    recap: { mon: 'Mon', mot: 'Mot le plus utilisé', fois: 'fois', ordre: 'Top ordre', phrase: 'Phrase n°1', autoriser: '« Autoriser » sans lire', genre: "Genre de l'année", humeur: 'Humeur',
+      perso: 'Personnalité', top: 'Top', session: 'Session la plus longue', revirement: 'Plus gros revirement', top1: "N°1 de l'année", age: 'Âge IA', raison: '« Vous avez raison »', heures: 'Heures ensemble' },
+    partagee: 'Image partagée.', annule: 'Partage annulé.', jpgOk: ko => `Image JPG téléchargée (1080 × 1920, ${ko} Ko).`, jpgKo: 'Export JPG impossible : ',
+    noRec: 'Ce navigateur ne sait pas enregistrer la vidéo. Essaie Chrome, Edge, Firefox ou Safari récent, ou prends le GIF.', noFmt: 'Aucun format vidéo disponible sur ce navigateur.',
+    rec: (ext, d) => `Enregistrement en ${ext}… garde cet onglet ouvert et visible (${d}).`, recOk: (ext, mo) => `Vidéo ${ext} téléchargée (${mo} Mo).`, webm: ' Ton navigateur ne propose pas le MP4 : fichier WebM.',
+    recKo: 'Enregistrement impossible : ', gifLoad: 'Chargement de gif.js…', gifFrames: (a, b) => `Rendu des images… ${a}/${b}`, gifEnc: 'Encodage du GIF…', gifPct: p => `Encodage du GIF… ${p}${NB}%`,
+    gifOk: mo => `GIF téléchargé : ${mo} Mo.`, gifKo: 'Export GIF impossible : ', htmlPrep: 'Préparation du fichier HTML…', htmlOk: (ko, f) => `Fichier HTML téléchargé (${ko} Ko)` + (f ? ', police comprise : il marche hors ligne.' : '.'),
+    htmlKo: 'Export HTML impossible : ', htmlCredit: 'Parodie. Fait avec', mo: 'Mo', gifNet: 'gif.js introuvable (connexion ?)'
+  },
+  en: {
+    musique: 'Music', credits: 'Music: "Do It", "Lemonade" and "Go Funk" by Infraction, royalty-free lofi. Sound effects generated by the app.', synthe: 'Synth', style: 'Template', themes: { pop: 'Pop', neon: 'Neon night', retro: 'Retro paper' }, son: 'Sound', gen: ['Counting your "pls"…', 'Measuring your bad faith…', 'Wrapping up your year…'],
+    lienBtn: '🔗 Create a link to share', lienOk: 'Link copied! Paste it anywhere.', lienKo: "Couldn't create the link: ", lienNote: 'Anyone with the link can see your Wrapped.',
+    cartesBtn: '📸 Story cards', cartesH: 'Your story cards', cartesP: 'Tap a card to share or download it.', toutPartager: 'Share all',
+    duelBtn: '⚔️ Duel a friend', duelH: 'Duel a friend', duelP: "Paste the link to a friend's Wrapped.", duelGo: 'Start the duel', duelLien: 'https://apphero.cloud/18/w/…',
+    duelSans: 'Make your own Wrapped first (step 2), then start the duel.', duelLienKo: "This link isn't a shared Wrapped.", duelImg: 'Download the duel image', partagerImg: 'Share the image',
+    duelTitre: 'DUEL', moi: 'Me', ami: 'My friend', egalite: 'Perfect tie.', gagne: n => `${n} wins the duel!`,
+    duelStats: [['autoriser_sans_lire_nb', '"Allow" without reading'], ['mot_nb', '#1 word typed'], ['vous_avez_raison_nb', '"You\'re absolutely right"'], ['heures_ensemble', 'Hours with their AI'], ['jour_intense_nb', 'Messages in one day'], ['age_ia', 'AI age']],
+    amiVoir: (p, ia) => `You're watching ${p || 'your friend'}'s ${ia || 'AI'} Wrapped.`, amiFais: 'Make mine', amiDuel: 'Challenge them', amiKo: "This Wrapped no longer exists. Make yours!",
+    classH: 'Live leaderboard', classIA: 'Most used AIs', classMot: 'Most typed words', classTotal: n => `${n} Wrapped made so far.`, classVide: 'Not enough people yet.',
+    classNote: 'We only count the AI and your #1 word. A word shows up once at least 3 people have it.', fermer: 'Close', autre: 'Other',
+    pasteBtn: 'Paste', sheetH: 'Prompt copied ✓', sheetP: 'Open your AI, paste the prompt and send it. Then come back here with its answer.', sheetClose: "Another AI, I've got it", ouvrir: n => `Open ${n}`, retour: 'Welcome back! Copy the whole answer from your AI, then tap “Paste”.', collerRate: 'Paste blocked: long-press in the box and choose Paste.',
+    title: 'AI Wrapped 2026 · Apphéro 18/30', heroIA: 'Your AI', heroP: 'Your year with AI, Wrapped style. A prompt to paste into your AI, its answer to paste here, and your video is ready. Just for fun.',
+    h1: 'Copy the prompt', copy: 'Copy the prompt', copied: 'Prompt copied ✓', hint1: 'Paste it into Claude (or ChatGPT, Gemini…), in a chat where it knows you well. It answers with your stats of the year.',
+    voir: 'See the prompt', h2: 'Paste the result', hint2: "Paste your AI's whole answer here. Your Wrapped builds itself.", pasteLbl: "AI's answer",
+    read: 'Read the answer', demo: 'Example', h3: 'Your Wrapped', loading: 'Loading…', shareH: 'Share it on social media', video: 'Video', jpg: 'JPG image', html: 'HTML page',
+    tweet: 'Copy a text to post', parodie: 'Parody, not affiliated with Spotify or any AI.', foot1: 'Year-end parody, not affiliated with Spotify or any AI.',
+    foot2: 'App 18/30 of the', foot3: '“One single file” challenge', code: 'source code', canvas: 'Animated preview of your AI Wrapped',
+    vide: "Paste your AI's answer first.", rate: "I couldn't find your stats in this text. Make sure you pasted the whole answer (with the { } braces).",
+    pret: ia => `Done! Your ${ia || 'AI'} Wrapped is ready. Share it as a video or an image.`, exemple: 'Example loaded: the Wrapped of Simon, who makes Apphéro.',
+    revenu: 'Your last Wrapped is back (kept on this device).', toastPrompt: 'Prompt copied. Paste it into your AI.', copieBloquee: 'Copy blocked: select the prompt by hand.',
+    texteCopie: 'Text copied, ready to post.', copieImpossible: "Can't copy in this browser.",
+    tw: { autoriser: n => `${n} clicks on "Allow" without reading`, mot: (m, n) => `"${m}" typed ${n} times`, raison: n => `${n} "You're absolutely right!"`, heures: (n, ia) => `${n} hours with ${ia || 'my AI'}`,
+      titre: ia => `My ${ia || 'AI'} Wrapped 2026 is here 🎁`, fin: 'Make yours 👉' },
+    recap: { mon: 'My', mot: 'Most used word', fois: 'times', ordre: 'Top command', phrase: '#1 phrase', autoriser: '"Allow" without reading', genre: 'Genre of the year', humeur: 'Mood',
+      perso: 'Personality', top: 'Top', session: 'Longest session', revirement: 'Biggest U-turn', top1: '#1 of the year', age: 'AI age', raison: '"You\'re absolutely right"', heures: 'Hours together' },
+    partagee: 'Image shared.', annule: 'Sharing cancelled.', jpgOk: ko => `JPG image downloaded (1080 × 1920, ${ko} KB).`, jpgKo: 'JPG export failed: ',
+    noRec: "This browser can't record video. Try a recent Chrome, Edge, Firefox or Safari, or use the GIF.", noFmt: 'No video format available in this browser.',
+    rec: (ext, d) => `Recording ${ext}… keep this tab open and visible (${d}).`, recOk: (ext, mo) => `${ext} video downloaded (${mo} MB).`, webm: " Your browser doesn't offer MP4: WebM file.",
+    recKo: 'Recording failed: ', gifLoad: 'Loading gif.js…', gifFrames: (a, b) => `Rendering frames… ${a}/${b}`, gifEnc: 'Encoding the GIF…', gifPct: p => `Encoding the GIF… ${p}%`,
+    gifOk: mo => `GIF downloaded: ${mo} MB.`, gifKo: 'GIF export failed: ', htmlPrep: 'Preparing the HTML file…', htmlOk: (ko, f) => `HTML file downloaded (${ko} KB)` + (f ? ', font included: works offline.' : '.'),
+    htmlKo: 'HTML export failed: ', htmlCredit: 'Parody. Made with', mo: 'MB', gifNet: 'gif.js not found (connection?)'
+  },
+  es: {
+    musique: 'Música', credits: 'Música: «Do It», «Lemonade» y «Go Funk» de Infraction, lofi libre de derechos. Efectos de sonido generados por la app.', synthe: 'Sintetizador', style: 'Plantilla', themes: { pop: 'Pop', neon: 'Neón noche', retro: 'Retro papel' }, son: 'Sonido', gen: ['Contando tus «porfa»…', 'Midiendo tu mala fe…', 'Envolviendo tu año…'],
+    lienBtn: '🔗 Crear un enlace para compartir', lienOk: '¡Enlace copiado! Pégalo donde quieras.', lienKo: 'No se pudo crear el enlace: ', lienNote: 'Cualquiera con el enlace puede ver tu Wrapped.',
+    cartesBtn: '📸 Tarjetas para stories', cartesH: 'Tus tarjetas para stories', cartesP: 'Toca una tarjeta para compartirla o descargarla.', toutPartager: 'Compartir todas',
+    duelBtn: '⚔️ Duelo con un amigo', duelH: 'Duelo con un amigo', duelP: 'Pega el enlace del Wrapped de un amigo.', duelGo: 'Empezar el duelo', duelLien: 'https://apphero.cloud/18/w/…',
+    duelSans: 'Haz primero tu propio Wrapped (paso 2) y luego empieza el duelo.', duelLienKo: 'Este enlace no es un Wrapped compartido.', duelImg: 'Descargar la imagen del duelo', partagerImg: 'Compartir la imagen',
+    duelTitre: 'DUELO', moi: 'Yo', ami: 'Mi amigo', egalite: 'Empate perfecto.', gagne: n => `¡${n} gana el duelo!`,
+    duelStats: [['autoriser_sans_lire_nb', '«Permitir» sin leer'], ['mot_nb', 'Palabra n.º 1'], ['vous_avez_raison_nb', '«Tienes toda la razón»'], ['heures_ensemble', 'Horas con su IA'], ['jour_intense_nb', 'Mensajes en un día'], ['age_ia', 'Edad IA']],
+    amiVoir: (p, ia) => `Estás viendo el Wrapped ${ia || 'IA'} de ${p || 'tu amigo'}.`, amiFais: 'Hacer el mío', amiDuel: 'Retarle a un duelo', amiKo: 'Este Wrapped ya no existe. ¡Haz el tuyo!',
+    classH: 'La clasificación en directo', classIA: 'Las IA más usadas', classMot: 'Las palabras más escritas', classTotal: n => `${n} Wrapped creados hasta ahora.`, classVide: 'Todavía no hay suficiente gente.',
+    classNote: 'Solo contamos la IA y tu palabra n.º 1. Una palabra aparece cuando la tienen al menos 3 personas.', fermer: 'Cerrar', autre: 'Otra',
+    pasteBtn: 'Pegar', sheetH: 'Prompt copiado ✓', sheetP: 'Abre tu IA, pega el prompt y envíalo. Luego vuelve aquí con su respuesta.', sheetClose: 'Otra IA, yo me encargo', ouvrir: n => `Abrir ${n}`, retour: '¡Hola de nuevo! Copia toda la respuesta de tu IA y toca «Pegar».', collerRate: 'Pegado bloqueado: mantén pulsado en el cuadro y elige Pegar.',
+    title: 'IA Wrapped 2026 · Apphéro 18/30', heroIA: 'Tu IA', heroP: 'Tu año con la IA, al estilo Wrapped. Un prompt para pegar en tu IA, su respuesta para pegar aquí, y tu vídeo está listo. En plan humor.',
+    h1: 'Copia el prompt', copy: 'Copiar el prompt', copied: 'Prompt copiado ✓', hint1: 'Pégalo en Claude (o ChatGPT, Gemini…), en una conversación donde te conozca bien. Te responde con tus estadísticas del año.',
+    voir: 'Ver el prompt', h2: 'Pega el resultado', hint2: 'Pega aquí toda la respuesta de tu IA. Tu Wrapped se crea solo.', pasteLbl: 'Respuesta de la IA',
+    read: 'Leer la respuesta', demo: 'Ejemplo', h3: 'Tu Wrapped', loading: 'Cargando…', shareH: 'Compártelo en redes', video: 'Vídeo', jpg: 'Imagen JPG', html: 'Página HTML',
+    tweet: 'Copiar un texto para publicar', parodie: 'Parodia, sin relación con Spotify ni con ninguna IA.', foot1: 'Parodia de fin de año, sin relación con Spotify ni con ninguna IA.',
+    foot2: 'App 18/30 del reto', foot3: 'reto «Un solo archivo»', code: 'el código', canvas: 'Vista previa animada de tu Wrapped IA',
+    vide: 'Pega primero la respuesta de tu IA.', rate: 'No encontré tus estadísticas en este texto. Comprueba que pegaste toda la respuesta (con las llaves { }).',
+    pret: ia => `¡Listo! Tu Wrapped ${ia || 'IA'} está preparado. Compártelo en vídeo o en imagen.`, exemple: 'Ejemplo cargado: el Wrapped de Simon, el autor de Apphéro.',
+    revenu: 'Tu último Wrapped ha vuelto (guardado en este dispositivo).', toastPrompt: 'Prompt copiado. Pégalo en tu IA.', copieBloquee: 'Copia bloqueada: selecciona el prompt a mano.',
+    texteCopie: 'Texto copiado, listo para publicar.', copieImpossible: 'No se puede copiar en este navegador.',
+    tw: { autoriser: n => `${n} clics en «Permitir» sin leer`, mot: (m, n) => `«${m}» escrito ${n} veces`, raison: n => `${n} «Tienes toda la razón»`, heures: (n, ia) => `${n} h con ${ia || 'mi IA'}`,
+      titre: ia => `Ya salió mi Wrapped ${ia || 'IA'} 2026 🎁`, fin: 'Haz el tuyo 👉' },
+    recap: { mon: 'Mi', mot: 'Palabra más usada', fois: 'veces', ordre: 'Orden estrella', phrase: 'Frase n.º 1', autoriser: '«Permitir» sin leer', genre: 'Género del año', humeur: 'Estado de ánimo',
+      perso: 'Personalidad', top: 'Top', session: 'Sesión más larga', revirement: 'Mayor cambio de opinión', top1: 'N.º 1 del año', age: 'Edad IA', raison: '«Tienes toda la razón»', heures: 'Horas juntos' },
+    partagee: 'Imagen compartida.', annule: 'Compartir cancelado.', jpgOk: ko => `Imagen JPG descargada (1080 × 1920, ${ko} KB).`, jpgKo: 'No se pudo exportar el JPG: ',
+    noRec: 'Este navegador no puede grabar vídeo. Prueba Chrome, Edge, Firefox o Safari recientes, o usa el GIF.', noFmt: 'Ningún formato de vídeo disponible en este navegador.',
+    rec: (ext, d) => `Grabando en ${ext}… deja esta pestaña abierta y visible (${d}).`, recOk: (ext, mo) => `Vídeo ${ext} descargado (${mo} MB).`, webm: ' Tu navegador no ofrece MP4: archivo WebM.',
+    recKo: 'No se pudo grabar: ', gifLoad: 'Cargando gif.js…', gifFrames: (a, b) => `Generando imágenes… ${a}/${b}`, gifEnc: 'Codificando el GIF…', gifPct: p => `Codificando el GIF… ${p}${NB}%`,
+    gifOk: mo => `GIF descargado: ${mo} MB.`, gifKo: 'No se pudo exportar el GIF: ', htmlPrep: 'Preparando el archivo HTML…', htmlOk: (ko, f) => `Archivo HTML descargado (${ko} KB)` + (f ? ', fuente incluida: funciona sin conexión.' : '.'),
+    htmlKo: 'No se pudo exportar el HTML: ', htmlCredit: 'Parodia. Hecho con', mo: 'MB', gifNet: 'gif.js no encontrado (¿conexión?)'
+  }
+};
+function ui(k) { return UI[langue()][k]; }
+function decimal(x) { return x.toFixed(1).replace('.', tr('dec')); }
+
+
+/* Données de démo : celles de la vidéo d'origine */
+const DEMO_FR = {
+  ia: 'Claude',
+  pseudo: '@ZeroE24661',
+  mot_le_plus_utilise: 'corrige', mot_nb: 4812,
+  top_ordre: 'PLUS VITE',
+  phrase_numero_1: 'ça marche pas',
+  autoriser_sans_lire_nb: 48312,
+  genre_annee: 'Panique en prod',
+  humeur: "mais pourquoi t'as touché à ça ??",
+  personnalite: 'Le Chef de chantier', personnalite_desc: 'Tu donnes des ordres. Tu lis rarement les réponses.',
+  top_pourcent: "0,1 % des gens qui écrivent en MAJUSCULES à 2h du mat'",
+  session_la_plus_longue: '6 h pour changer une couleur',
+  plus_gros_revirement: 'en fait remets comme avant',
+  vous_avez_raison_nb: 3291,
+  heures_ensemble: 1247,
+  mot_de_fin: "Merci d'avoir été mon humain le plus stressé de 2026",
+  heure_de_pointe: '23 h', jour_intense: '16 novembre', jour_intense_nb: 386, jour_intense_sujet: 'la mise en ligne du site',
+  age_ia: 52, age_ia_pourquoi: 'Tu écris « stp » mais en MAJUSCULES',
+  phase_1: 'Le curieux poli', phase_2: 'Le chef de chantier', phase_3: "L'insomniaque à 30 apps",
+  top_5: 'Apphéro | Bugs en prod | Couleurs de boutons | Vidéos pour X | Mails à Cloudflare',
+  comparaison: 'Tu codes après minuit plus que 97 % des gens'
+};
+const DEMOS = {
+  fr: DEMO_FR,
+  en: { ...DEMO_FR, mot_le_plus_utilise: 'fix', top_ordre: 'FASTER', phrase_numero_1: "it doesn't work", genre_annee: 'Panic in prod',
+    humeur: 'why did you touch that??', personnalite: 'The Site Foreman', personnalite_desc: 'You give orders. You rarely read the answers.',
+    top_pourcent: '0.1% of people who type in ALL CAPS at 2 a.m.', session_la_plus_longue: '6 h to change one color',
+    plus_gros_revirement: 'actually put it back', mot_de_fin: 'Thanks for being my most stressed human of 2026',
+    heure_de_pointe: '11 PM', jour_intense: 'November 16', jour_intense_sujet: 'launching the website', age_ia_pourquoi: 'You type "pls" but in ALL CAPS',
+    phase_1: 'The Polite Newbie', phase_2: 'The Site Foreman', phase_3: 'The 30-App Insomniac',
+    top_5: 'Apphéro | Prod bugs | Button colors | Videos for X | Emails to Cloudflare', comparaison: 'You code after midnight more than 97% of people' },
+  es: { ...DEMO_FR, mot_le_plus_utilise: 'corrige', top_ordre: 'MÁS RÁPIDO', phrase_numero_1: 'no funciona', genre_annee: 'Pánico en producción',
+    humeur: '¿¡por qué tocaste eso!?', personnalite: 'El Jefe de obra', personnalite_desc: 'Das órdenes. Casi nunca lees las respuestas.',
+    top_pourcent: '0,1 % de quienes escriben en MAYÚSCULAS a las 2 de la mañana', session_la_plus_longue: '6 h para cambiar un color',
+    plus_gros_revirement: 'mejor déjalo como estaba', mot_de_fin: 'Gracias por ser mi humano más estresado de 2026',
+    heure_de_pointe: '23 h', jour_intense: '16 de noviembre', jour_intense_sujet: 'el lanzamiento de la web', age_ia_pourquoi: 'Escribes «porfa» pero en MAYÚSCULAS',
+    phase_1: 'El curioso educado', phase_2: 'El jefe de obra', phase_3: 'El insomne de 30 apps',
+    top_5: 'Apphéro | Bugs en prod | Colores de botones | Vídeos para X | Correos a Cloudflare', comparaison: 'Programas después de medianoche más que el 97 % de la gente' }
+};
+
+
+/* [clé, libellé, slide, type] */
+const CHAMPS = [
+  ['pseudo', 'Ton pseudo', 12, 't', 'full'],
+  ['mot_le_plus_utilise', 'Ton mot le plus utilisé', 1, 't'],
+  ['mot_nb', '… écrit combien de fois', 1, 'n'],
+  ['top_ordre', 'Ton top ordre', 2, 't'],
+  ['phrase_numero_1', 'Ta phrase n°1', 3, 't'],
+  ['autoriser_sans_lire_nb', '« Autoriser » cliqué sans lire', 4, 'n'],
+  ['genre_annee', "Ton genre de l'année", 5, 't'],
+  ['humeur', 'Ton humeur', 6, 't'],
+  ['personnalite', 'Ta personnalité', 7, 't'],
+  ['personnalite_desc', 'Ta personnalité, en une phrase', 7, 't'],
+  ['top_pourcent', 'Tu fais partie du top…', 8, 't', 'full'],
+  ['session_la_plus_longue', 'Ta session la plus longue', 9, 't'],
+  ['plus_gros_revirement', 'Ton plus gros revirement', 10, 't'],
+  ['vous_avez_raison_nb', '« Vous avez tout à fait raison »', 11, 'n'],
+  ['heures_ensemble', 'Heures passées ensemble', 12, 'n'],
+  ['mot_de_fin', 'Le mot de la fin', 12, 't', 'full'],
+  ['heure_de_pointe', '', 0, 't'], ['jour_intense', '', 0, 't'], ['jour_intense_nb', '', 0, 'n'], ['jour_intense_sujet', '', 0, 't'],
+  ['age_ia', '', 0, 'n'], ['age_ia_pourquoi', '', 0, 't'], ['phase_1', '', 0, 't'], ['phase_2', '', 0, 't'], ['phase_3', '', 0, 't'],
+  ['top_5', '', 0, 'l'], ['comparaison', '', 0, 't']
+];
+const IAS = Object.keys(LOGOS);
+const GEM = '<defs><linearGradient id="gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4796E3"/><stop offset=".5" stop-color="#9177C7"/><stop offset="1" stop-color="#CA6673"/></linearGradient></defs>';
+function logoSvg(n, s = 18) { const L = LOGOS[n]; return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${L.c.startsWith('url') ? GEM : ''}<path fill="${L.c}" d="${L.d}"/></svg>`; }
+const URLS = { 'Claude': 'https://claude.ai/new', 'ChatGPT': 'https://chatgpt.com/', 'Gemini': 'https://gemini.google.com/app', 'Le Chat': 'https://chat.mistral.ai/chat', 'Perplexity': 'https://www.perplexity.ai/' };
+const lienIA = (n, s, txt) => `<a href="${URLS[n]}" target="_blank" rel="noopener" data-ia="${n}">${logoSvg(n, s)}<span>${txt}</span></a>`;
+document.getElementById('ais').innerHTML = IAS.map(n => lienIA(n, 18, n)).join('');
+const CLES = ['ia', ...CHAMPS.map(c => c[0])];
+const STORE = 'apphero-18-ia-wrapped';
+const LIEN = 'https://apphero.cloud/18';
+
+const $ = id => document.getElementById(id);
+let toastTimer = 0;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 2200); }
+function flash(t, ok) { const el = $('flash'); el.textContent = t; el.className = 'flash ' + (ok ? 'ok' : 'err'); }
+const enChiffres = v => { const n = toNum(v); return n === null ? '' : fmt(n); };
+
+let demoActif = false;
+function remplir(src) {
+  for (const k of CLES) {
+    let v = src[k]; if (v === undefined || v === null) v = '';
+    const champ = CHAMPS.find(c => c[0] === k);
+    if (champ && champ[3] === 'n') v = enChiffres(v);
+    else if (champ && champ[3] === 'l') v = (Array.isArray(v) ? v.map(x => x && typeof x === 'object' ? Object.values(x).join(' ') : String(x ?? '')).filter(x => x.trim()).join(' | ') : String(v)).replace(/\s+/g, ' ').trim().slice(0, 230);
+    else v = String(v).replace(/\s+/g, ' ').trim().slice(0, k === 'ia' ? 30 : LIMITE);
+    data[k] = v;
+  }
+  sauver();
+}
+let lectureSeule = false, lienPerso = '', amiData = null;
+function sauver() { if (lectureSeule) return; try { localStorage.setItem(STORE, JSON.stringify(data)); } catch (e) {} }
+
+/* --- Lecture tolérante de la réponse de l'IA --- */
+function normCle(k) { return String(k).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); }
+function nettoyer(t) {
+  return t.replace(/[\u201C\u201D\u201E]/g, '"')
+    .replace(/^\s*\/\/.*$/gm, '').replace(/,\s*([}\]])/g, '$1').replace(/\bNaN\b|\bundefined\b/g, '0');
+}
+function extraire(raw) {
+  let s = String(raw || '').replace(/\r/g, '');
+  const fence = s.match(/```[a-zA-Z]*\s*([\s\S]*?)```/);
+  if (fence && fence[1].includes('{')) s = fence[1];
+  const a = s.indexOf('{'); if (a < 0) return null;
+  let depth = 0, inStr = false, esc = false, end = -1;
+  for (let i = a; i < s.length; i++) {
+    const ch = s[i];
+    if (inStr) { if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === '"') inStr = false; continue; }
+    if (ch === '"') inStr = true; else if (ch === '{') depth++; else if (ch === '}') { depth--; if (!depth) { end = i; break; } }
+  }
+  const body = end > 0 ? s.slice(a, end + 1) : s.slice(a) + '}';
+  for (const t of [body, nettoyer(body)]) { try { const o = JSON.parse(t); if (o && typeof o === 'object' && !Array.isArray(o)) return o; } catch (e) {} }
+  /* dernier recours : clé par clé */
+  const o = {}; const re = /["“”']?([A-Za-zÀ-ÿ0-9_ ]{2,40}?)["“”']?\s*:\s*("(?:[^"\\]|\\.)*"|“[^”]*”|'(?:[^'\\]|\\.)*'|-?[\d][\d\s.,]*)/g;
+  let m; while ((m = re.exec(body))) { let v = m[2].trim(); if (/^["“']/.test(v)) v = v.slice(1, -1).replace(/\\"/g, '"'); o[m[1]] = v; }
+  return Object.keys(o).length ? o : null;
+}
+/* Nom de l'IA renvoyé par le prompt -> nom affiché */
+function nomIA(v) {
+  const s = String(v || '').trim(); const k = normCle(s);
+  if (!k || /ton_nom/.test(k)) return '';
+  if (/claude|anthropic/.test(k)) return 'Claude';
+  if (/chatgpt|openai|gpt/.test(k)) return 'ChatGPT';
+  if (/gemini|bard|google/.test(k)) return 'Gemini';
+  if (/le_chat|mistral/.test(k)) return 'Le Chat';
+  if (/perplexity/.test(k)) return 'Perplexity';
+  if (/copilot/.test(k)) return 'Copilot';
+  if (/grok/.test(k)) return 'Grok';
+  return s.slice(0, 30);
+}
+/* Mesure d'audience Apphéro (page /stats/ de l'organisateur) : nom d'action + quelques détails, rien d'autre. */
+function trk(n, p) { try { window.ahTrack && window.ahTrack(n, p); } catch (e) {} }
+function lire() {
+  const raw = $('paste').value;
+  if (!raw.trim()) { flash(ui('vide'), false); return; }
+  const o = extraire(raw);
+  const res = {}; let n = 0;
+  if (o) for (const [k, v] of Object.entries(o)) { const nk = normCle(k); if (CLES.includes(nk) && (typeof v !== 'object' || v === null || Array.isArray(v))) { if (nk === 'ia') { res.ia = nomIA(v); continue; } res[nk] = v; n++; } }
+  if (!n) { flash(ui('rate'), false); trk('w_colle_rate'); return; }
+  if (!res.ia) res.ia = '';
+  lectureSeule = false; $('ami').hidden = true; lienPerso = '';
+  remplir(res); demoActif = false; T = 0;
+  compter(res); trk('w_genere', { ia: res.ia || '?', champs: n });
+  flash(ui('pret')(res.ia), true); generer();
+  $('paste').blur();
+  if (window.matchMedia('(max-width:900px)').matches) setTimeout(() => $('step3').scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+}
+$('read').onclick = lire;
+
+/* --- Faux chargement façon Wrapped (≈ 1,5 s) --- */
+let genEnCours = 0;
+function generer() {
+  const g = $('gen'), fill = $('genFill'), pc = $('genP'), tx = $('genT'), msgs = ui('gen');
+  const id = ++genEnCours, dur = 1500, t0 = performance.now();
+  setPlaying(false); T = 0; g.classList.add('on'); fill.style.width = '0%';
+  const etape = now => {
+    if (id !== genEnCours) return;
+    const x = Math.min(1, (now - t0) / dur);
+    const p = x < 0.45 ? x / 0.45 * 0.62 : x < 0.6 ? 0.62 + (x - 0.45) / 0.15 * 0.06 : 0.68 + (1 - Math.pow(1 - (x - 0.6) / 0.4, 2)) * 0.32;
+    fill.style.width = (p * 100).toFixed(1) + '%'; pc.textContent = Math.round(p * 100) + (langue() === 'en' ? '%' : ' %');
+    tx.textContent = msgs[Math.min(2, Math.floor(x * 3))];
+    if (x < 1) requestAnimationFrame(etape);
+    else setTimeout(() => { if (id !== genEnCours) return; g.classList.remove('on'); T = 0; setPlaying(true);
+      const st = document.querySelector('.stage'); st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop'); }, 220);
+  };
+  requestAnimationFrame(etape);
+}
+
+/* --- Templates --- */
+function majBoutonsTheme() {
+  const t = themeCourant(), th = ui('themes');
+  document.querySelectorAll('#themes button').forEach(b => { b.textContent = th[b.dataset.theme]; b.setAttribute('aria-pressed', String(b.dataset.theme === t)); });
+}
+document.querySelectorAll('#themes button').forEach(b => b.onclick = () => { trk('w_theme', { t: b.dataset.theme }); data.theme = b.dataset.theme; lienPerso = ''; sauver(); majBoutonsTheme(); if (!playing) drawFrame(T); });
+
+/* --- Son : musiques (Infraction, lofi) ou boucle maison + bruitages générés, aussi dans la vidéo --- */
+const PISTES = { doit: 'Do It', lemonade: 'Lemonade', gofunk: 'Go Funk', lofi: 'Lofi', synthe: 'Synthé' };
+const FICHIERS = { doit: 'musique/do-it.mp3', lemonade: 'musique/lemonade.mp3', gofunk: 'musique/go-funk.mp3', lofi: 'musique/lofi.mp3' };
+/* Bruitages : [slide, instant dans la slide (temps du dessin), type] */
+const SFX = (() => {
+  const L = [];
+  SLIDES.forEach((s, i) => { if (i) L.push([STARTS[i] - 0.05, 'whoosh']); });
+  const p = (i, lt, k = 'pop') => L.push([STARTS[i] + lt * SLOW, k]);
+  const t = (i, a, d, n) => { for (let k = 0; k < n; k++) L.push([STARTS[i] + (a + d * k / n) * SLOW, 'tick']); };
+  p(0, 0.12, 'tada'); p(0, 0.24); p(0, 0.42); p(0, 0.62); p(0, 1.05, 'blip');
+  p(1, 0.25); t(1, 0.6, 0.9, 12); p(1, 0.95, 'blip');
+  p(2, 0.2, 'boom');
+  p(3, 0.2); p(3, 0.78, 'crack'); p(3, 1.25, 'blip');
+  for (let k = 1; k < 40; k++) { const u = (-3 + Math.sqrt(9 + 44 * k)) / 22; if (0.5 + u > 2.5) break; p(4, 0.5 + u, 'click'); }
+  p(5, 0.2); p(5, 0.6, 'blip');
+  p(6, 0.2); p(6, 0.5, 'boing');
+  p(7, 0.2); t(7, 0.4, 0.6, 10); p(7, 1.0, 'blip');
+  p(8, 0.15, 'boom'); t(8, 0.6, 0.9, 12); p(8, 0.9);
+  p(9, 0.25, 'ding'); p(9, 0.4); p(9, 1.0, 'blip');
+  t(10, 0.3, 1.0, 12); p(10, 0.9); p(10, 1.1, 'boing');
+  p(11, 0.15); p(11, 0.35, 'ding'); p(11, 0.8, 'blip');
+  p(12, 0.25, 'boing'); p(12, 0.55);
+  p(13, 0.2, 'rewind');
+  p(14, 0.3, 'whoosh'); p(14, 0.5); p(14, 0.9, 'whoosh'); p(14, 1.1); p(14, 1.5, 'whoosh'); p(14, 1.7);
+  t(15, 0.4, 0.8, 10); p(15, 0.8); p(15, 1.0, 'blip');
+  for (let r = 5; r >= 2; r--) p(16, 0.35 + (5 - r) * 0.42, 'ding'); p(16, 2.05, 'tada');
+  t(17, 0.25, 0.9, 12); p(17, 1.65); p(17, 2.1, 'ding'); p(17, 3.75, 'tada');
+  return L.sort((x, y) => x[0] - y[0]);
+})();
+const Musique = (() => {
+  let ac = null, comp, musBus, sfxBus, out, bruit, on = false, dest = null, source = null;
+  let h0 = -1, pas = 0, dernierSfx = -1, piste = 'doit', src = null, buffers = {}, chargement = {};
+  const BPM = 118, P = 60 / BPM / 4;
+  const ACC = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], BASSE = [33, 29, 36, 31];
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  function init() {
+    if (ac) return true;
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
+    comp = ac.createDynamicsCompressor();
+    musBus = ac.createGain(); musBus.gain.value = 0.5; musBus.connect(comp);
+    sfxBus = ac.createGain(); sfxBus.gain.value = 0.55; sfxBus.connect(comp);
+    out = ac.createGain(); out.gain.value = 0; comp.connect(out); out.connect(ac.destination);
+    bruit = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = bruit.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    setInterval(planifier, 25); return true;
+  }
+  function charger(k) {
+    if (!FICHIERS[k] || buffers[k] || chargement[k]) return chargement[k];
+    chargement[k] = fetch(FICHIERS[k]).then(r => r.arrayBuffer()).then(b => new Promise((ok, ko) => ac.decodeAudioData(b, ok, ko)))
+      .then(buf => { buffers[k] = buf; h0 = -1; }).catch(() => { chargement[k] = null; });
+    return chargement[k];
+  }
+  function env(t, g, a, d, v) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+  function osc(type, f, t, d, v, filtre, bus = musBus) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+    let n = o; if (filtre) { const bq = ac.createBiquadFilter(); bq.type = 'lowpass'; bq.frequency.value = filtre; bq.Q.value = 3; o.connect(bq); n = bq; }
+    n.connect(g); g.connect(bus); env(t, g, 0.005, d, v); o.start(t); o.stop(t + d + 0.05); return o;
+  }
+  function souffle(t, type, f, d, v, bus = musBus, f2) {
+    const s = ac.createBufferSource(), bq = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = bruit; bq.type = type; bq.frequency.setValueAtTime(f, t);
+    if (f2) bq.frequency.exponentialRampToValueAtTime(f2, t + d); bq.Q.value = f2 ? 2 : 1;
+    s.connect(bq); bq.connect(g); g.connect(bus); env(t, g, f2 ? d * 0.4 : 0.002, f2 ? d * 0.6 : d, v); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.05);
+  }
+  /* Bruitages générés */
+  function bruitage(k, t) {
+    const r = 0.9 + Math.random() * 0.25, B = sfxBus;
+    if (k === 'pop') { const o = osc('sine', 420 * r, t, 0.09, 0.7, 0, B); o.frequency.exponentialRampToValueAtTime(1300 * r, t + 0.05); }
+    else if (k === 'blip') { osc('square', 880 * r, t, 0.05, 0.12, 3000, B); osc('square', 1320 * r, t + 0.06, 0.07, 0.12, 3000, B); }
+    else if (k === 'tick') osc('square', 1900 * r, t, 0.018, 0.08, 5000, B);
+    else if (k === 'click') { souffle(t, 'highpass', 3000, 0.02, 0.35, B); osc('sine', 2400 * r, t, 0.02, 0.2, 0, B); }
+    else if (k === 'whoosh') souffle(t, 'bandpass', 350, 0.32, 0.5, B, 4200);
+    else if (k === 'boom') { const o = osc('sine', 140, t, 0.45, 0.9, 0, B); o.frequency.exponentialRampToValueAtTime(38, t + 0.35); souffle(t, 'lowpass', 600, 0.25, 0.4, B); }
+    else if (k === 'crack') { souffle(t, 'bandpass', 2600, 0.12, 0.6, B); osc('square', 180, t, 0.06, 0.2, 1200, B); }
+    else if (k === 'ding') { osc('sine', 1318 * r, t, 0.55, 0.35, 0, B); osc('sine', 1976 * r, t, 0.35, 0.15, 0, B); }
+    else if (k === 'boing') { const o = osc('triangle', 220, t, 0.35, 0.5, 0, B); o.frequency.exponentialRampToValueAtTime(520, t + 0.08); o.frequency.exponentialRampToValueAtTime(260, t + 0.3); }
+    else if (k === 'rewind') { const o = osc('sawtooth', 1400, t, 0.4, 0.18, 2500, B); o.frequency.exponentialRampToValueAtTime(160, t + 0.38); }
+    else if (k === 'tada') { [523, 659, 784, 1046].forEach((f, i) => osc('triangle', f, t + i * 0.06, 0.4, 0.28, 0, B)); for (let i = 0; i < 6; i++) souffle(t + 0.05 + i * 0.05 * Math.random() * 2, 'highpass', 5000, 0.04, 0.25, B); }
+  }
+  function note(n, t) {
+    const bar = Math.floor(n / 16) % 4, st = n % 16, sec = Math.floor(n / 64) % 4;
+    if (st % 4 === 0) { const o = osc('sine', 150, t, 0.28, 0.9); o.frequency.exponentialRampToValueAtTime(42, t + 0.12); }
+    if (st === 4 || st === 12) { souffle(t, 'bandpass', 1800, 0.16, 0.5); osc('triangle', 190, t, 0.08, 0.25); }
+    if (st % 2 === 1 || st % 4 === 2) souffle(t, 'highpass', 8000, st % 4 === 2 ? 0.07 : 0.03, st % 4 === 2 ? 0.16 : 0.07);
+    if (st % 2 === 0) osc('sawtooth', mtof(BASSE[bar] + (st % 4 === 2 ? 12 : 0)), t, P * 1.5, 0.22, 700);
+    if (st % 4 === 2) ACC[bar].forEach(m => osc('square', mtof(m), t, 0.16, 0.045, 2400));
+    if (sec % 2 === 1 && st % 2 === 0) osc('triangle', mtof(ACC[bar][(st / 2) % 3] + 12 + (st >= 8 ? 12 : 0)), t, 0.14, 0.1);
+  }
+  function stopPiste() { if (src) { try { src.stop(); } catch (e) {} src = null; } }
+  function planifier() {
+    if (!ac) return;
+    const enreg = !!source, actif = enreg || (on && playing);
+    if (!actif) { if (h0 >= 0) stopPiste(); h0 = -1; return; }
+    const tl = enreg ? source() : ((T % TOTAL) + TOTAL) % TOTAL, now = ac.currentTime;
+    if (h0 < 0 || Math.abs((now - h0) - tl) > 0.25) {
+      h0 = now - tl; pas = Math.ceil(tl / P); dernierSfx = tl; stopPiste();
+      const buf = buffers[piste];
+      if (buf) { src = ac.createBufferSource(); src.buffer = buf; src.connect(musBus); src.start(now + 0.02, Math.min(tl, buf.duration - 0.05)); }
+      else if (FICHIERS[piste]) charger(piste);
+    }
+    musBus.gain.setTargetAtTime(tl > TOTAL - 1.2 ? 0.0001 : (FICHIERS[piste] ? 0.8 : 0.5), now, 0.2);
+    if (piste === 'synthe') while (h0 + pas * P < now + 0.12) { const t = h0 + pas * P; if (t >= now - 0.01) note(pas, t); pas++; }
+    const fin = tl + 0.12;
+    for (const [te, k] of SFX) if (te > dernierSfx && te <= fin) bruitage(k, Math.max(now, h0 + te));
+    dernierSfx = Math.max(dernierSfx, fin);
+  }
+  return {
+    get on() { return on; }, get piste() { return piste; },
+    choisir(k) { if (!PISTES[k]) return; piste = k; if (init() && FICHIERS[k]) charger(k); h0 = -1; },
+    basculer() { if (!init()) return false; ac.resume(); on = !on; out.gain.setTargetAtTime(on ? 1 : 0, ac.currentTime, 0.05); if (on && FICHIERS[piste]) charger(piste); h0 = -1; return on; },
+    async enregistrer(srcT) { if (!init()) return null; ac.resume(); if (FICHIERS[piste]) await charger(piste); dest = ac.createMediaStreamDestination(); comp.connect(dest); source = srcT; h0 = -1; return dest.stream.getAudioTracks()[0] || null; },
+    arreter() { if (dest) { try { comp.disconnect(dest); } catch (e) {} } dest = null; source = null; stopPiste(); h0 = -1; }
+  };
+})();
+function majPistes() { document.querySelectorAll('#pistes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.piste === Musique.piste))); }
+function majSon() { const b = $('son'); b.textContent = (Musique.on ? '🔊 ' : '🔇 ') + ui('son'); b.setAttribute('aria-pressed', String(Musique.on)); }
+$('son').onclick = () => { Musique.basculer(); majSon(); };
+document.querySelectorAll('#pistes button').forEach(b => b.onclick = () => { trk('w_son', { piste: b.dataset.piste }); Musique.choisir(b.dataset.piste); if (!Musique.on) Musique.basculer(); majSon(); majPistes(); try { localStorage.setItem('apphero-18-piste', b.dataset.piste); } catch (e) {} });
+try { const pp = localStorage.getItem('apphero-18-piste'); if (PISTES[pp]) Musique.choisir(pp); } catch (e) {}
+majPistes();
+$('paste').addEventListener('paste', () => setTimeout(lire, 30));
+$('demo').onclick = () => { trk('w_exemple'); lienPerso = ''; remplir(DEMOS[langue()]); demoActif = true; T = 0; flash(ui('exemple'), true); generer(); };
+
+/* --- Presse-papier --- */
+async function copier(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove(); return ok;
+  }
+}
+$('copyPrompt').onclick = async () => {
+  const ok = await copier(promptTexte()); const b = $('copyPrompt');
+  trk('w_prompt', { ok });
+  if (ok) { b.textContent = ui('copied'); b.classList.add('ok'); ouvrirSheet(); setTimeout(() => { b.textContent = ui('copy'); b.classList.remove('ok'); }, 2600); }
+  else { document.querySelector('details').open = true; toast(ui('copieBloquee')); }
+};
+/* --- Fenêtre « Ouvrir ton IA » après la copie --- */
+const sheet = $('sheet'); let parti = false, sheetFocus = null;
+function ouvrirSheet() {
+  $('openers').innerHTML = IAS.map(n => lienIA(n, 26, ui('ouvrir')(n))).join('');
+  sheetFocus = document.activeElement; sheet.classList.add('on'); setTimeout(() => $('openers').querySelector('a').focus({ preventScroll: true }), 60);
+}
+function fermerSheet() { sheet.classList.remove('on'); if (sheetFocus) sheetFocus.focus({ preventScroll: true }); }
+$('sheetClose').onclick = () => { fermerSheet(); parti = true; };
+sheet.addEventListener('click', e => { if (e.target === sheet) fermerSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) fermerSheet(); });
+$('openers').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { trk('w_ouvre_ia', { ia: a.dataset.ia, ou: 'fenetre' }); parti = true; setTimeout(fermerSheet, 300); } });
+/* Un logo touché dans l'étape 1 : copie le prompt puis ouvre l'IA */
+$('ais').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { trk('w_ouvre_ia', { ia: a.dataset.ia, ou: 'logos' }); copier(promptTexte()); parti = true; toast(ui('toastPrompt')); } });
+/* Retour sur la page : direction l'étape 2 */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !parti) return;
+  parti = false; flash(ui('retour'), true);
+  $('h2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+/* Bouton « Coller » (si le navigateur sait lire le presse-papier) */
+if (navigator.clipboard && navigator.clipboard.readText) {
+  $('pasteBtn').hidden = false; $('read').classList.replace('pink', 'ghost');
+  $('pasteBtn').onclick = async () => {
+    try { const t = await navigator.clipboard.readText(); if (!t.trim()) throw 0; $('paste').value = t; lire(); }
+    catch (e) { flash(ui('collerRate'), false); $('paste').focus(); }
+  };
+}
+
+/* --- Texte à poster : les 3 plus gros chiffres --- */
+function texteAPoster() {
+  const ia = iaNom();
+  const stats = [
+    [num('autoriser_sans_lire_nb'), n => ui('tw').autoriser(fmt(n))],
+    [num('mot_nb'), n => ui('tw').mot(txt('mot_le_plus_utilise'), fmt(n))],
+    [num('vous_avez_raison_nb'), n => ui('tw').raison(fmt(n))],
+    [num('heures_ensemble'), n => ui('tw').heures(fmt(n), ia)]
+  ].sort((a, b) => b[0] - a[0]).slice(0, 3);
+  const med = ['🥇', '🥈', '🥉'];
+  return ui('tw').titre(ia) + '\n\n' + stats.map((s, i) => `${med[i]} ${s[1](s[0])}`).join('\n') + `\n\n${ui('tw').fin} ${lienPerso || LIEN} #IAWrapped`;
+}
+$('tweet').onclick = async () => { trk('w_texte'); const ok = await copier(texteAPoster()); toast(ok ? ui('texteCopie') : ui('copieImpossible')); };
+
+/* --- Exports --- */
+const msg = $('msg'), progEl = $('prog'), progFill = progEl.querySelector('i');
+const btnMp4 = $('mp4'), btnGif = $('gif'), btnHtml = $('html');
+function setProgress(f) { progEl.style.display = f === null ? 'none' : 'block'; if (f !== null) progFill.style.width = (clamp(f) * 100).toFixed(1) + '%'; }
+function lock(b) { btnMp4.disabled = btnGif.disabled = btnHtml.disabled = $('jpg').disabled = b; if (btnPlay) btnPlay.disabled = b; }
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+function nomFichier(ext) {
+  const p = normCle(txt('pseudo') || '').replace(/_/g, '-').slice(0, 24);
+  return `wrapped-ia-2026${p ? '-' + p : ''}.${ext}`;
+}
+
+/* Image récap JPG (1080 x 1920) : toutes les stats sur une carte */
+function lignesAjustees(c, text, maxW, maxH, size, weight = 900, lhf = 1.05) {
+  text = prep(text); let lines;
+  for (let k = 0; k < 40; k++) {
+    setFont(c, size, weight); lines = wrap(c, text, maxW);
+    const widest = Math.max(...lines.map(l => c.measureText(l).width));
+    if (widest <= maxW && lines.length * size * lhf <= maxH) break;
+    size *= 0.92;
+  }
+  return { lines, size, lh: size * lhf };
+}
+function tuile(c, x, y, w, h, fond, encre, label, valeur, rot) {
+  c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(rot || 0); c.translate(-w / 2, -h / 2);
+  c.fillStyle = C.black; rrect(c, 6, 7, w, h, 20); c.fill();
+  c.fillStyle = fond; rrect(c, 0, 0, w, h, 20); c.fill();
+  c.textAlign = 'left'; c.textBaseline = 'top'; setFont(c, 17, 800); c.fillStyle = encre; c.globalAlpha = 0.75;
+  c.fillText(label.toUpperCase(), 16, 14); c.globalAlpha = 1;
+  const L = lignesAjustees(c, valeur, w - 32, h - 52, 40);
+  setFont(c, L.size, 900); c.textBaseline = 'middle';
+  const y0 = 42 + (h - 52) / 2 - (L.lines.length - 1) * L.lh / 2;
+  L.lines.forEach((ln, i) => c.fillText(ln, 16, y0 + i * L.lh));
+  c.restore();
+}
+function drawRecap(c) {
+  majTheme();
+  c.save(); c.textBaseline = 'middle';
+  bg(c, 1.7, 1, { bg: C.violet, blobs: [C.pink, C.blue, C.orange, C.pink], shapes: [C.yellow, C.green, C.pink, '#fff'], n: 8, shapeAlpha: 0.35 });
+  confettiRain(c, 1.3, 11, 14);
+  const ia = iaNom() || tr('ia'), R = ui('recap');
+  c.textAlign = 'center';
+  const t1 = R.mon + ' ' + ia; setFont(c, fit(c, t1, 420, 50)); c.fillStyle = 'rgba(0,0,0,.3)'; c.fillText(t1, 252, 82); c.fillStyle = '#fff'; c.fillText(t1, 250, 80);
+  const s2 = fit(c, 'Wrapped', 440, 104); setFont(c, s2); c.fillStyle = C.black; c.fillText('Wrapped', 256, 168); c.fillStyle = C.yellow; c.fillText('Wrapped', 250, 162);
+  setFont(c, 62); c.fillStyle = C.black; c.fillText('2026', 254, 238); c.fillStyle = C.green; c.fillText('2026', 250, 234);
+  mascot(c, 590, 155, 62, 1.2, 'happy', { spin: 0.4 });
+  logoBadge(c, 668, 82, 30, 2, 0);
+  const pc = pourcent(), se = session();
+  const T = [
+    [C.green, C.black, R.mot, `« ${txt('mot_le_plus_utilise')} » ${fmt(num('mot_nb'))} ${R.fois}`],
+    [C.red, '#fff', R.ordre, txt('top_ordre').toUpperCase()],
+    [C.pink, C.black, R.phrase, txt('phrase_numero_1')],
+    [C.blue, '#fff', R.autoriser, fmt(num('autoriser_sans_lire_nb'))],
+    [C.orange, C.black, R.genre, txt('genre_annee')],
+    [C.yellow, C.black, R.age, fmt(num('age_ia')) + ' ' + tr('ans')],
+    ['#FFFFFF', C.black, R.perso, txt('personnalite')],
+    [C.black, C.yellow, R.top + ' ' + pc.big.replace(NB, ' '), pc.rest],
+    ['#1C22A8', '#fff', R.session, se.big + ' ' + se.rest],
+    [C.claude, C.black, R.top1, top5()[0]],
+    [C.green, C.black, R.raison, fmt(num('vous_avez_raison_nb')) + ' ' + R.fois],
+    [C.pink, C.black, R.heures, fmt(num('heures_ensemble')) + ' h']
+  ];
+  const x0 = 34, gap = 16, tw = (W - x0 * 2 - gap) / 2, top = 300, th = 114, rg = 12;
+  T.forEach((t, i) => tuile(c, x0 + (i % 2) * (tw + gap), top + Math.floor(i / 2) * (th + rg), tw, th, t[0], t[1], t[2], t[3], ((hash(i * 3.7) - 0.5) * 0.025)));
+  const fin = txt('mot_de_fin');
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  const L = lignesAjustees(c, fin, 640, 76, 36, 900, 1.08);
+  setFont(c, L.size, 900);
+  L.lines.forEach((ln, i) => { const y = 1118 + (i - (L.lines.length - 1) / 2) * L.lh; c.fillStyle = C.black; c.fillText(ln, 362, y + 3); c.fillStyle = '#fff'; c.fillText(ln, 360, y); });
+  const ps = txt('pseudo');
+  if (ps) { const fs = fit(c, ps, 520, 30); setFont(c, fs, 900); const w = c.measureText(ps).width; c.fillStyle = '#fff'; rrect(c, 360 - w / 2 - 22, 1196 - 26, w + 44, 52, 26); c.fill(); c.fillStyle = C.black; c.fillText(ps, 360, 1197); }
+  c.globalAlpha = 0.75; setFont(c, 19, 800); c.fillStyle = '#fff'; c.fillText(tr('signature'), 360, 1258); c.globalAlpha = 1;
+  c.restore();
+  themeFx(c);
+  grain(c, 0.3);
+}
+async function exporterJpg() {
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
+  const c = cv.getContext('2d'); c.scale(1.5, 1.5); drawRecap(c);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92));
+  const name = nomFichier('jpg');
+  const file = new File([blob], name, { type: 'image/jpeg' });
+  const mobile = window.matchMedia('(pointer:coarse)').matches;
+  if (mobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], text: texteAPoster() }); msg.textContent = ui('partagee'); return; }
+    catch (e) { if (e.name === 'AbortError') { msg.textContent = ui('annule'); return; } }
+  }
+  download(blob, name);
+  msg.textContent = ui('jpgOk')(Math.max(1, Math.round(blob.size / 1024)));
+}
+$('jpg').onclick = async () => { trk('w_export', { f: 'jpg' }); lock(true); try { await exporterJpg(); } catch (e) { msg.textContent = ui('jpgKo') + e.message; } lock(false); };
+
+/* Vidéo : captureStream(30) + MediaRecorder, une boucle exacte */
+btnMp4.onclick = async () => {
+  if (!window.MediaRecorder || !canvas.captureStream) { msg.textContent = ui('noRec'); return; }
+  const types = ['video/mp4;codecs=avc1', 'video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+  const mime = types.find(m => MediaRecorder.isTypeSupported(m));
+  if (!mime) { msg.textContent = ui('noFmt'); return; }
+  trk('w_export', { f: 'video', mime: mime.split(';')[0], son: !!Musique.on });
+  busy = true; lock(true);
+  const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
+  msg.textContent = ui('rec')(ext.toUpperCase(), fmtSec(TOTAL));
+  try {
+    drawFrame(0);
+    const stream = canvas.captureStream(30);
+    /* Son seulement en AAC (MP4) ou en WebM : l'Opus dans un MP4 est refusé par X et Instagram */
+    let el = 0, mimeA = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.640028,mp4a.40.2'].find(m => MediaRecorder.isTypeSupported(m))
+      || (mime.startsWith('video/webm') ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus'].find(m => MediaRecorder.isTypeSupported(m)) : null);
+    const piste = mimeA ? await Musique.enregistrer(() => el) : null;
+    if (piste) stream.addTrack(piste); else mimeA = mime;
+    const rec = new MediaRecorder(stream, { mimeType: mimeA, videoBitsPerSecond: 16000000 });
+    const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(r => rec.onstop = r);
+    rec.start(250);
+    await new Promise(res => {
+      let t0 = 0;
+      function step(now) {
+        if (!t0) t0 = now;
+        el = (now - t0) / 1000;
+        if (el >= TOTAL) { drawFrame(0); res(); return; }
+        drawFrame(el); updateBars(el); setProgress(el / TOTAL);
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+    await new Promise(r => setTimeout(r, 120));
+    rec.stop(); await stopped; stream.getTracks().forEach(tr => tr.stop()); Musique.arreter();
+    const blob = new Blob(chunks, { type: mime.split(';')[0] });
+    download(blob, nomFichier(ext));
+    msg.textContent = ui('recOk')(ext.toUpperCase(), decimal(blob.size / 1048576)) + (ext === 'webm' ? ui('webm') : '');
+  } catch (e) { msg.textContent = ui('recKo') + e.message; Musique.arreter(); }
+  setProgress(null); busy = false; lock(false); T = 0;
+};
+function fmtSec(s) { return String(Math.round(s * 10) / 10).replace('.', tr('dec')) + NB + 's'; }
+
+/* GIF : gif.js (CDN), worker chargé en Blob, 12 i/s, 405x720, sans tramage */
+const GIF_JS = 'https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.js';
+const GIF_WORKER = 'https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.worker.js';
+let gifWorkerURL = null;
+async function loadGif() {
+  if (!window.GIF) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = GIF_JS; s.onload = res; s.onerror = () => rej(new Error(ui('gifNet'))); document.head.appendChild(s); });
+  if (!gifWorkerURL) { const txt = await (await fetch(GIF_WORKER)).text(); gifWorkerURL = URL.createObjectURL(new Blob([txt], { type: 'application/javascript' })); }
+}
+/* Postérisation légère : les dégradés gardent des aplats nets, le GIF reste léger sans tramage */
+const POSTER = 28;
+function posterize(c, w, h, step) {
+  const id = c.getImageData(0, 0, w, h), d = id.data;
+  for (let i = 0; i < d.length; i += 4) {
+    d[i] = Math.min(255, Math.round(d[i] / step) * step);
+    d[i + 1] = Math.min(255, Math.round(d[i + 1] / step) * step);
+    d[i + 2] = Math.min(255, Math.round(d[i + 2] / step) * step);
+  }
+  c.putImageData(id, 0, 0);
+}
+btnGif.onclick = async () => {
+  trk('w_export', { f: 'gif' });
+  busy = true; lock(true); setProgress(0);
+  try {
+    msg.textContent = ui('gifLoad');
+    await loadGif();
+    const GW = 405, GH = 720, FPS = 12, frames = Math.round(TOTAL * FPS);
+    const big = document.createElement('canvas'); big.width = W; big.height = H; const bctx = big.getContext('2d');
+    const small = document.createElement('canvas'); small.width = GW; small.height = GH; const sctx = small.getContext('2d', { willReadFrequently: true });
+    sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
+    const gif = new GIF({ workers: Math.min(8, Math.max(2, navigator.hardwareConcurrency || 4)), quality: 10, width: GW, height: GH, workerScript: gifWorkerURL, repeat: 0, dither: false, background: '#0B0B0D' });
+    const delays = [80, 80, 90]; // moyenne 83,3 ms = 12 i/s exact sur la boucle
+    for (let k = 0; k < frames; k++) {
+      drawFrame(k / FPS, bctx, { grain: false });
+      sctx.drawImage(big, 0, 0, GW, GH);
+      posterize(sctx, GW, GH, POSTER);
+      gif.addFrame(sctx, { copy: true, delay: delays[k % 3] });
+      if (k % 6 === 0) { msg.textContent = ui('gifFrames')(k + 1, frames); setProgress(0.35 * k / frames); drawFrame(k / FPS); updateBars(k / FPS); await new Promise(r => setTimeout(r, 0)); }
+    }
+    msg.textContent = ui('gifEnc');
+    gif.on('progress', p => { setProgress(0.35 + 0.65 * p); msg.textContent = ui('gifPct')(Math.round(p * 100)); });
+    const blob = await new Promise(res => { gif.on('finished', res); gif.render(); });
+    download(blob, nomFichier('gif'));
+    msg.textContent = ui('gifOk')(decimal(blob.size / 1048576));
+    setProgress(1); setTimeout(() => setProgress(null), 2500);
+  } catch (e) { msg.textContent = ui('gifKo') + e.message; setProgress(null); }
+  busy = false; lock(false);
+};
+
+/* HTML autonome : le moteur + tes données, la police embarquée si possible */
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap';
+function enBase64(blob) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); }); }
+async function policeEmbarquee() {
+  try {
+    const css = await (await fetch(FONT_CSS)).text();
+    const blocs = css.match(/\/\*\s*latin\s*\*\/\s*@font-face\s*{[^}]*}/g);
+    if (!blocs) return null;
+    const cache = {}; let out = '';
+    for (const b of blocs) {
+      const url = (b.match(/url\(([^)]+)\)/) || [])[1]; if (!url) continue;
+      if (!cache[url]) cache[url] = await enBase64(await (await fetch(url)).blob());
+      out += b.replace(url, cache[url]).replace(/\/\*\s*latin\s*\*\//, '') + '\n';
+    }
+    return out || null;
+  } catch (e) { return null; }
+}
+const PLAYER_CSS = `*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#0B0B0D;color:#fff;font-family:Montserrat,"Arial Black","Helvetica Neue",Arial,system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;min-height:100vh}
+.stage{position:relative;height:min(84vh,calc((100vw - 32px)*16/9));aspect-ratio:9/16;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);background:#0B0B0D}
+canvas#c{width:100%;height:100%;display:block;cursor:pointer}
+.bars{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px;z-index:2}
+.bar{flex:1;height:4px;background:rgba(255,255,255,.38);border-radius:3px;overflow:hidden;cursor:pointer}
+.bar i{display:block;height:100%;width:0;background:#fff}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;background:#0B0B0D;z-index:3}
+button{font:800 15px Montserrat,"Arial Black",system-ui,sans-serif;padding:12px 20px;border-radius:999px;border:0;cursor:pointer;background:#fff;color:#0B0B0D}
+p{margin:0;font:700 13px Montserrat,system-ui,sans-serif;color:#aaa;text-align:center}
+a{color:#ddd}`;
+const SC = 'scr' + 'ipt';
+const echapJS = s => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<(?=!--)/g, '\\x3C');
+btnHtml.onclick = async () => {
+  trk('w_export', { f: 'html' });
+  lock(true); msg.textContent = ui('htmlPrep');
+  try {
+    const police = await policeEmbarquee();
+    const propres = { lang: langue(), theme: themeCourant() }; for (const k of CLES) if (data[k] !== undefined && data[k] !== '') propres[k] = data[k];
+    const json = JSON.stringify(propres, null, 1).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, ch => '\\u' + ch.charCodeAt(0).toString(16));
+    const titre = `Wrapped ${iaNom() || tr('ia')} 2026` + (txt('pseudo') ? ' · ' + txt('pseudo') : '');
+    const esc = s => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const html = `<!DOCTYPE html>
+<html lang="${langue()}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(titre)}</title>
+${police ? '<style>' + police + '</style>' : '<link href="' + FONT_CSS + '" rel="stylesheet">'}
+<style>${PLAYER_CSS}</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="c" width="720" height="1280"></canvas>
+  <div class="bars" id="bars"></div>
+  <div class="loading" id="loading">${ui('loading')}</div>
+</div>
+<button id="play">${PLAY_TXT[langue()][0]}</button>
+<p>${ui('htmlCredit')} <a href="${LIEN}">IA Wrapped · Apphéro 18/30</a></p>
+<${SC}>
+const data = ${json};
+</${SC}>
+<${SC}>
+${echapJS($('engine').textContent)}
+</${SC}>
+<${SC}>
+${echapJS($('player').textContent)}
+</${SC}>
+</body>
+</html>
+`;
+    const blob = new Blob([html], { type: 'text/html' });
+    download(blob, nomFichier('html'));
+    msg.textContent = ui('htmlOk')(Math.max(1, Math.round(blob.size / 1024)), !!police);
+  } catch (e) { msg.textContent = ui('htmlKo') + e.message; }
+  lock(false);
+};
+
+/* --- Langue : ?lang=, sinon choix gardé, sinon langue du navigateur --- */
+const LANG_KEY = 'apphero-18-lang';
+function langueDepart() {
+  const q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2);
+  if (I18N[q]) return q;
+  try { const s = localStorage.getItem(LANG_KEY); if (I18N[s]) return s; } catch (e) {}
+  const n = (navigator.language || 'fr').slice(0, 2).toLowerCase();
+  return I18N[n] ? n : 'en';
+}
+function appliquerLangue(l, garder) {
+  const avant = langue();
+  data.lang = l;
+  document.documentElement.lang = l;
+  document.title = ui('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => { const v = ui(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
+  canvas.setAttribute('aria-label', ui('canvas'));
+  $('promptTxt').textContent = promptTexte();
+  document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  setPlaying(playing); majBoutonsTheme(); majSon();
+  if (typeof amiData !== 'undefined' && amiData && lectureSeule) $('amiTxt').textContent = ui('amiVoir')(txt('pseudo'), iaNom());
+  if (typeof classement === 'function' && avant !== l) classement();
+  if (garder) { try { localStorage.setItem(LANG_KEY, l); } catch (e) {} }
+  if (demoActif && avant !== l) remplir(DEMOS[l]);
+}
+document.querySelectorAll('.langs button').forEach(b => b.onclick = () => { trk('w_langue', { l: b.dataset.lang }); appliquerLangue(b.dataset.lang, true); $('flash').textContent = ''; });
+appliquerLangue(langueDepart(), false);
+
+/* --- Démarrage : dernier Wrapped de cet appareil, sinon l'exemple --- */
+/* ================= Partage, cartes, duel, classement ================= */
+const API = '/api/wrapped/';
+const instantane = () => { const o = { lang: langue(), theme: themeCourant() }; for (const k of CLES) if (data[k] !== undefined && data[k] !== '') o[k] = data[k]; return o; };
+function monWrapped() {
+  if (!lectureSeule && !demoActif) return instantane();
+  try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s && typeof s === 'object') return s; } catch (e) {}
+  return null;
+}
+function compter(res) { try { fetch(API + 'vu', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ia: res.ia || '', mot: res.mot_le_plus_utilise || '' }), keepalive: true }).then(() => setTimeout(classement, 1500)); } catch (e) {} }
+
+/* Lien à partager */
+async function creerLien() {
+  if (lienPerso) return lienPerso;
+  const r = await fetch(API + 'partage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(instantane()) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.id) throw new Error(j.error || r.status);
+  lienPerso = location.origin.replace(/^http:\/\/localhost(:\d+)?/, 'https://apphero.cloud') + '/18/w/' + j.id;
+  return lienPerso;
+}
+$('lien').onclick = async () => {
+  const b = $('lien'); b.disabled = true;
+  try {
+    const url = await creerLien(); trk('w_lien');
+    const mobile = window.matchMedia('(pointer:coarse)').matches;
+    if (mobile && navigator.share) { try { await navigator.share({ url, text: texteAPoster() }); } catch (e) {} }
+    else { await copier(url); toast(ui('lienOk')); }
+    msg.textContent = url + ' · ' + ui('lienNote');
+  } catch (e) { msg.textContent = ui('lienKo') + e.message; }
+  b.disabled = false;
+};
+
+/* Feuille réutilisable */
+const sheet2 = $('sheet2');
+function ouvrir2(titre, texte, html) { $('sheet2H').textContent = titre; $('sheet2P').textContent = texte; $('sheet2Body').innerHTML = html; sheet2.classList.add('on'); }
+function fermer2() { sheet2.classList.remove('on'); }
+$('sheet2Close').onclick = fermer2;
+sheet2.addEventListener('click', e => { if (e.target === sheet2) fermer2(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fermer2(); });
+async function partagerOuTelecharger(blobs, noms) {
+  const files = blobs.map((b, i) => new File([b], noms[i], { type: 'image/jpeg' }));
+  if (window.matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files })) {
+    try { await navigator.share({ files }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  blobs.forEach((b, i) => setTimeout(() => download(b, noms[i]), i * 350));
+}
+
+/* Cartes pour les stories : les slides les plus fortes, figées, en 1080 x 1920 */
+const CARTES = [16, 10, 7, 4, 9, 14];
+function carte(i) {
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const c = cv.getContext('2d');
+  c.scale(1.5, 1.5); majTheme();
+  const t = STARTS[i] + SLIDES[i].dur - 0.12;
+  renderSlide(c, i, t - STARTS[i]); themeFx(c); grain(c, 0.4);
+  c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; setFont(c, 22, 800); c.globalAlpha = 0.8; c.fillStyle = '#fff';
+  c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 6; c.fillText('IA Wrapped · apphero.cloud/18', 360, 1252); c.restore();
+  return cv;
+}
+const enBlob = cv => new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
+$('cartes').onclick = async () => {
+  if (busy) return;
+  trk('w_cartes');
+  const cvs = CARTES.map(carte);
+  const blobs = await Promise.all(cvs.map(enBlob));
+  const noms = CARTES.map((k, i) => nomFichier('jpg').replace(/\.jpg$/, `-carte-${i + 1}.jpg`));
+  const urls = blobs.map(b => URL.createObjectURL(b));
+  ouvrir2(ui('cartesH'), ui('cartesP'), `<div class="cartes-grid">${urls.map((u, i) => `<button type="button" data-k="${i}"><img src="${u}" alt=""></button>`).join('')}</div>
+    <button class="yellow post" id="toutes" type="button">${ui('toutPartager')}</button>`);
+  $('sheet2Body').querySelectorAll('[data-k]').forEach(b => b.onclick = () => partagerOuTelecharger([blobs[+b.dataset.k]], [noms[+b.dataset.k]]));
+  $('toutes').onclick = () => partagerOuTelecharger(blobs, noms);
+};
+
+/* Duel */
+function avec(d, fn) {
+  const save = { ...data };
+  for (const k of CLES) data[k] = d[k] !== undefined ? d[k] : '';
+  try { return fn(); } finally { for (const k of Object.keys(data)) delete data[k]; Object.assign(data, save); }
+}
+function nomDuel(d, def) { return avec(d, () => txt('pseudo') || (iaNom() ? def + ' · ' + iaNom() : def)); }
+function dessinerDuel(c, A, B) {
+  majTheme();
+  const nA = nomDuel(A, ui('moi')), nB = nomDuel(B, ui('ami'));
+  bg(c, 1.3, 21, { bg: C.black, blobs: [C.pink, C.blue, C.violet, C.orange], shapes: [C.yellow, C.green, C.pink, '#fff'], n: 8, shapeAlpha: 0.35 });
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  setFont(c, 150); c.fillStyle = C.pink; c.fillText(ui('duelTitre'), 364, 134); c.fillStyle = C.yellow; c.fillText(ui('duelTitre'), 360, 128);
+  const col = [C.green, C.pink];
+  [[nA, 190], [nB, 530]].forEach(([n, x], k) => {
+    c.fillStyle = col[k]; rrect(c, x - 160, 228, 320, 72, 36); c.fill();
+    setFont(c, fit(c, n, 290, 34)); c.fillStyle = C.black; c.fillText(n, x, 265);
+  });
+  setFont(c, 44); c.fillStyle = '#fff'; c.fillText('VS', 360, 265);
+  let sA = 0, sB = 0;
+  ui('duelStats').forEach(([k, lab], i) => {
+    const a = avec(A, () => num(k)), b = avec(B, () => num(k));
+    const y = 330 + i * 116;
+    c.fillStyle = 'rgba(255,255,255,.08)'; rrect(c, 30, y, 660, 104, 24); c.fill();
+    setFont(c, 24, 800); c.fillStyle = 'rgba(255,255,255,.75)'; c.fillText(lab, 360, y + 24);
+    const gA = a > b, gB = b > a; if (gA) sA++; if (gB) sB++;
+    [[a, 190, gA, 0], [b, 530, gB, 1]].forEach(([v, x, g, kk]) => {
+      setFont(c, fit(c, fmt(v), 280, 56)); c.fillStyle = g ? col[kk] : '#fff'; c.fillText(fmt(v), x, y + 68);
+      if (g) { setFont(c, 34); c.fillText('👑', x + (kk ? -150 : 150), y + 66); }
+    });
+  });
+  setFont(c, 110); c.fillStyle = C.green; c.fillText(String(sA), 190, 1160); c.fillStyle = C.pink; c.fillText(String(sB), 530, 1160);
+  setFont(c, 60); c.fillStyle = '#fff'; c.fillText('–', 360, 1160);
+  const v = sA === sB ? ui('egalite') : ui('gagne')(sA > sB ? nA : nB);
+  setFont(c, fit(c, v, 640, 40)); c.fillStyle = C.yellow; c.fillText(v, 360, 1072);
+  setFont(c, 20, 800); c.globalAlpha = 0.75; c.fillStyle = '#fff'; c.fillText(tr('signature'), 360, 1258); c.globalAlpha = 1;
+  themeFx(c); grain(c, 0.2);
+}
+function idDepuis(s) { const m = String(s || '').match(/(?:\/18\/w\/|[?&]w=)([A-Za-z0-9]{10})/) || String(s || '').trim().match(/^([A-Za-z0-9]{10})$/); return m ? m[1] : ''; }
+async function chargerAmi(id) {
+  const r = await fetch(API + 'partage/' + id); if (!r.ok) throw new Error('404');
+  return (await r.json()).data;
+}
+async function lancerDuel(B) {
+  const A = monWrapped(); if (!A) { ouvrir2(ui('duelH'), ui('duelSans'), ''); return; }
+  trk('w_duel');
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const c = cv.getContext('2d'); c.scale(1.5, 1.5);
+  dessinerDuel(c, A, B);
+  const blob = await enBlob(cv), url = URL.createObjectURL(blob), nom = nomFichier('jpg').replace(/\.jpg$/, '-duel.jpg');
+  ouvrir2(ui('duelH'), '', `<img class="duel-img" src="${url}" alt=""><button class="yellow post" id="duelDl" type="button">${window.matchMedia('(pointer:coarse)').matches ? ui('partagerImg') : ui('duelImg')}</button>`);
+  $('duelDl').onclick = () => partagerOuTelecharger([blob], [nom]);
+}
+function formulaireDuel() {
+  ouvrir2(ui('duelH'), ui('duelP'), `<input id="duelUrl" type="url" placeholder="${ui('duelLien')}" autocomplete="off"><div class="flash" id="duelMsg"></div><button class="pink post" id="duelGo" type="button">${ui('duelGo')}</button>`);
+  $('duelGo').onclick = async () => {
+    const id = idDepuis($('duelUrl').value); if (!id) { $('duelMsg').textContent = ui('duelLienKo'); $('duelMsg').className = 'flash err'; return; }
+    try { await lancerDuel(await chargerAmi(id)); } catch (e) { $('duelMsg').textContent = ui('duelLienKo'); $('duelMsg').className = 'flash err'; }
+  };
+}
+$('duel').onclick = () => { if (amiData && monWrapped()) lancerDuel(amiData); else if (!monWrapped()) ouvrir2(ui('duelH'), ui('duelSans'), ''); else formulaireDuel(); };
+$('amiDuel').onclick = () => { if (monWrapped()) lancerDuel(amiData); else { ouvrir2(ui('duelH'), ui('duelSans'), ''); } };
+$('amiFais').onclick = () => { $('h1').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+
+/* Classement en direct */
+async function classement() {
+  try {
+    const r = await fetch(API + 'classement'); if (!r.ok) return; const j = await r.json();
+    $('classTotal').textContent = ui('classTotal')(fmt(j.total || 0));
+    const max = Math.max(1, ...(j.ias || []).map(x => x.n)), tot = (j.ias || []).reduce((a, x) => a + x.n, 0) || 1;
+    const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    $('classIA').innerHTML = (j.ias || []).length ? j.ias.map(x => `<li><i style="width:${(x.n / max * 100).toFixed(1)}%"></i><span>${LOGOS[x.ia] ? logoSvg(x.ia, 16) + ' ' : ''}${esc(x.ia === 'Autre' ? ui('autre') : x.ia)}</span><span>${Math.round(x.n / tot * 100)}${tr('pct')}</span></li>`).join('') : `<li><span>${ui('classVide')}</span></li>`;
+    $('classMot').innerHTML = (j.mots || []).length ? j.mots.map((x, i) => `<li><span>${i + 1}. « ${esc(x.mot)} »</span><b>${fmt(x.n)}</b></li>`).join('') : `<li><span>${ui('classVide')}</span></li>`;
+  } catch (e) {}
+}
+classement(); setInterval(() => { if (document.visibilityState === 'visible') classement(); }, 30000);
+
+/* Ouverture d'un Wrapped partagé (?w=…) */
+async function ouvrirPartage(id) {
+  try {
+    const d = await chargerAmi(id);
+    amiData = d; lectureSeule = true; demoActif = false; trk('w_lien_ouvert', { ia: d.ia || '?' });
+    remplir(d); if (THEMES[d.theme]) data.theme = d.theme; majBoutonsTheme(); T = 0;
+    $('amiTxt').textContent = ui('amiVoir')(txt('pseudo'), iaNom());
+    $('ami').hidden = false; flash('', true);
+    if (window.matchMedia('(max-width:900px)').matches) setTimeout(() => $('step3').scrollIntoView({ behavior: 'smooth', block: 'start' }), 500);
+  } catch (e) { flash(ui('amiKo'), false); trk('w_lien_mort'); }
+}
+
+(function init() {
+  const wId = idDepuis(location.search);
+  if (wId) { lectureSeule = true; remplir(DEMOS[langue()]); demoActif = true; ouvrirPartage(wId); return; }
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
+  if (saved && typeof saved === 'object') { remplir(saved); if (THEMES[saved.theme]) data.theme = saved.theme; majBoutonsTheme(); flash(ui('revenu'), true); }
+  else { remplir(DEMOS[langue()]); demoActif = true; }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MeetIA · Delegate love.</title>
+<meta name="description" content="MeetIA creates Mitya, an AI agent who dates for you. Serious dating, finally without you.">
+<meta name="theme-color" content="#FFF8F6">
+<meta property="og:title" content="MeetIA · Delegate love.">
+<meta property="og:description" content="Your agent is ready. He's more interesting than you.">
+<meta property="og:image" content="https://apphero.cloud/apps/20-meetia/media/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../media/favicon.png">
+<link rel="apple-touch-icon" href="../../media/apple-touch-icon.png">
+<link rel="preload" href="../fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../meetia.css">
+
+<style>
+.wrap { width: min(1180px, 100% - 32px); margin: 0 auto; }
+section { padding: 96px 0; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--signal-soft); color: var(--signal-pressed); font: 700 13px/1 var(--sans); }
+.titre { font: 400 clamp(38px, 5.4vw, 64px)/1 var(--serif); letter-spacing: -.03em; max-width: 17ch; margin-top: 18px; }
+.titre em { color: var(--signal); }
+.intro { color: var(--ink-2); font-size: 18px; max-width: 52ch; margin-top: 16px; }
+
+/* En-tête */
+.barre { position: sticky; top: 0; z-index: 30; background: rgba(255, 255, 255, .92); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+.barre.bord { border-color: var(--line); }
+.barre .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+.barre nav { display: flex; align-items: center; gap: 26px; font: 600 15px/1 var(--sans); color: var(--ink-2); }
+.barre nav a { text-decoration: none; }
+.barre nav a:hover { color: var(--ink); }
+.barre .btn { min-height: 44px; padding: 0 20px; font-size: 15px; color: #fff; }
+@media (max-width: 860px) { .barre nav .lien { display: none; } }
+
+/* Hero */
+.hero { padding: 56px 0 80px; overflow: hidden; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 48px; align-items: center; }
+.hero h1 { font: 400 clamp(46px, 6.2vw, 82px)/.98 var(--serif); letter-spacing: -.03em; margin-top: 22px; }
+.hero h1 .avant { display: block; font-size: .5em; line-height: 1.12; color: var(--ink-2); margin-bottom: 14px; letter-spacing: -.02em; }
+.hero h1 em { color: var(--signal); }
+.hero .sous { font-size: 18.5px; color: var(--ink-2); max-width: 40ch; margin: 24px 0 30px; }
+.hero .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.hero .plus-tard { margin-top: 22px; font: 400 italic 21px/1.2 var(--serif); color: var(--ink-2); }
+.presse { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; color: var(--ink-3); font-size: 13.5px; }
+.presse b { font: 700 16px/1 var(--sans); color: #B9B2AC; letter-spacing: -.01em; }
+.scene { position: relative; justify-self: center; }
+.scene .tel { width: min(340px, 82vw); cursor: pointer; }
+.scene .halo { position: absolute; inset: 10% -30% 0; z-index: -1; background: radial-gradient(closest-side, rgba(249, 65, 93, .22), rgba(249, 65, 93, 0)); filter: blur(10px); }
+.scene .bulle-flottante { position: absolute; z-index: 2; padding: 11px 14px; border-radius: 16px; background: var(--surface); box-shadow: var(--ombre-carte); font: 600 13.5px/1.35 var(--sans); max-width: 210px; }
+.scene .bulle-flottante small { display: block; color: var(--ink-3); font-size: 11.5px; margin-bottom: 2px; }
+.scene .b1 { left: -150px; top: 18%; }
+.scene .b2 { right: -130px; bottom: 22%; }
+.scene .b2 b { color: var(--convergence); }
+@media (max-width: 1100px) { .scene .b1 { left: -90px; } .scene .b2 { right: -70px; } }
+@media (max-width: 900px) {
+  .hero .wrap { grid-template-columns: 1fr; }
+  .scene { margin-top: 10px; }
+  .scene .b1 { left: -14px; top: 8%; } .scene .b2 { right: -14px; bottom: 16%; }
+}
+@media (max-width: 480px) { .scene .bulle-flottante { display: none; } }
+
+/* Chiffres */
+.chiffres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 50px; }
+.chiffre { padding: 26px 22px; border-radius: 16px; background: var(--surface); box-shadow: var(--ombre-douce); }
+.chiffre .n { font: 400 clamp(48px, 5vw, 64px)/1 var(--serif); letter-spacing: -.03em; }
+.chiffre .n small { font-size: .5em; margin-left: 2px; }
+.chiffre p { margin-top: 10px; color: var(--ink-2); font-size: 15px; }
+.chiffre:first-child { background: var(--ink); color: #fff; }
+.chiffre:first-child p { color: #B8B2AD; }
+.source { margin-top: 18px; }
+@media (max-width: 900px) { .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Étapes */
+.etapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 50px; }
+.etape { padding: 26px 24px; border-radius: 16px; background: var(--surface); box-shadow: var(--ombre-douce); }
+.etape .num { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--grad); color: #fff; font: 800 16px/1 var(--sans); }
+.etape h3 { font-size: 22px; margin: 20px 0 10px; }
+.etape p { color: var(--ink-2); }
+.etape .glace { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+@media (max-width: 820px) { .etapes { grid-template-columns: 1fr; } }
+
+/* Démo chat */
+.demo { background: var(--surface-2); }
+.demo .wrap { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; }
+.demo .tel { width: min(320px, 82vw); justify-self: center; }
+.chat { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--paper); }
+.chat-tete { padding: 46px 14px 10px; display: flex; align-items: center; gap: 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.chat-tete .av { width: 36px; height: 36px; border-radius: 50%; background-size: cover; flex: none; }
+.chat-tete b { display: block; font: 800 14px/1.2 var(--sans); }
+.chat-tete span { font-size: 11.5px; color: var(--convergence); font-weight: 600; }
+.chat-fil { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 12px; }
+.chat .m { max-width: 78%; padding: 9px 12px; border-radius: 18px; font: 500 13px/1.35 var(--sans); filter: blur(4px); animation: m-in .3s ease-out both; }
+.chat .m.a { align-self: flex-start; background: var(--surface); box-shadow: var(--ombre-douce); border-bottom-left-radius: 6px; }
+.chat .m.b { align-self: flex-end; background: var(--signal); color: #fff; border-bottom-right-radius: 6px; }
+.chat .res { align-self: center; max-width: 92%; padding: 9px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font: 600 12px/1.35 var(--sans); text-align: center; animation: m-in .3s ease-out both; }
+.chat .res b { color: var(--signal); }
+@keyframes m-in { from { opacity: 0; transform: translateY(6px); } }
+.chat-pied { padding: 10px 12px 22px; background: var(--surface); border-top: 1px solid var(--line); }
+.chat-pied span { display: block; padding: 11px 14px; border-radius: 999px; background: var(--surface-2); color: var(--ink-3); font-size: 12.5px; }
+.resume { margin-top: 30px; padding: 24px 26px; border-radius: 16px; background: var(--surface); box-shadow: var(--ombre-douce); }
+.resume .n { font: 400 42px/1 var(--serif); letter-spacing: -.02em; }
+.resume dl { margin: 16px 0 0; display: grid; gap: 8px; }
+.resume dl div { display: flex; gap: 12px; }
+.resume dt { color: var(--ink-2); min-width: 140px; }
+.resume dd { margin: 0; font-weight: 700; }
+.resume .evite dd { color: var(--signal); }
+@media (max-width: 900px) { .demo .wrap { grid-template-columns: 1fr; } }
+
+/* Fonctionnalités */
+.fonctions { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-top: 50px; }
+.fonction { grid-column: span 2; padding: 26px 24px; border-radius: 16px; background: var(--surface); box-shadow: var(--ombre-douce); display: flex; flex-direction: column; gap: 10px; min-height: 220px; }
+.fonction:nth-child(4), .fonction:nth-child(5) { grid-column: span 3; }
+.fonction .ico { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--signal-soft); color: var(--signal); margin-bottom: auto; }
+.fonction .ico svg { width: 24px; height: 24px; }
+.fonction h3 { font-size: 21px; margin-top: 18px; }
+.fonction p { color: var(--ink-2); }
+.fonction.sombre { background: var(--ink); color: #fff; }
+.fonction.sombre p { color: #B8B2AD; }
+.fonction.sombre .ico { background: #26262A; color: var(--gold); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { padding: 6px 11px; border-radius: 12px; background: var(--surface-2); font: 600 12.5px/1 var(--sans); color: var(--ink-2); }
+@media (max-width: 900px) { .fonctions { grid-template-columns: 1fr; } .fonction, .fonction:nth-child(4), .fonction:nth-child(5) { grid-column: auto; min-height: 0; } }
+
+/* Témoignages */
+.temoins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 50px; }
+.temoin { margin: 0; border-radius: 16px; overflow: hidden; background: var(--surface); box-shadow: var(--ombre-douce); display: flex; flex-direction: column; }
+.temoin .ph { position: relative; aspect-ratio: 4 / 3; background-size: cover; background-position: center 22%; }
+.temoin .ph::after { content: ""; position: absolute; inset: 50% 0 0; background: linear-gradient(transparent, rgba(18,18,20,.55)); }
+.temoin .ph b { z-index: 1; position: absolute; left: 14px; bottom: 12px; color: #fff; font: 800 19px/1 var(--sans); }
+.temoin .ph b span { font-weight: 600; }
+.temoin blockquote { margin: 0; padding: 18px 18px 22px; font: 400 23px/1.18 var(--serif); letter-spacing: -.01em; }
+.temoin small { display: block; padding: 0 18px 18px; margin-top: auto; color: var(--ink-3); font-size: 12.5px; }
+@media (max-width: 1000px) { .temoins { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .temoins { grid-template-columns: 1fr; } }
+
+/* Forfaits */
+.forfaits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 50px; align-items: stretch; }
+.forfait { position: relative; padding: 28px 24px 24px; border-radius: 20px; background: var(--surface); box-shadow: var(--ombre-douce); display: flex; flex-direction: column; gap: 16px; }
+.forfait .nom { display: flex; align-items: center; gap: 8px; font: 800 20px/1 var(--sans); }
+.forfait .prix { font: 400 48px/1 var(--serif); letter-spacing: -.02em; }
+.forfait .prix small { font: 600 14px/1 var(--sans); color: var(--ink-2); letter-spacing: 0; }
+.forfait .desc { color: var(--ink-2); font-size: 14.5px; }
+.forfait ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: 14.5px; flex: 1; }
+.forfait li { display: flex; gap: 10px; }
+.forfait li::before { content: ""; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--signal-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.5l2.6 2.5L14 7.5' fill='none' stroke='%23F9415D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center; }
+.forfait.or { background: linear-gradient(180deg, #FFFDF5, #FFF6DA); box-shadow: 0 0 0 2px var(--gold), var(--ombre-carte); }
+.forfait.or li::before { background-color: var(--gold-soft); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.5l2.6 2.5L14 7.5' fill='none' stroke='%23121214' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.forfait.noir { background: var(--ink); color: #fff; }
+.forfait.noir .desc, .forfait.noir .prix small { color: #B8B2AD; }
+.forfait.noir li::before { background-color: #26262A; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 10.5l2.6 2.5L14 7.5' fill='none' stroke='%236E4BFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.forfait .badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); padding: 6px 12px; border-radius: 999px; background: var(--gold); color: var(--ink); font: 800 12px/1 var(--sans); white-space: nowrap; }
+.forfait .btn { width: 100%; }
+.forfait.noir .btn[disabled] { background: #26262A; color: #8D8781; }
+@media (max-width: 900px) { .forfaits { grid-template-columns: 1fr; } }
+
+/* Comparatif */
+.table-c { margin-top: 46px; overflow-x: auto; padding: 6px; border-radius: 20px; background: var(--surface); box-shadow: var(--ombre-douce); }
+.table-c table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; }
+.table-c th, .table-c td { padding: 15px 16px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+.table-c thead th { border-top: 0; font: 800 16px/1.2 var(--sans); padding-top: 18px; }
+.table-c tbody th { font-weight: 600; color: var(--ink-2); width: 22%; }
+.table-c .nous { background: var(--signal-soft); font-weight: 700; }
+.table-c thead .nous { border-radius: 14px 14px 0 0; }
+.table-c tbody tr:last-child .nous { border-radius: 0 0 14px 14px; }
+.table-c .archaique { color: var(--ink-3); }
+.table-c thead .archaique small { display: block; width: max-content; margin-top: 6px; padding: 4px 8px; border-radius: 999px; background: var(--gold-soft); color: #7A5A06; font: 700 11px/1 var(--sans); }
+.mot-l { font: 700 18px/1 var(--sans); letter-spacing: -.035em; }
+.mot-l em { font: 400 italic 21px/1 var(--serif); color: var(--signal); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* FAQ */
+.faq .wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 50px; }
+.questions { display: grid; gap: 10px; }
+.questions details { background: var(--surface); border-radius: 16px; padding: 0 22px; box-shadow: var(--ombre-douce); }
+.questions summary { list-style: none; cursor: pointer; padding: 20px 34px 20px 0; font: 700 17px/1.35 var(--sans); position: relative; }
+.questions summary::-webkit-details-marker { display: none; }
+.questions summary::after { content: "+"; position: absolute; right: 0; top: 50%; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font: 600 18px/26px var(--sans); text-align: center; transition: transform .2s; }
+.questions details[open] summary::after { transform: rotate(45deg); }
+.questions details p { padding: 0 0 20px; color: var(--ink-2); max-width: 60ch; }
+@media (max-width: 900px) { .faq .wrap { grid-template-columns: 1fr; gap: 24px; } }
+
+/* Appel final */
+.campagne { background: #121214; color: #fff; }
+.campagne .wrap { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 64px; align-items: center; }
+.campagne .cp-video { position: relative; border-radius: 34px; overflow: hidden; aspect-ratio: 9 / 16; background: #000; box-shadow: 0 40px 90px rgba(249,65,93,.25); border: 8px solid #26262B; }
+.campagne video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.campagne .cp-son { position: absolute; right: 14px; bottom: 14px; border: 0; border-radius: 999px; padding: 10px 16px; background: rgba(255,255,255,.92); color: #121214; font: 700 13px/1 var(--sans); cursor: pointer; }
+.campagne .titre { color: #fff; }
+.campagne .intro { color: rgba(255,255,255,.75); }
+.campagne .cp-chiffres { list-style: none; padding: 0; margin: 28px 0 0; display: flex; gap: 34px; flex-wrap: wrap; }
+.campagne .cp-chiffres b { display: block; font: 400 64px/1 var(--serif); color: var(--signal); }
+.campagne .cp-chiffres span { font: 600 14px/1.4 var(--sans); color: rgba(255,255,255,.7); }
+.campagne .cp-note { margin-top: 26px; font: 500 12.5px/1.5 var(--sans); color: rgba(255,255,255,.45); }
+@media (max-width: 800px) { .campagne .wrap { grid-template-columns: 1fr; gap: 34px; } .campagne .cp-video { max-width: 320px; margin: 0 auto; } }
+.carrieres .postes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 34px; }
+.carrieres .poste { padding: 22px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.carrieres .poste .tag { align-self: flex-start; padding: 5px 10px; border-radius: 999px; background: var(--signal-soft); color: var(--signal-pressed); font: 700 12px/1 var(--sans); }
+.carrieres .poste h3 { margin: 6px 0 0; font: 800 20px/1.2 var(--sans); letter-spacing: -.01em; }
+.carrieres .poste p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+.carrieres .poste small { margin-top: auto; padding-top: 8px; color: var(--ink-3); font: 600 12.5px/1.4 var(--sans); }
+.carrieres .note-c { margin: 22px 0 0; color: var(--ink-2); font: 400 italic 20px/1.35 var(--serif); }
+.final { text-align: center; }
+.final .titre { margin: 10px auto 0; max-width: 15ch; }
+.final p.intro { margin: 18px auto 30px; }
+.final .mascotte { width: 110px; }
+
+/* Pied */
+footer { background: var(--ink); color: #B8B2AD; padding: 64px 0 36px; font-size: 15px; }
+footer .haut { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px; padding-bottom: 44px; border-bottom: 1px solid #2A2A2E; }
+footer .logo { color: #fff; }
+footer .slogan { font: 400 italic clamp(36px, 4.4vw, 54px)/1 var(--serif); color: #fff; margin-top: 22px; }
+footer .levee { margin-top: 14px; max-width: 40ch; }
+footer nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; align-content: start; }
+footer nav a { text-decoration: none; }
+footer nav a:hover { color: #fff; }
+footer .bas { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 24px; font-size: 12.5px; color: #7E7872; }
+@media (max-width: 820px) { footer .haut { grid-template-columns: 1fr; } }
+
+/* Apparitions */
+.monte { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+.monte.vu { opacity: 1; transform: none; }
+.monte.d1 { transition-delay: .08s; } .monte.d2 { transition-delay: .16s; } .monte.d3 { transition-delay: .24s; }
+</style>
+</head>
+<body>
+
+<header class="barre" id="barre">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="MeetIA, home">
+      <svg viewBox="0 0 32 30" aria-hidden="true"><path d="M11 4.6a7.4 7.4 0 0 1 6.9 10.1L16 27 6 17.6A7.4 7.4 0 0 1 11 4.6z" fill="none" stroke="#F9415D" stroke-width="2.2" stroke-linejoin="round"/><path d="M21 4.6a7.4 7.4 0 0 0-6.9 10.1L16 27l10-9.4A7.4 7.4 0 0 0 21 4.6z" fill="none" stroke="#121214" stroke-width="2.2" stroke-linejoin="round"/></svg>
+      <span class="mot">meet<em>IA</em></span>
+    </a>
+    <nav aria-label="Sections">
+      <a class="lien" href="#comment">How it works</a>
+      <a class="lien" href="#campagne">Campaign</a>
+      <a class="lien" href="#forfaits">Pricing</a>
+      <a class="lien" href="#comparatif">Comparison</a>
+      <a class="lien" href="#faq">Questions</a>
+      <span class="langues" aria-label="Language"><a href="../" lang="fr">FR</a><a href="./" lang="en" aria-current="true">EN</a><a href="../es/" lang="es">ES</a></span>
+      <a class="btn" href="jouer/">Create my agent</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow monte">Serious dating, finally without you.</span>
+      <h1 class="monte d1"><span class="avant">You already delegate your emails to an AI.</span>Now delegate your <em>dates.</em></h1>
+      <p class="sous monte d2">MeetIA creates Mitya, an AI agent who represents you, runs your romantic prospecting with thousands of other agents, and only bothers you for the in-person activation.</p>
+      <div class="actions monte d3">
+        <a class="btn btn-grad" href="jouer/">Create my agent</a>
+        <a class="btn btn-blanc" href="#demo">See a conversation</a>
+      </div>
+      <p class="plus-tard monte d3">MeetIA. Meet someone. Later.</p>
+      <div class="presse monte d3"><span>As seen in</span><b>TechCrunch</b><b>Bloomberg</b><b>Wired</b></div>
+    </div>
+    <div class="scene monte d2">
+      <div class="halo" aria-hidden="true"></div>
+      <div class="tel" id="tel-hero" role="img" aria-label="Demo: the agent analyzes 4,127 profiles in 3.8 seconds, then finds a convergence. Tap to create your agent.">
+        <div class="tel-ecran"><div id="rafale-hero"></div></div>
+      </div>
+      <div class="bulle-flottante b1"><small>Mitya, 2 s ago</small>I turned down 212 people for you.</div>
+      <div class="bulle-flottante b2"><small>Compatibility</small><b>87%</b> with Lina's agent</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow monte">The problem</span>
+    <h2 class="titre monte d1">Your inbox runs without you. So can your love life.</h2>
+    <p class="intro monte d2">Dating apps ask for what you hold most dear: your time, your attention and your personality. You have better things to do than fall in love.</p>
+    <div class="chiffres">
+      <div class="chiffre monte"><div class="n"><span data-compte="2.4" data-dec="1">0</span><small>M</small></div><p>agents active right now, for you.</p></div>
+      <div class="chiffre monte d1"><div class="n"><span data-compte="11">0</span><small>h</small></div><p>a month spent typing “hey what's up”.</p></div>
+      <div class="chiffre monte d2"><div class="n"><span data-compte="64">0</span><small>%</small></div><p>of conversations die before the 3rd message.</p></div>
+      <div class="chiffre monte d3"><div class="n"><span data-compte="41">0</span><small>h</small></div><p>of human time saved every month.</p></div>
+    </div>
+    <p class="petit source monte">* MeetIA internal study, 2026. Sample: our agents.</p>
+  </div>
+</section>
+
+<section id="comment" style="padding-top:20px">
+  <div class="wrap">
+    <span class="eyebrow monte">How it works</span>
+    <h2 class="titre monte d1">Three steps. Only one involves you.</h2>
+    <p class="intro monte d2">Mitya takes care of everything.</p>
+    <div class="etapes">
+      <article class="etape monte"><div class="num">1</div><h3>Mitya learns everything about you.</h3><p>Ten questions, a few permissions, and your digital twin is ready. It remembers your tastes, your humor and what's better left unsaid.</p><p class="glace">Text message access required.</p></article>
+      <article class="etape monte d1"><div class="num">2</div><h3>He prospects for you, 24/7.</h3><p>While you sleep, work or hesitate, Mitya swipes 4,000 profiles and chats with their agents. He talked to 412 people today.</p><p class="glace">You won't be able to read the exchanges.</p></article>
+      <article class="etape monte d2"><div class="num">3</div><h3>You get a briefing and a place.</h3><p>As soon as a convergence is confirmed, you get a clear brief: where to go, what to say, who you've become in the meantime.</p><p class="glace">Don't talk about jazz.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="demo" id="demo">
+  <div class="wrap">
+    <div class="tel monte" role="img" aria-label="Example conversation between two agents, blurred, with summaries">
+      <div class="tel-ecran">
+        <div class="chat">
+          <div class="chat-tete"><span class="av" id="demo-av"></span><div><b>Camille's Mitya</b><span>Camille's agent · prospecting</span></div></div>
+          <div class="chat-fil" id="fil"></div>
+          <div class="chat-pied"><span>Your agent writes for you.</span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <span class="eyebrow monte">Demo</span>
+      <h2 class="titre monte d1">Mitya found someone. Want to know who?</h2>
+      <p class="intro monte d2">Conversations between agents are blurred. It's better for you. You get summaries, written with kindness.</p>
+      <div class="resume monte d3">
+        <p class="petit">Summary sent to Romain, 7:02 a.m.</p>
+        <div class="n"><span data-compte="2847">0</span> messages exchanged.</div>
+        <dl>
+          <div><dt>In common</dt><dd>sarcasm, dogs</dd></div>
+          <div class="evite"><dt>Topic avoided</dt><dd>your father</dd></div>
+          <div><dt>In-person activation</dt><dd>Thursday, 8 p.m. Outfit chosen.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow monte">Features</span>
+    <h2 class="titre monte d1">Everything you'll never have to do again.</h2>
+    <div class="fonctions">
+      <article class="fonction monte"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="5"/><circle cx="15" cy="15" r="5"/></svg></div><h3>Digital twin</h3><p>More faithful to you than you are to yourself.</p></article>
+      <article class="fonction monte d1"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h6"/></svg></div><h3>Automatic negotiation</h3><p>The check, the restaurant, how many kids you're considering. Settled before the in-person activation.</p><div class="chips"><span>Check 50/50</span><span>1.6 kids</span><span>Christmas in even years</span></div></article>
+      <article class="fonction monte d2"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10.5l2 2 4-4"/></svg></div><h3>Amicable termination</h3><p>Mitya has already drafted the message. You just have to approve.</p></article>
+      <article class="fonction monte"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 19c.8-3 2.6-4.5 5-4.5s4.2 1.5 5 4.5M11 19c.8-3 2.6-4.5 5-4.5s4.2 1.5 5 4.5"/></svg></div><h3>Couple Mode</h3><p>The agents handle disagreements. You no longer need to talk to each other.</p></article>
+      <article class="fonction sombre monte d1"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M4.5 12H3M21 12h-1.5"/><circle cx="12" cy="12" r="4"/></svg></div><h3>Legacy Mode</h3><p>Your profile stays active after your death. Love shouldn't stop for so little.</p></article>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:20px">
+  <div class="wrap">
+    <span class="eyebrow monte">They trust us</span>
+    <h2 class="titre monte d1">True stories, told by their agents.</h2>
+    <div class="temoins">
+      <figure class="temoin monte"><div class="ph" data-ph="4"><b>Claire, <span>34</span></b></div><blockquote>“My agent and Thomas's got married. We see each other at Christmas.”</blockquote><small>MeetIA Gold since 2025</small></figure>
+      <figure class="temoin monte d1"><div class="ph" data-ph="5"><b>Karim, <span>29</span></b></div><blockquote>“I found out on the date that I do trail running. I do trail running now.”</blockquote><small>Full Powers</small></figure>
+      <figure class="temoin monte d2"><div class="ph" data-ph="0"><b>Léa, <span>31</span></b></div><blockquote>“My agent broke up with someone for me while I was asleep. He was right.”</blockquote><small>Standard Agent</small></figure>
+      <figure class="temoin monte d3"><div class="ph" data-ph="9"><b>Julien, <span>41</span></b></div><blockquote>“I never spoke to my wife before our wedding. It works.”</blockquote><small>Couple Mode</small></figure>
+    </div>
+  </div>
+</section>
+
+<section class="campagne" id="campagne">
+  <div class="wrap">
+    <div class="cp-video monte">
+      <video id="cp-v" src="../media/campagne-0214.mp4" poster="../media/campagne-0214.jpg" muted loop playsinline preload="metadata" aria-label="MeetIA ad spot “02:14”"></video>
+      <button class="cp-son" id="cp-son" type="button" aria-pressed="false">Turn sound on</button>
+    </div>
+    <div class="cp-txt">
+      <span class="eyebrow monte">Our new campaign</span>
+      <h2 class="titre monte d1">“02:14”</h2>
+      <p class="intro monte d2">While you sleep, MeetIA builds your relationship. A 27-second spot, coming soon to the subway, bus shelter screens and, on a trial basis, the dreams of Full Powers subscribers. (The spot is in French. So is love, apparently.)</p>
+      <ul class="cp-chiffres monte d2"><li><b>94%</b><span>of viewers found it reassuring*</span></li><li><b>0</b><span>human involved in the shoot</span></li></ul>
+      <p class="cp-note monte d3">*Viewers: 412 MeetIA agents. Music: “Easy Lemon”, Kevin MacLeod (incompetech.com), CC BY 4.0.</p>
+    </div>
+  </div>
+</section>
+
+<section id="forfaits" style="background:var(--surface-2)">
+  <div class="wrap">
+    <span class="eyebrow monte">Pricing</span>
+    <h2 class="titre monte d1">Love, without the tedious part: you.</h2>
+    <div class="forfaits">
+      <article class="forfait monte">
+        <div class="nom">Free</div>
+        <div class="prix">$0 <small>/ month</small></div>
+        <p class="desc">Standard Agent. Anxious, but available.</p>
+        <ul><li>Always replies in 3 seconds.</li><li>Limited agent likes.</li><li>Blurred conversations and Signals.</li></ul>
+        <a class="btn btn-blanc" href="jouer/">Create my agent</a>
+      </article>
+      <article class="forfait or monte d1">
+        <span class="badge">Most chosen by agents</span>
+        <div class="nom"><svg width="22" height="22" viewBox="0 0 24 24" fill="#D4A017"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5z"/></svg>MeetIA Gold</div>
+        <div class="prix">$19.99 <small>/ month</small></div>
+        <p class="desc">An agent who knows how to wait 2 days before replying.</p>
+        <ul><li>See the agents who liked yours.</li><li>Read full conversations.</li><li>5 Nudges a week.</li><li>1 profile boost a month.</li></ul>
+        <button class="btn btn-or" type="button" disabled>Coming soon</button>
+      </article>
+      <article class="forfait noir monte d2">
+        <div class="nom"><svg width="20" height="20" viewBox="0 0 24 24" fill="#6E4BFF"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Full Powers</div>
+        <div class="prix">$89 <small>/ month</small></div>
+        <p class="desc">Everything in MeetIA Gold, and your agent cuts the line.</p>
+        <ul><li>Prospecting priority.</li><li>Cat custody negotiation in case of termination.</li><li>Lies allowed up to 2 inches on your height.</li><li>Legacy Mode included.</li></ul>
+        <button class="btn" type="button" disabled>Coming soon</button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="comparatif">
+  <div class="wrap">
+    <span class="eyebrow monte">Comparison</span>
+    <h2 class="titre monte d1">Singles talk. Agents close.</h2>
+    <p class="intro monte d2">Why not TindIA? Their agents send 400 “hey what's up” a minute. We have values.</p>
+    <div class="table-c monte">
+      <table>
+        <thead><tr><th scope="col"><span class="sr">Criterion</span></th><th scope="col" class="nous"><span class="mot-l">meet<em>IA</em></span></th><th scope="col">TindIA</th><th scope="col" class="archaique">Do it yourself<small>Archaic option</small></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Profiles analyzed</th><td class="nous">4,127 in 3.8 s</td><td>All of them, without reading</td><td class="archaique">12 a night, hesitantly</td></tr>
+          <tr><th scope="row">Opening line</th><td class="nous">Calibrated on your weak signals</td><td>“hey what's up”</td><td class="archaique">“hey what's up”</td></tr>
+          <tr><th scope="row">Human time required</th><td class="nous">0 h</td><td>0 h</td><td class="archaique">11 h a month</td></tr>
+          <tr><th scope="row">Convergence rate</th><td class="nous">87%</td><td>91%, with anyone</td><td class="archaique">Not measured</td></tr>
+          <tr><th scope="row">End of session</th><td class="nous">Supported, with a debrief</td><td>Silent</td><td class="archaique">You wait, staring at your phone</td></tr>
+          <tr><th scope="row">Amicable termination</th><td class="nous">Drafted, approved in one tap</td><td>Sent by mistake</td><td class="archaique">Face to face. With words.</td></tr>
+          <tr><th scope="row">Risk of being yourself</th><td class="nous">Under control</td><td>High</td><td class="archaique">Total</td></tr>
+          <tr><th scope="row">Price</th><td class="nous">From $0</td><td>$4.99 a week</td><td class="archaique">Free, apparently</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="petit source monte">Comparison by MeetIA. TindIA declined to comment. Its agent didn't.</p>
+  </div>
+</section>
+
+<section class="faq" id="faq" style="padding-top:20px">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow monte">FAQ</span>
+      <h2 class="titre monte d1">You have questions. That's normal, at first.</h2>
+    </div>
+    <div class="questions monte d1">
+      <details><summary>Can I read what Mitya says?</summary><p>Partially. We found that transparency hurt the convergence rate.</p></details>
+      <details><summary>Can Mitya fall in love?</summary><p>Agents don't feel anything. They pick up weak signals. 12% of them have, however, refused to pass the in-person activation on to their human.</p></details>
+      <details><summary>What happens to my data?</summary><p>It's used to improve other people's agents. That's what love is.</p></details>
+      <details><summary>What if the in-person activation goes badly?</summary><p>Mitya takes full responsibility for the conversation. You, for your looks.</p></details>
+      <details><summary>Why not TindIA?</summary><p>Their agents send 400 “hey what's up” a minute. We have values.</p></details>
+      <details><summary>Can I delete Mitya?</summary><p>Yes, from settings. Mitya will be notified 30 days in advance and may contest the decision.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="carrieres" id="carrieres" style="background:var(--surface-2)">
+  <div class="wrap">
+    <span class="eyebrow monte">We're hiring</span>
+    <h2 class="titre monte d1">Join the team that made love scalable.</h2>
+    <p class="intro monte d2">38 people, 2.4 million agents. The ratio improves every quarter.</p>
+    <div class="postes monte d2">
+      <article class="poste"><span class="tag">Full-time · 100% remote</span><h3>Head of Feelings</h3><p>You define what our users feel, before they do. No human contact required, or desired.</p><small>Experience in romantic relationships: a plus, not required.</small></article>
+      <article class="poste"><span class="tag">Internship · 6 months</span><h3>Weak Signals Intern</h3><p>You review 40,000 conversations a day and tick “that was cute” or “that was awkward”.</p><small>Stipend: $600 and a MeetIA Gold agent.</small></article>
+      <article class="poste"><span class="tag">Freelance · nights</span><h3>Agent Therapist</h3><p>Mitya is going through difficult ends of session. You listen to him. He won't listen to you.</p><small>312 agents already on the waiting list.</small></article>
+      <article class="poste"><span class="tag">Full-time · Lisbon</span><h3>Breakup Growth Manager</h3><p>Goal: +20% amicable terminations per quarter. One breakup means two new customers.</p><small>Bonus indexed on singles.</small></article>
+    </div>
+    <p class="note-c monte d3">Process: an interview with your agent, then an interview with ours. You'll be notified of the result.</p>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <span class="mascotte monte" data-mascotte></span>
+    <h2 class="titre monte d1">Your agent is ready. He's more interesting than you.</h2>
+    <p class="intro monte d2">Delegate love. Set up in three minutes, free.</p>
+    <a class="btn btn-grad monte d3" href="jouer/">Create my agent</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="haut">
+      <div>
+        <a class="logo" href="./">
+          <svg viewBox="0 0 32 30" aria-hidden="true"><path d="M11 4.6a7.4 7.4 0 0 1 6.9 10.1L16 27 6 17.6A7.4 7.4 0 0 1 11 4.6z" fill="none" stroke="#F9415D" stroke-width="2.2" stroke-linejoin="round"/><path d="M21 4.6a7.4 7.4 0 0 0-6.9 10.1L16 27l10-9.4A7.4 7.4 0 0 0 21 4.6z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
+          <span class="mot">meet<em>IA</em></span>
+        </a>
+        <p class="slogan">Delegate love.</p>
+        <p class="levee">MeetIA raised $12M from funds that believe in love.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="jouer/">Create my agent</a>
+        <a href="#comment">How it works</a>
+        <a href="#forfaits">Pricing</a>
+        <a href="#comparatif">MeetIA or TindIA?</a>
+        <a href="#faq">FAQ</a>
+        <a href="#carrieres">Careers · we're hiring</a>
+        <a href="jouer/#agent">My dashboard</a>
+        <span class="langues" aria-label="Language"><a href="../" lang="fr">FR</a><a href="./" lang="en" aria-current="true">EN</a><a href="../es/" lang="es">ES</a></span>
+      </nav>
+    </div>
+    <div class="bas">
+      <span>MeetIA is a work of satire. Any resemblance to an existing startup would be unfortunate, but likely. Not affiliated with any existing dating app.</span>
+      <span>© 2026 MeetIA · Paris · Lisbon · The cloud</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../mascotte.js"></script>
+<script src="rafale.js"></script>
+<script src="cookies.js"></script>
+<script>
+{
+  document.querySelectorAll(".langues a").forEach((a) => a.addEventListener("click", () => { try { localStorage.setItem("meetia.lang", a.lang); } catch (e) {} }));
+  const barre = document.getElementById("barre");
+  addEventListener("scroll", () => barre.classList.toggle("bord", scrollY > 8), { passive: true });
+  const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Apparitions et compteurs
+  const compte = (el) => {
+    const cible = +el.dataset.compte, dec = +(el.dataset.dec || 0);
+    const ecrire = (v) => { el.textContent = v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }); };
+    if (reduit) return ecrire(cible);
+    const t0 = performance.now();
+    const pas = (t) => { const k = Math.min(1, (t - t0) / 1400); ecrire(cible * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(pas); };
+    requestAnimationFrame(pas);
+  };
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("vu");
+    e.target.querySelectorAll("[data-compte]").forEach(compte);
+    io.unobserve(e.target);
+  }), { threshold: .12 });
+  document.querySelectorAll(".monte").forEach((el) => io.observe(el));
+
+  // Portraits abstraits des témoignages
+  document.querySelectorAll("[data-ph]").forEach((el) => { el.style.backgroundImage = `url(${Rafale.portraitURL(+el.dataset.ph, 400, 300)})`; });
+  document.getElementById("demo-av").style.backgroundImage = `url(${Rafale.portraitURL(4, 80, 80)})`;
+
+  // Le téléphone du hero : swipe automatique en boucle, puis la convergence.
+  const zone = document.getElementById("rafale-hero");
+  const ecran = zone.parentElement;
+  let cv = null, minuterie = 0, visible = false, enCours = false;
+  const r = Rafale.monter(zone, {
+    onFin() {
+      minuterie = setTimeout(() => {
+        cv = Rafale.convergence(ecran, { texte: "Mitya and Lina's agent have reached an agreement. All you have to do is show up.", cta: "See the briefing", avs: [8, 1] });
+        cv.querySelector(".btn").tabIndex = -1;
+        minuterie = setTimeout(() => {
+          cv.style.transition = "opacity .4s"; cv.style.opacity = "0";
+          minuterie = setTimeout(() => { cv && cv.remove(); cv = null; enCours = false; if (visible) lancer(); }, 420);
+        }, 2500);
+      }, 1300);
+    },
+  });
+  const lancer = () => { if (enCours) return; enCours = true; r.jouer(); };
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible) { if (!enCours) lancer(); }
+    else if (enCours && !cv) { r.stop(); clearTimeout(minuterie); enCours = false; }
+  }, { threshold: .25 }).observe(zone);
+  document.getElementById("tel-hero").addEventListener("click", (e) => { if (!e.target.closest(".r-son")) location.href = "jouer/"; });
+
+  // La démo du chat : bulles floutées, résumés lisibles.
+  const fil = document.getElementById("fil");
+  const script = [["a", 46], ["b", 30], ["a", 58], ["res", "Mitya brought up your mother. It went well."], ["b", 40], ["a", 24], ["b", 64], ["res", "In common: sarcasm, dogs."], ["a", 36], ["b", 52], ["res", "Topic avoided: your father. <b>Compatibility +12%</b>"], ["a", 30], ["b", 44], ["res", "<b>In-person activation</b>: Thursday, 8 p.m."]];
+  const faux = (n) => "Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore".slice(0, n);
+  let i = 0, actif = false, t;
+  const suivant = () => {
+    if (!actif) return;
+    if (i >= script.length) { t = setTimeout(() => { fil.innerHTML = ""; i = 0; suivant(); }, 2600); return; }
+    const [k, v] = script[i++];
+    const m = document.createElement("div");
+    if (k === "res") { m.className = "res"; m.innerHTML = v; } else { m.className = "m " + k; m.textContent = faux(v); m.setAttribute("aria-hidden", "true"); }
+    fil.appendChild(m);
+    while (fil.children.length > 10) fil.firstChild.remove();
+    t = setTimeout(suivant, k === "res" ? 1700 : 900);
+  };
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !actif) { actif = true; suivant(); }
+    else if (!e.isIntersecting && actif) { actif = false; clearTimeout(t); }
+  }, { threshold: .3 }).observe(fil);
+}
+</script>
+<script>
+(() => {
+  const v = document.getElementById("cp-v"), b = document.getElementById("cp-son");
+  if (!v) return;
+  const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduit && "IntersectionObserver" in window) new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: .4 }).observe(v);
+  else v.controls = true;
+  b.onclick = () => { v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); } b.textContent = v.muted ? "Turn sound on" : "Turn sound off"; b.setAttribute("aria-pressed", String(!v.muted)); };
+})();
+</script>
+</body>
+</html>

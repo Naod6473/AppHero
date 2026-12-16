@@ -1,0 +1,18 @@
+{
+  "num": 24,
+  "title": "Aurait pu être un mail",
+  "tagline": "Le compteur qui calcule, en direct et au centime près, combien coûte ta réunion. En taximètre, en ticket de caisse ou en cours de bourse.",
+  "publishAt": "2026-12-11T18:00:00+01:00",
+  "color": "#ff3b2f",
+  "tags": [
+    "html",
+    "compteur",
+    "réunion",
+    "la roue décide"
+  ],
+  "status": "prêt",
+  "making": {
+    "tool": "Claude Code",
+    "note": "Défi tiré par la roue : « Qui calcule ». Cinq designs proposés, deux qui plaisaient, alors on a gardé les cinq en skins."
+  }
+}

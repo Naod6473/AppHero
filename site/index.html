@@ -10,7 +10,11 @@
   <meta property="og:title" content="Apphéro · 30 jours, 30 apps">
   <meta property="og:description" content="30 jours, 30 apps, 30 défis. Une petite app par jour à 18 h, l'heure de l'apéro. Aime, vote, élis l'app de la semaine.">
   <meta property="og:url" content="https://apphero.cloud/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://apphero.cloud/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://apphero.cloud/og.jpg">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icon-192.png">
@@ -18,6 +22,7 @@
   <script src="/t.js" defer></script>
 </head>
 <body>
+  <a class="skip" href="#top">Aller au contenu</a>
   <header class="wrap nav">
     <a class="logo" href="/">APPHÉRO</a>
     <nav class="nav-links" aria-label="Navigation principale">
@@ -32,6 +37,7 @@
   <main>
     <section class="wrap hero" id="top">
       <div class="hero-text">
+        <a class="vote-banner" id="vote-banner" href="#vote" hidden></a>
         <div class="sticker">30 jours, 30 apps, 30 défis</div>
         <h1 class="mega">APP<br>HÉRO</h1>
         <p class="lead"><strong>30 jours, 30 apps, 30 défis.</strong> Sinon, ce serait trop simple. Une petite app par jour, à 18 h pile, l'heure de l'apéro. Légères, gratuites, et le code est dispo.</p>
@@ -158,7 +164,7 @@
       </div>
       <div class="info" style="background: var(--paper); transform: rotate(1deg)">
         <h3>Le vote</h3>
-        <p>Un j'aime sur les apps qui te plaisent, l'app de la semaine chaque week-end, et la grande gagnante le 18 décembre. Sans compte.</p>
+        <p>Un j'aime sur les apps qui te plaisent, l'app de la semaine du dimanche au mardi, et la grande gagnante le 18 décembre. Sans compte.</p>
       </div>
       <div class="info" id="code" style="background: var(--pink); transform: rotate(-0.6deg)">
         <h3>Le code est dispo</h3>

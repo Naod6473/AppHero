@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seed phrase · Apphéro 22/30</title>
+<meta name="description" content="Seed phrase : une vraie phrase de récupération BIP39 de 24 mots, tirée au hasard dans ton navigateur. Rien ne bouge, rien n'est envoyé.">
+<meta name="theme-color" content="#ffd83d">
+<meta property="og:title" content="Seed phrase · Apphéro 22/30">
+<meta property="og:url" content="https://apphero.cloud/apps/22-seed-phrase/">
+<meta property="og:description" content="Une vraie phrase de récupération de 24 mots, tirée au hasard dans ton navigateur. Rien ne bouge, rien n'est envoyé.">
+<meta property="og:image" content="https://apphero.cloud/apps/22-seed-phrase/media/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/favicon.png">
+<link rel="apple-touch-icon" href="media/apple-touch-icon.png">
+<link rel="preload" href="/plateau/fonts/bagel-fat-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/plateau/plateau.css">
+<script src="/plateau/plateau.js" defer></script>
+<!-- Défi « Sans aucune animation » : même la page de présentation ne bouge pas (ampoules allumées, pas d'effet au survol). -->
+<style>
+.pl-bulbs i { animation: none !important; background: #fff6c2; box-shadow: 0 0 8px 3px #ffd83dcc; }
+.pl *, .pl *::before, .pl *::after { transition: none !important; animation: none !important; }
+.pl-cta:hover, .pl-ghost:hover, .pl-play:hover { transform: none !important; }
+html { scroll-behavior: auto !important; }
+</style>
+</head>
+<!-- Gabarit « plateau » : fond jaune ou nuit dans data-plateau, couleur de l'app dans --accent. -->
+<body data-plateau="jaune" style="--accent: #ffffff">
+<div class="pl">
+
+<nav class="pl-nav" aria-label="Apphéro">
+  <a class="pl-brand" href="/">Apphéro</a>
+  <div class="pl-links">
+    <a href="/#apps">Le calendrier</a>
+    <a class="pl-hide-sm" href="/roue/">La roue</a>
+    <a class="pl-x" href="https://x.com/ZeroE24661">Suivre sur X</a>
+  </div>
+</nav>
+
+<header class="pl-head">
+  <span class="pl-tag" data-plateau-tag>App 22/30 · Sans aucune animation</span>
+  <div class="pl-title">
+    <img class="pl-icon" src="logo.svg" alt="" width="100" height="100">
+    <h1>Seed phrase</h1>
+  </div>
+  <p class="pl-tagline">Une vraie phrase de récupération de 24 mots, tirée au hasard dans ton navigateur. Rien ne bouge, rien n'est envoyé.</p>
+</header>
+
+<figure class="pl-screen">
+  <div class="pl-video">
+    <img src="media/poster.jpg" width="1920" height="1080" alt="Une grille de 24 mots numérotés, en noir sur blanc, avec trois boutons : Nouvelle phrase, Copier, Imprimer.">
+  </div>
+</figure>
+
+<p class="pl-pitch">Pour un portefeuille crypto, tout commence par 24 mots. Ouvre la page : ils sont là, d'un coup, et ils ne bougent plus. Pas d'animation, pas de chargement qui tourne, pas de compte. Une phrase valide, tirée par ton navigateur, qui n'existe nulle part ailleurs. Tu la copies, tu l'imprimes, ou tu en tires une autre.</p>
+
+<div class="pl-actions">
+  <a class="pl-cta" href="app/">Ouvrir l'app
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+  <a class="pl-ghost" href="https://github.com/Naod6473/AppHero/tree/main/apps/22-seed-phrase">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.7 11.7 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>Le code</a>
+</div>
+<p class="pl-note">Pour un portefeuille qui gardera de l'argent, le plus sûr reste de générer la phrase sur un portefeuille matériel hors ligne.</p>
+
+<section class="pl-cards" aria-label="L'app en bref">
+  <div class="pl-card">
+    <h2>Au programme</h2>
+    <ul>
+      <li>24 mots de la liste officielle BIP39.</li>
+      <li>Somme de contrôle comprise : la phrase est valide.</li>
+      <li>Copier, imprimer, ou tirer une nouvelle phrase.</li>
+      <li>Rien ne bouge, rien n'est envoyé.</li>
+    </ul>
+  </div>
+  <div class="pl-card">
+    <h2>Les coulisses</h2>
+    <div data-plateau-making><p style="margin:0;font-size:18px">Les chiffres arrivent bientôt.</p></div>
+  </div>
+  <div class="pl-card">
+    <h2>Ton avis</h2>
+    <div class="pl-votes" role="group" aria-label="Ton avis sur Seed phrase">
+      <button type="button" data-v="1" aria-pressed="false">J'aime<span data-plateau-likes></span></button>
+      <button type="button" data-v="-1" aria-pressed="false">Bof</button>
+    </div>
+    <small>Vote de la semaine le dimanche à 18 h.</small>
+    <button class="pl-share" type="button">Partager</button>
+  </div>
+</section>
+
+<section class="pl-tech" aria-labelledby="tech-title">
+  <h2 id="tech-title">Sous le capot</h2>
+  <dl>
+    <div><dt>Le hasard</dt><dd>256 bits tirés par le générateur cryptographique de ton navigateur, le même que pour les connexions sécurisées.</dd></div>
+    <div><dt>Les 24 mots</dt><dd>On ajoute 8 bits de somme de contrôle (le début de l'empreinte SHA-256), puis on découpe en 24 morceaux de 11 bits. Chaque morceau désigne un mot parmi les 2 048 de la liste officielle.</dd></div>
+    <div><dt>Et le quantique ?</dt><dd>Un ordinateur quantique devine deux fois moins de bits : il en reste 128, hors de portée. Le vrai risque est ailleurs : les signatures des blockchains, que les réseaux doivent changer eux-mêmes.</dd></div>
+    <div><dt>Sans serveur</dt><dd>Pas de compte, rien n'est envoyé, rien n'est gardé. Recharger la page efface la phrase pour toujours.</dd></div>
+  </dl>
+  <p>Le code est sur <a href="https://github.com/Naod6473/AppHero/tree/main/apps/22-seed-phrase">GitHub</a>.</p>
+</section>
+<section class="pl-strip" aria-label="La suite">
+  <div>
+    <b data-plateau-next>Demain, 18 h : l'app 23</b>
+    <p data-plateau-next-text>Une nouvelle app tous les jours à 18 h.</p>
+  </div>
+  <a class="pl-follow" href="https://x.com/ZeroE24661">Suivre @ZeroE24661</a>
+</section>
+
+<footer class="pl-foot">
+  <a href="/apps/21-otocut/" data-plateau-prev>← App 21</a>
+  <a href="/">Toutes les apps</a>
+</footer>
+
+</div>
+</body>
+</html>

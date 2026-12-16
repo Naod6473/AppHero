@@ -2,8 +2,56 @@
 // Une pastille en bas de l'écran : comment l'app a été fabriquée, j'aime / bof, retour à l'accueil.
 // Tout est dans un Shadow DOM : le style de l'app n'est pas touché, et inversement.
 (function () {
+  // Envoi d'un avis (j'aime / bof), utilisé par la fiche et par la page de présentation (plateau).
+  // Au tout premier avis d'une personne, le serveur demande un jeton anti-robot (Turnstile) :
+  // on le récupère, invisible la plupart du temps, et on renvoie l'avis.
+  var tsLoad = null;
+  function tsToken() {
+    return fetch("/api/state", { credentials: "same-origin" })
+      .then(function (r) { return r.json(); })
+      .then(function (st) {
+        var key = st.turnstileSiteKey;
+        if (!key) throw new Error("Vérification anti-robot indisponible.");
+        tsLoad = tsLoad || new Promise(function (ok, ko) {
+          if (window.turnstile) return ok();
+          var s = document.createElement("script");
+          s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+          s.async = true;
+          s.onload = ok;
+          s.onerror = function () { tsLoad = null; ko(new Error("Vérification anti-robot indisponible.")); };
+          document.head.appendChild(s);
+        });
+        return tsLoad.then(function () {
+          return new Promise(function (ok, ko) {
+            var box = document.createElement("div");
+            box.style.cssText = "position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:2147483001";
+            document.body.appendChild(box);
+            var done = function (fn, v) { setTimeout(function () { box.remove(); }, 50); fn(v); };
+            var fail = function () { done(ko, new Error("Vérification anti-robot échouée, réessaie.")); };
+            setTimeout(fail, 45000);
+            window.turnstile.render(box, { sitekey: key, appearance: "interaction-only", language: "fr", callback: function (t) { done(ok, t); }, "error-callback": fail, "timeout-callback": fail });
+          });
+        });
+      });
+  }
+  window.AH_REACT = function (appId, value) {
+    function post(token) {
+      return fetch("/api/react", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ app: appId, value: value, token: token }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); });
+    }
+    function check(res) { if (!res.ok) throw new Error(res.d.error || ""); }
+    return post().then(function (res) {
+      if (res.ok || !res.d.needToken) return check(res);
+      return tsToken().then(post).then(check);
+    });
+  };
+
   var app = window.AH_APP;
   if (!app || window.top !== window) return;
+  // La page de présentation (plateau) a déjà sa propre fiche, ses j'aime / bof et ses liens.
+  if (document.querySelector("[data-plateau]")) return;
+  // Une app peut demander à ne pas avoir la fiche flottante (ex. un jeu plein écran) : <meta name="apphero-fiche" content="off">.
+  if (document.querySelector('meta[name="apphero-fiche"][content="off"]')) return;
 
   var m = app.making || {};
   function dur(min) {
@@ -59,6 +107,8 @@
     "button.r[aria-pressed=true].like{background:#FF3D9A}" +
     "button.r[aria-pressed=true].bof{background:#B9A3FF}" +
     "a.home{margin-left:auto;background:#15112B;color:#FFD83D}" +
+    ".msg{margin:10px 0 0;font-size:13px;font-weight:700}" +
+    ".msg[hidden]{display:none}" +
     ".x{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;background:none;font-size:20px;cursor:pointer;color:#15112B}" +
     "@media print{.wrap{display:none}}" +
     "</style>" +
@@ -76,7 +126,9 @@
     '<button class="r bof" type="button" data-v="-1" aria-pressed="false">👎 Bof</button>' +
     '<button class="sh" type="button" id="share" aria-label="Partager">📤</button>' +
     '<a class="home" href="/">Apphéro</a>' +
-    "</div></div>" +
+    "</div>" +
+    '<p class="msg" id="msg" role="status" hidden></p>' +
+    "</div>" +
     '<button class="pill" id="pill" type="button" aria-expanded="false" aria-controls="panel"><b>' + (app.logo ? '<img src="' + esc(app.logo) + '" alt="">' : esc(app.id)) + "</b><span>" + (short ? esc(short) : "Apphéro · la fiche") + "</span></button>" +
     "</div>";
 
@@ -89,10 +141,21 @@
   function toggle(open) {
     $("panel").hidden = !open;
     $("pill").setAttribute("aria-expanded", String(open));
+    if (open) $("close").focus();
     if (open && window.ahTrack) window.ahTrack("fiche", { app: app.id });
   }
+  function say(text) {
+    $("msg").textContent = text || "";
+    $("msg").hidden = !text;
+  }
+  host.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("panel").hidden) {
+      toggle(false);
+      $("pill").focus();
+    }
+  });
   $("pill").addEventListener("click", function () { toggle($("panel").hidden); });
-  $("close").addEventListener("click", function () { toggle(false); });
+  $("close").addEventListener("click", function () { toggle(false); $("pill").focus(); });
   $("share").addEventListener("click", function () {
     var url = location.origin + "/" + app.id;
     if (window.ahTrack) window.ahTrack("partage", { app: app.id, from: "fiche" });
@@ -108,12 +171,12 @@
       likes += (mine === 1) - (before === 1);
       paint();
       busy = true;
-      fetch("/api/react", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ app: app.id, value: mine }) })
-        .then(function (r) {
-          if (!r.ok) throw new Error();
+      say("");
+      window.AH_REACT(app.id, mine)
+        .then(function () {
           if (window.ahTrack) window.ahTrack(mine === 1 ? "jaime" : mine === -1 ? "bof" : "avis_retire", { app: app.id, from: "fiche" });
         })
-        .catch(function () { mine = before; likes = likesBefore; paint(); })
+        .catch(function (err) { mine = before; likes = likesBefore; paint(); say(err.message || "Ton avis n'a pas pu être enregistré. Réessaie dans un instant."); })
         .then(function () { busy = false; });
     });
   });

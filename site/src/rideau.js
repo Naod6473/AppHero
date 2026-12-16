@@ -1,9 +1,9 @@
 // Le rideau avant le lancement : compte à rebours jusqu'au mercredi 18 novembre à 18 h.
 // À zéro : « Tchin ! », les ampoules s'allument, puis la page bascule sur l'accueil.
 // Le code Konami ouvre la saisie du code organisateur (aperçu du vrai site avant l'heure).
-import "@fontsource/bagel-fat-one/400.css";
-import "@fontsource/rubik/700.css";
-import "@fontsource/rubik/800.css";
+import "@fontsource/bagel-fat-one/latin-400.css";
+import "@fontsource/rubik/latin-700.css";
+import "@fontsource/rubik/latin-800.css";
 import "./styles.css";
 import { LAUNCH_AT } from "../../shared/calendar.js";
 import { initTeaser } from "./teaser.js";
@@ -126,14 +126,8 @@ $("admin").addEventListener("submit", async (e) => {
   const token = $("token").value.trim();
   if (!token) return;
   const r = await fetch("/api/admin/preview", { method: "POST", headers: { authorization: `Bearer ${token}` } }).catch(() => null);
-  if (r?.ok) {
-    try {
-      localStorage.setItem("apphero_admin_token", token);
-    } catch {
-      /* stockage indisponible */
-    }
-    location.replace("/");
-  } else $("admin-msg").textContent = "Code incorrect.";
+  if (r?.ok) location.replace("/");
+  else $("admin-msg").textContent = "Code incorrect.";
 });
 
 initTeaser("rideau");

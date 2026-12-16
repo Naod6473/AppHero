@@ -1,0 +1,22 @@
+{
+  "num": 17,
+  "title": "Le Programme",
+  "tagline": "Ta ville, ton budget, ton humeur, la météo : on te tire ton samedi et ton dimanche, heure par heure.",
+  "publishAt": "2026-12-04T18:00:00+01:00",
+  "color": "#FF4F9A",
+  "tags": [
+    "html",
+    "hasard",
+    "week-end"
+  ],
+  "status": "prêt",
+  "making": {
+    "buildMinutes": 120,
+    "thinkingMinutes": 15,
+    "tokens": 400000,
+    "prompts": 5,
+    "lines": 450,
+    "tool": "Claude Code",
+    "note": "La roue a tiré « Pour le week-end » jeudi soir. Simon a choisi l'idée d'un planning tiré au sort, puis le design : une affiche de concert jaune à rayons, mélangée au style de simonvictor.fr."
+  }
+}

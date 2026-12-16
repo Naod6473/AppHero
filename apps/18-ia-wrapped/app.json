@@ -1,0 +1,22 @@
+{
+  "num": 18,
+  "title": "IA Wrapped",
+  "tagline": "Ton année avec l'IA, façon Wrapped : un prompt, la réponse de ton IA, et ta vidéo parodique est prête.",
+  "publishAt": "2026-12-05T13:30:00+01:00",
+  "color": "#7B2FF7",
+  "tags": [
+    "html",
+    "canvas",
+    "parodie"
+  ],
+  "status": "prêt",
+  "making": {
+    "buildMinutes": 75,
+    "thinkingMinutes": 10,
+    "tokens": 350000,
+    "prompts": 3,
+    "lines": 1400,
+    "tool": "Claude Code",
+    "note": "Simon s'était fait son propre Wrapped Claude en vidéo. Il a voulu que tout le monde puisse faire le sien, avec n'importe quelle IA, dans un seul fichier."
+  }
+}

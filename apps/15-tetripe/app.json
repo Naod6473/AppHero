@@ -1,0 +1,22 @@
+{
+  "num": 15,
+  "title": "Tetripe",
+  "tagline": "Des aliens bâtissent une antenne au fond du puits. Écrase-les avec tes pièces avant qu'ils appellent leur vaisseau.",
+  "publishAt": "2026-12-02T18:00:00+01:00",
+  "color": "#7CFF4F",
+  "tags": [
+    "html",
+    "canvas",
+    "jeu"
+  ],
+  "status": "prêt",
+  "making": {
+    "buildMinutes": 120,
+    "thinkingMinutes": 20,
+    "tokens": 650000,
+    "prompts": 7,
+    "lines": 900,
+    "tool": "Claude Code",
+    "note": "Défi « Idée perso ». Parti d'un brainstorm « Tetris + aliens qui grimpent », puis manette façon Game Boy, gestes, tutoriel, codex et records."
+  }
+}

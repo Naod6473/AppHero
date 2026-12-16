@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vivarium · Apphéro 23/30</title>
+<meta name="description" content="Dessine des cellules, lance, et regarde la vie se débrouiller : une infection qui ronge un tissu, le Jeu de la vie, des couleurs qui se mélangent, Lenia. Tout est calculé en Python dans ton navigateur.">
+<meta name="theme-color" content="#0a110e">
+<link rel="icon" href="../media/favicon.png">
+<link rel="apple-touch-icon" href="../media/apple-touch-icon.png">
+<link rel="preload" href="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js" as="script">
+<style>
+@font-face{font-family:Syne;font-weight:800;src:url(fonts/syne-latin-800-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Instrument Sans";font-weight:400;src:url(fonts/instrument-sans-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Instrument Sans";font-weight:600;src:url(fonts/instrument-sans-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"JetBrains Mono";font-weight:400;src:url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"JetBrains Mono";font-weight:600;src:url(fonts/jetbrains-mono-latin-600-normal.woff2) format("woff2");font-display:swap}
+/* VOICE: curieux, calme, un labo de biologie la nuit, avec une pointe de jeu
+   IDEA: une boîte de Petri sous le microscope : la grille est la lamelle, le reste est la paillasse
+   PICTURE: la culture elle-même, grande, lumineuse, vivante dès l'ouverture
+   COLOUR and TYPE: vert nuit profond, chaque univers a sa lumière (citron, ambre, cyan, arc-en-ciel), jaune Python pour le badge ; Syne + Instrument Sans + JetBrains Mono
+   LAYOUT: univers au-dessus, culture à gauche, paillasse d'outils à droite ; sous 900px tout s'empile */
+:root{color-scheme:dark;--bg:#0a110e;--panel:#111b16;--panel2:#16231c;--line:#24352c;--ink:#e7f0e9;--mute:#93a99b;--acc:#c8f74a;--py:#ffd43b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(1200px 700px at 30% -10%,#15261d 0,transparent 70%),var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit}
+header{display:flex;max-width:1180px;flex-wrap:wrap;align-items:flex-end;gap:10px 24px;padding:22px max(4vw,16px) 6px;margin:auto}
+h1{font:800 clamp(34px,5vw,50px)/1.05 Syne,sans-serif;margin:0;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 6px;flex:1 1 260px}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid #3a3a1c;background:#1c1b0d;color:var(--py);border-radius:999px;padding:5px 12px 5px 8px;font-size:14px;margin-bottom:6px;white-space:nowrap}
+.badge svg{width:18px;height:18px}
+.lab{display:grid;grid-template-columns:minmax(0,max(480px,min(680px,calc(100vh - 230px)))) minmax(320px,400px);justify-content:center;gap:22px;padding:10px max(4vw,16px) 40px;max-width:1300px;margin:auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{display:flex;align-items:center;gap:8px;padding:8px 11px;font-size:15px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+.tab i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.tab[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--panel))}
+.dish{position:relative;aspect-ratio:1;width:100%;border-radius:22px;overflow:hidden;background:#0a100d;box-shadow:0 0 0 1px var(--line),0 0 0 8px #0e1813,0 0 0 9px var(--line),0 30px 80px -30px color-mix(in srgb,var(--acc) 40%,transparent)}
+.dish canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+#ghost{pointer-events:none}
+.dish::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at 50% 50%,transparent 62%,rgba(0,0,0,.35) 100%),linear-gradient(135deg,rgba(255,255,255,.05),transparent 40%)}
+.veil{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px;background:rgba(8,14,11,.82);z-index:2;padding:20px}
+.veil b{font:800 22px Syne,sans-serif}
+.bar{height:6px;width:220px;border-radius:9px;background:var(--line);overflow:hidden;margin:auto}
+.bar span{display:block;height:100%;width:5%;background:var(--py);transition:width .4s}
+.transport{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px;max-width:680px}
+.play{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#0a110e;font-weight:700;cursor:pointer}
+.btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.btn:hover,.tab:hover{border-color:#3c5446}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.speed{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}
+input[type=range]{accent-color:var(--acc);width:120px;height:44px}
+.stats{margin-left:auto;display:flex;gap:16px;font:14px "JetBrains Mono",monospace;color:var(--mute)}
+.stats b{color:var(--ink);font-weight:600}
+.rule{color:var(--mute);margin:14px 0 0;max-width:680px;font-size:15px}
+.rule b{color:var(--ink)}
+aside{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h2{font:600 15px "Instrument Sans",sans-serif;margin:0 0 10px;color:var(--mute)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.sw{display:flex;gap:10px;margin-top:12px}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;background:var(--c);cursor:pointer}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.forms button{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;text-align:left;font-size:14px;line-height:1.2}
+.forms button[aria-pressed=true]{border-color:var(--acc)}
+.forms canvas{width:34px;height:34px;flex:none;image-rendering:pixelated;border-radius:6px;background:#0a100d}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row .btn{flex:1}
+.strains{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.strains button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;flex:1}
+.strains i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.strains button[aria-pressed=true]{border-color:var(--c)}
+.bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px;max-width:680px;font-size:14px;color:var(--mute)}
+.bars div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.bars i{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.bars span{display:block;height:100%;width:0;background:var(--c);box-shadow:0 0 8px var(--c)}
+.bars b{font:600 13px "JetBrains Mono",monospace;color:var(--ink)}
+@media(max-width:600px){.bars{grid-template-columns:minmax(0,1fr)}}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+details.code summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:32px}
+details.code summary::after{content:"+";color:var(--py);font-size:20px}details.code[open] summary::after{content:"–"}
+pre{margin:10px 0 0;padding:12px;border-radius:10px;background:#070c0a;border:1px solid var(--line);font:12.5px/1.55 "JetBrains Mono",monospace;overflow-x:auto;color:#cfe3d4;max-height:300px}
+pre .k{color:var(--py)}pre .c{color:#6f8a79}
+dialog{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:18px;padding:18px;max-width:min(560px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dl{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+dialog img{display:block;width:100%;border-radius:12px;image-rendering:pixelated;margin:10px 0}
+.note{font-size:13px;color:var(--mute);text-align:center;padding:0 16px 26px}.note a{color:var(--ink)}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}.dish{max-width:none}.stats{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.bar span{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Vivarium</h1>
+  <p class="sub">Dessine, lance, et regarde la vie se débrouiller toute seule. Tout est calculé en Python, dans ton navigateur.</p>
+  <span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3776ab" d="M11.9 2C7 2 7.3 4.1 7.3 4.1v2.2h4.7V7H5.4S2 6.6 2 11.9s3 5.1 3 5.1h1.8v-2.5s-.1-3 2.9-3h4.9s2.8 0 2.8-2.7V4.5S17.9 2 11.9 2zM9.3 3.5a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z"/><path fill="#ffd43b" d="M12.1 22c4.9 0 4.6-2.1 4.6-2.1v-2.2H12V17h6.6s3.4.4 3.4-4.9-3-5.1-3-5.1h-1.8v2.5s.1 3-2.9 3H9.4s-2.8 0-2.8 2.7v4.3S6.1 22 12.1 22zm2.6-1.5a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8z"/></svg>Calculé en Python · NumPy</span>
+</header>
+
+<main class="lab">
+  <section>
+    <div class="tabs" id="tabs" role="group" aria-label="Univers"></div>
+    <div class="dish" id="dish">
+      <canvas id="cv" width="128" height="128" aria-label="Grille de l'automate"></canvas>
+      <canvas id="ghost" width="128" height="128"></canvas>
+      <div class="veil" id="veil"><b>Python se réveille…</b><span id="vtxt">Chargement de Python dans le navigateur</span><div class="bar"><span id="vbar"></span></div></div>
+    </div>
+    <div class="transport">
+      <button class="play" id="play" aria-label="Lancer"><svg width="16" height="16" viewBox="0 0 16 16" id="pico"><path d="M3 2l11 6-11 6z" fill="currentColor"/></svg><span id="ptxt">Lancer</span></button>
+      <button class="btn" id="stepb" title="Une génération (N)">Pas à pas</button>
+      <label class="speed">Vitesse <input type="range" id="spd" min="1" max="60" value="20"><span id="spdv">20/s</span></label>
+      <div class="stats"><span>Génération <b id="gen">0</b></span><span id="popl">Population <b id="pop">0</b></span><span id="necl" hidden>Nécrose <b id="nec">0</b></span></div>
+    </div>
+    <div class="bars" id="bars" hidden><div style="--c:#b8f03a">Ver<i><span></span></i><b>0</b></div><div style="--c:#b98cff">Lierre<i><span></span></i><b>0</b></div><div style="--c:#ffb347">Corail<i><span></span></i><b>0</b></div></div>
+    <p class="rule" id="rule"></p>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2>Outil</h2>
+      <div class="seg" id="tools">
+        <button data-t="crayon" aria-pressed="true">Crayon</button>
+        <button data-t="gomme">Gomme</button>
+        <button data-t="forme">Forme</button>
+      </div>
+      <div class="speed" style="margin-top:8px">Épaisseur <input type="range" id="brush" min="0" max="6" value="1"><span id="brushv">3</span></div>
+      <div class="sw" id="sw" hidden></div>
+      <div id="inf"><div class="strains" id="strains" role="group" aria-label="Souche"></div>
+        <div class="speed" style="margin-top:6px">Défense de la chair <input type="range" id="imm" min="0" max="80" value="20"><span id="immv">20</span></div>
+        <div class="speed">Spores dormantes <input type="range" id="spo" min="0" max="60" value="10"><span id="spov">10</span></div></div>
+    </div>
+    <div class="card">
+      <h2>Formes célèbres <span style="font-weight:400">(clic pour poser, R pour tourner)</span></h2>
+      <div class="forms" id="forms"></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="rot">Tourner la forme</button></div>
+    </div>
+    <div class="card">
+      <h2>Grille</h2>
+      <div class="seg four" id="sizes">
+        <button data-s="64">64</button><button data-s="128">128</button><button data-s="192" aria-pressed="true">192</button><button data-s="256">256</button>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="rnd">Au hasard</button><button class="btn" id="clr">Tout effacer</button></div>
+    </div>
+    <div class="card">
+      <h2>Partager</h2>
+      <div class="row"><button class="btn" id="shot">Image</button><button class="btn" id="gif">GIF de 3 s</button></div>
+    </div>
+    <details class="card code" open>
+      <summary>Le Python qui tourne en ce moment</summary>
+      <pre id="code"></pre>
+    </details>
+  </aside>
+</main>
+<p class="note">App 23/30 d'<a href="/">Apphéro</a>. Le moteur est un vrai fichier Python : <a href="moteur.py" target="_blank" rel="noopener">moteur.py</a>, exécuté par Pyodide et NumPy.</p>
+
+<dialog id="dlg"><b id="dlgt">Ta capture</b><img id="dlgi" alt="Capture de la grille"><div class="row" style="margin-top:12px"><a class="btn dl" id="dlgd" download>Télécharger</a><button class="btn" id="dlgs" hidden>Partager</button><button class="btn" id="dlgc">Fermer</button></div></dialog>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const U={
+  infection:{n:'Infection',c:'#ff4d6d',rule:'<b>Infection.</b> Un tissu vivant, rongé par trois parasites qui poussent en labyrinthe : le Ver trace des couloirs, le Lierre des couloirs droits, le Corail une masse dense. Chaque parasite mange la chair sous lui puis meurt de faim et laisse une nécrose, qui cicatrise. La chair saine se défend, et des spores dormantes relancent l\'épidémie.',
+    code:`<span class="k">def</span> step():
+    <span class="k">for</span> s <span class="k">in</span> (1, 2, 3):                 <span class="c"># Ver, Lierre, Corail</span>
+        own = voisins(P == s); ennemis = tous - own
+        survit = (P == s) & np.isin(own, SURVIE[s]) & (ennemis &lt; 3)
+        nait = (P == 0) & (own == 3) & (chair &gt; 0.2)
+        new[survit | nait] = s
+        chair[new == s] -= FAIM[s]          <span class="c"># le parasite mange</span>
+    new[chair &lt;= 0.02] = 0                  <span class="c"># puis meurt de faim</span>
+    sain = voisins((new == 0) & (chair &gt; 0.7))
+    new[hasard &lt; IMMUNITE * sain / 8] = 0   <span class="c"># la chair se défend</span>`},
+  vie:{n:'Jeu de la vie',c:'#c8f74a',rule:'<b>Jeu de la vie.</b> Une cellule vivante avec 2 ou 3 voisines survit, une case vide avec exactement 3 voisines naît. Tout le reste meurt.',
+    code:`<span class="k">def</span> step():
+    n = voisins(A)          <span class="c"># 8 décalages np.roll</span>
+    A = ((n == 3) | ((A == 1) & (n == 2))).astype(np.uint8)`},
+  couleurs:{n:'Couleurs',c:'conic-gradient(#ff5a5f,#ffd43b,#3d9bff,#ff5a5f)',dot:'#ff8a5a',rule:'<b>Couleurs.</b> Mêmes règles que le Jeu de la vie, mais chaque cellule qui naît prend le mélange des couleurs de ses trois parents, avec une petite mutation.',
+    code:`<span class="k">def</span> step():
+    n = voisins(A)
+    nait = (n == 3) & (A == 0)
+    somme = voisins_rgb(C * A[..., None])
+    C[nait] = somme[nait] / 3 + np.random.normal(0, 10, 3)
+    A = ((n == 3) | ((A == 1) & (n == 2))).astype(np.uint8)`},
+  laby:{n:'Labyrinthe',c:'#ffb347',rule:'<b>Labyrinthe.</b> Une case naît avec 3 voisines, une cellule survit avec 1 à 5 voisines. La vie pousse en couloirs qui se ramifient.',
+    code:`<span class="k">def</span> step():
+    n = voisins(A)
+    survit = (A == 1) & (n >= 1) & (n <= 5)
+    A = ((n == 3) | survit).astype(np.uint8)`},
+  lenia:{n:'Lenia',c:'#5fe3d0',rule:'<b>Lenia.</b> La version continue : chaque case vaut entre 0 et 1 et regarde un anneau de voisines (rayon 13). Des créatures molles naissent, nagent et se cognent.',
+    code:`<span class="k">def</span> step():
+    U = np.real(np.fft.ifft2(np.fft.fft2(A) * noyau))  <span class="c"># convolution par FFT</span>
+    G = 2 * np.exp(-((U - 0.15) ** 2) / (2 * 0.015 ** 2)) - 1
+    A = np.clip(A + 0.1 * G, 0, 1)`}
+};
+const PAL=[[255,90,95],[255,212,59],[61,155,255],[94,224,122]];
+const STRAINS=[['Ver','#b8f03a'],['Lierre','#b98cff'],['Corail','#ffb347']];
+const blob=(n,d)=>Array.from({length:n},()=>Array.from({length:n},()=>Math.random()<d?1:0));
+const pat=rows=>rows.map(r=>[...r].map(ch=>ch==='O'?1:0));
+const ORB_RLE='7.MD6.qL$6.pKqEqFURpApBRAqQ$5.VqTrSsBrOpXpWpTpWpUpCrQ$4.CQrQsTsWsApITNPpGqGvL$3.IpIpWrOsGsBqXpJ4.LsFrL$A.DpKpSpJpDqOqUqSqE5.ExD$qL.pBpTT2.qCrGrVrWqM5.sTpP$.pGpWpD3.qUsMtItQtJ6.tL$.uFqGH3.pXtOuR2vFsK5.sM$.tUqL4.GuNwAwVxBwNpC4.qXpA$2.uH5.vBxGyEyMyHtW4.qIpL$2.wV5.tIyG3yOxQqW2.FqHpJ$2.tUS4.rM2yOyJyOyHtVpPMpFqNV$2.HsR4.pUxAyOxLxDxEuVrMqBqGqKJ$3.sLpE3.pEuNxHwRwGvUuLsHrCqTpR$3.TrMS2.pFsLvDvPvEuPtNsGrGqIP$4.pRqRpNpFpTrNtGtVtStGsMrNqNpF$5.pMqKqLqRrIsCsLsIrTrFqJpHE$6.RpSqJqPqVqWqRqKpRXE$8.OpBpIpJpFTK!';
+function rle(s){const v=c=>c==='.'?0:c.length===1?(c.charCodeAt(0)-64):((c.charCodeAt(0)-112)*24+c.charCodeAt(1)-65+25);
+  const rows=[[]];for(const m of s.matchAll(/(\d*)([p-y]?[.A-X$!])/g)){const n=m[1]?+m[1]:1,t=m[2];
+    if(t==='$'){for(let i=0;i<n;i++)rows.push([])}else if(t==='!')break;else for(let i=0;i<n;i++)rows.at(-1).push(v(t)/255)}
+  const w=Math.max(...rows.map(r=>r.length));return rows.map(r=>[...r,...Array(w-r.length).fill(0)])}
+const GUN=(()=>{const g=Array.from({length:9},()=>Array(36).fill(0));[[24,0],[22,1],[24,1],[12,2],[13,2],[20,2],[21,2],[34,2],[35,2],[11,3],[15,3],[20,3],[21,3],[34,3],[35,3],[0,4],[1,4],[10,4],[16,4],[20,4],[21,4],[0,5],[1,5],[10,5],[14,5],[16,5],[17,5],[22,5],[24,5],[10,6],[16,6],[24,6],[11,7],[15,7],[12,8],[13,8]].forEach(([x,y])=>g[y][x]=1);return g})();
+const FORMS={
+  life:[
+    {n:'Planeur',m:pat(['.O.','..O','OOO'])},
+    {n:'Canon à planeurs',m:GUN},
+    {n:'Vaisseau léger',m:pat(['.O..O','O....','O...O','OOOO.'])},
+    {n:'Vaisseau moyen',m:pat(['...O..','.O...O','O.....','O....O','OOOOO.'])},
+    {n:'Pulsar',m:pat(['..OOO...OOO..','.............','O....O.O....O','O....O.O....O','O....O.O....O','..OOO...OOO..','.............','..OOO...OOO..','O....O.O....O','O....O.O....O','O....O.O....O','.............','..OOO...OOO..'])},
+    {n:'Gland (5 206 générations)',m:pat(['.O.....','...O...','OO..OOO'])}],
+  laby:[{n:'Graine',m:pat(['OO','OO','.O'])},{n:'Croix',m:pat(['.O.','OOO','.O.'])},{n:'Planeur',m:pat(['.O.','..O','OOO'])},{n:'Bloc plein',m:pat(['OOOOO','OOOOO','OOOOO','OOOOO','OOOOO'])}],
+  infection:[{n:'Patient zéro',g:()=>blob(8,.5)},{n:'Spore',m:pat(['OO','OO','.O'])},{n:'Foyer en croix',m:pat(['..O..','..O..','OOOOO','..O..','..O..'])}],
+  lenia:[{n:'Orbium (nage)',m:rle(ORB_RLE)},{n:'Soupe',m:null}]
+};
+const S={u:'infection',strain:1,size:192,tool:'crayon',form:0,rot:0,col:0,run:false,spd:20,acc:0,py:null};
+let py,F={};
+const cv=$('#cv'),ctx=cv.getContext('2d'),gh=$('#ghost'),gctx=gh.getContext('2d');
+
+function formsFor(){return S.u==='infection'?FORMS.infection:S.u==='lenia'?FORMS.lenia:S.u==='laby'?FORMS.laby:FORMS.life}
+function rot(m,k){for(let i=0;i<k%4;i++)m=m[0].map((_,x)=>m.map(r=>r[x]).reverse());return m}
+function curForm(){const f=formsFor()[S.form];if(!f)return null;if(f.g)return rot(f.g(),S.rot);if(!f.m){const s=26;return Array.from({length:s},()=>Array.from({length:s},()=>Math.random()))}return rot(f.m,S.rot)}
+
+function ui(){
+  $('#tabs').innerHTML=Object.entries(U).map(([k,u])=>`<button class="tab" data-u="${k}" aria-pressed="${k===S.u}" style="--c:${u.dot||u.c}"><i style="background:${u.c}"></i>${u.n}</button>`).join('');
+  const u=U[S.u];document.documentElement.style.setProperty('--acc',u.dot||u.c);
+  $('#rule').innerHTML=u.rule;$('#code').innerHTML=u.code;
+  $('#sw').hidden=S.u!=='couleurs';$('#inf').hidden=S.u!=='infection';$('#bars').hidden=S.u!=='infection';
+  $('#sw').innerHTML=PAL.map((p,i)=>`<button data-c="${i}" aria-label="Couleur ${i+1}" aria-pressed="${i===S.col}" style="--c:rgb(${p})"></button>`).join('');
+  $('#strains').innerHTML=STRAINS.map(([n,c],i)=>`<button data-k="${i+1}" aria-pressed="${i+1===S.strain}" style="--c:${c}"><i></i>${n}</button>`).join('');
+  $('#tools [data-t=gomme]').textContent=S.u==='infection'?'Antidote':'Gomme';
+  $('#forms').innerHTML=formsFor().map((f,i)=>`<button data-f="${i}" aria-pressed="${S.tool==='forme'&&i===S.form}"><canvas width="12" height="12"></canvas>${f.n}</button>`).join('');
+  $('#forms').querySelectorAll('canvas').forEach((c,i)=>{const f=formsFor()[i];const m=f.g?f.g():f.m||Array.from({length:12},()=>Array.from({length:12},()=>Math.random()));
+    const h=m.length,w=m[0].length,s=Math.max(h,w);c.width=c.height=s+2;const x=c.getContext('2d');const col=u.dot||u.c;
+    m.forEach((r,y)=>r.forEach((v,X)=>{if(v>0.05){x.globalAlpha=Math.min(1,v*1.4);x.fillStyle=S.u==='couleurs'?`rgb(${PAL[(X+y)%4]})`:S.u==='infection'?STRAINS[S.strain-1][1]:col;x.fillRect(X+1+((s-w)>>1),y+1+((s-h)>>1),1,1)}}))});
+  $('#tools').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tool));
+  $('#popl').firstChild.textContent=S.u==='lenia'?'Masse ':S.u==='infection'?'Infecté ':'Population ';$('#necl').hidden=S.u!=='infection';
+}
+
+function draw(){if(!F.frame)return;const p=F.frame();const b=p.getBuffer('u8');
+  ctx.putImageData(new ImageData(new Uint8ClampedArray(b.data.buffer,b.data.byteOffset,b.data.byteLength),S.size,S.size),0,0);b.release();p.destroy();
+  $('#gen').textContent=py.globals.get('gen').toLocaleString('fr-FR');if(S.u==='infection'){const st=F.inf_stats().toJs();$('#pop').textContent=st[0].toFixed(1).replace('.',',')+' %';$('#nec').textContent=st[1].toFixed(1).replace('.',',')+' %';
+    $('#bars').querySelectorAll('span').forEach((b,i)=>{b.style.width=Math.min(100,st[2+i]*2)+'%'});$('#bars').querySelectorAll('b').forEach((b,i)=>b.textContent=st[2+i].toFixed(1).replace('.',',')+' %')}
+  else $('#pop').textContent=Math.round(F.population()).toLocaleString('fr-FR')}
+
+function paint(cells){if(!cells.length||!F.paint)return;const c=S.u==='infection'?[S.strain,0,0]:PAL[S.col];
+  F.paint(cells.map(a=>a[0]),cells.map(a=>a[1]),cells.map(a=>a[2]),c[0],c[1],c[2]);if(!S.run)draw()}
+function brushCells(x,y,erase){const r=+$('#brush').value,out=[];for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r+r)continue;
+  let v=erase?0:1;if(S.u==='lenia'&&!erase){v=(1-Math.sqrt(dx*dx+dy*dy)/(r+1))*(0.5+Math.random()*0.5)}out.push([x+dx,y+dy,v])}return out}
+function placeForm(x,y,m){m=m||curForm();if(!m)return;const h=m.length,w=m[0].length,out=[];
+  m.forEach((r,j)=>r.forEach((v,i)=>{if(v>0)out.push([x+i-(w>>1),y+j-(h>>1),S.u==='lenia'?v:1])}));
+  if(S.u==='couleurs'){const c=S.col;paint(out)}else paint(out)}
+
+function reset(){F.reset(S.size,S.u);cv.width=cv.height=gh.width=gh.height=S.size;draw()}
+function hasard(){F.reset(S.size,S.u);
+  if(S.u==='lenia'){const o=rle(ORB_RLE),n=Math.max(3,Math.round(S.size*S.size/2600));for(let i=0;i<n;i++){S.rot=i;placeForm(Math.random()*S.size|0,Math.random()*S.size|0,rot(o,i))}S.rot=0}
+  else F.hasard(PAL.flat());draw()}
+
+function setRun(v){S.run=v;$('#ptxt').textContent=v?'Pause':'Lancer';$('#play').setAttribute('aria-label',v?'Pause':'Lancer');
+  $('#pico').innerHTML=v?'<path d="M3 2h4v12H3zM9 2h4v12H9z" fill="currentColor"/>':'<path d="M3 2l11 6-11 6z" fill="currentColor"/>'}
+let last=performance.now(),gifCb=null;
+function loop(t){const dt=Math.min(100,t-last);last=t;
+  if(S.run&&F.step){S.acc+=dt*S.spd/1000;const k=Math.floor(S.acc);if(k>0){S.acc-=k;F.step(Math.min(k,8));draw()}}
+  if(gifCb)gifCb(t);requestAnimationFrame(loop)}
+
+/* pointeur */
+let down=false,lastC=null;
+function cell(e){const r=cv.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*S.size),Math.floor((e.clientY-r.top)/r.height*S.size)]}
+function line(a,b){const out=[];let [x0,y0]=a;const [x1,y1]=b,dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;
+  for(let i=0;i<999;i++){out.push([x0,y0]);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}return out}
+function ghost(c){gctx.clearRect(0,0,S.size,S.size);if(!c)return;gctx.fillStyle='rgba(255,255,255,.35)';
+  if(S.tool==='forme'){const fo=formsFor()[S.form];const m=fo.m||fo.g?curForm():Array.from({length:26},()=>Array(26).fill(.5));const h=m.length,w=m[0].length;
+    m.forEach((r,j)=>r.forEach((v,i)=>{if(v>0.05)gctx.fillRect(c[0]+i-(w>>1),c[1]+j-(h>>1),1,1)}))}
+  else{const r=+$('#brush').value;gctx.strokeStyle='rgba(255,255,255,.5)';gctx.lineWidth=.5;gctx.beginPath();gctx.arc(c[0]+.5,c[1]+.5,r+.5,0,7);gctx.stroke()}}
+cv.addEventListener('pointerdown',e=>{if(!F.paint)return;cv.setPointerCapture(e.pointerId);const c=cell(e);
+  if(S.tool==='forme'){placeForm(c[0],c[1]);return}down=true;lastC=c;paint(brushCells(c[0],c[1],S.tool==='gomme'))});
+cv.addEventListener('pointermove',e=>{const c=cell(e);ghost(c);if(!down)return;const pts=line(lastC,c),all=[];
+  pts.forEach(p=>all.push(...brushCells(p[0],p[1],S.tool==='gomme')));lastC=c;paint(all)});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{down=false}));
+cv.addEventListener('pointerleave',()=>ghost(null));
+
+/* boutons */
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-u]');if(!b||!F.reset)return;S.u=b.dataset.u;S.form=0;S.rot=0;ui();hasard()};
+$('#tools').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;S.tool=b.dataset.t;ui()};
+$('#forms').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;S.form=+b.dataset.f;S.tool='forme';ui()};
+$('#strains').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.strain=+b.dataset.k;ui()};
+$('#imm').oninput=e=>{F.set_imm&&F.set_imm(e.target.value/1000);$('#immv').textContent=e.target.value};
+$('#spo').oninput=e=>{py&&py.runPython('SPORES='+(e.target.value/1000));$('#spov').textContent=e.target.value};
+$('#sw').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.col=+b.dataset.c;ui()};
+$('#sizes').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||!F.reset)return;S.size=+b.dataset.s;$('#sizes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));hasard()};
+$('#rot').onclick=()=>{S.rot=(S.rot+1)%4;S.tool='forme';ui()};
+$('#play').onclick=()=>setRun(!S.run);
+$('#stepb').onclick=()=>{setRun(false);F.step&&(F.step(1),draw())};
+$('#spd').oninput=e=>{S.spd=+e.target.value;$('#spdv').textContent=S.spd+'/s'};
+$('#brush').oninput=e=>{$('#brushv').textContent=e.target.value*2+1};
+$('#rnd').onclick=()=>F.reset&&hasard();
+$('#clr').onclick=()=>F.reset&&reset();
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;
+  if(e.code==='Space'){e.preventDefault();setRun(!S.run)}else if(e.key==='n'||e.key==='N')$('#stepb').click();else if(e.key==='r'||e.key==='R')$('#rot').click()});
+
+/* captures */
+function big(px){const c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(cv,0,0,px,px);
+  x.font='600 '+Math.round(px/40)+'px "Instrument Sans",sans-serif';x.fillStyle='rgba(255,255,255,.75)';x.textAlign='right';x.fillText('Vivarium · apphero.cloud',px-px/40,px-px/40);return c}
+let shareFile=null;
+function show(t,blob,name){const url=URL.createObjectURL(blob);$('#dlgt').textContent=t;$('#dlgi').src=url;const d=$('#dlgd');d.href=url;d.download=name;
+  shareFile=new File([blob],name,{type:blob.type});$('#dlgs').hidden=!(navigator.canShare&&navigator.canShare({files:[shareFile]}));$('#dlg').showModal()}
+$('#dlgs').onclick=()=>navigator.share({files:[shareFile],text:'Vivarium, sur apphero.cloud'}).catch(()=>{});
+$('#dlgc').onclick=()=>$('#dlg').close();
+$('#shot').onclick=()=>big(1024).toBlob(b=>show('Ton image',b,'vivarium.png'));
+$('#gif').onclick=async()=>{if(gifCb||!F.step)return;const g=$('#gif');g.disabled=true;g.textContent='Chargement…';
+  let lib;try{lib=await import(new URL('gifenc.js',location.href).href)}catch(e){g.textContent='GIF indisponible';return}
+  const enc=lib.GIFEncoder(),px=360,frames=45;let n=0,t0=0;if(!S.run)setRun(true);
+  gifCb=t=>{if(t-t0<66)return;t0=t;const c=big(px),d=c.getContext('2d').getImageData(0,0,px,px).data;const pal=lib.quantize(d,128);
+    enc.writeFrame(lib.applyPalette(d,pal),px,px,{palette:pal,delay:66});n++;g.textContent='Enregistrement '+Math.round(n/frames*100)+' %';
+    if(n>=frames){gifCb=null;enc.finish();g.disabled=false;g.textContent='GIF de 3 s';
+      show('Ton GIF de 3 secondes',new Blob([enc.bytes()],{type:'image/gif'}),'vivarium.gif')}}};
+
+/* démarrage de Python */
+ui();requestAnimationFrame(loop);
+(async()=>{const bar=$('#vbar'),txt=$('#vtxt');
+  try{let p=5;const tick=setInterval(()=>{p=Math.min(p+3,70);bar.style.width=p+'%'},300);
+    const src=fetch('moteur.py').then(r=>r.text());
+    py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/'});
+    clearInterval(tick);bar.style.width='75%';txt.textContent='Chargement de NumPy';
+    await py.loadPackage('numpy');bar.style.width='95%';txt.textContent='Préparation de la grille';
+    py.runPython(await src);
+    for(const k of ['reset','step','frame','paint','hasard','population','inf_stats','set_imm'])F[k]=py.globals.get(k);
+    hasard();$('#veil').hidden=true;setRun(true);
+  }catch(e){$('#veil').querySelector('b').textContent='Python n’a pas pu démarrer';txt.textContent=String(e).slice(0,160)}})();
+}
+</script>
+</body>
+</html>

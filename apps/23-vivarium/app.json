@@ -1,0 +1,18 @@
+{
+  "num": 23,
+  "title": "Vivarium",
+  "tagline": "Dessine quelques cellules, lance, et regarde la vie se débrouiller : une infection qui ronge un tissu, le Jeu de la vie, Lenia. Tout est calculé en Python.",
+  "publishAt": "2026-12-10T18:00:00+01:00",
+  "color": "#ff4d6d",
+  "tags": [
+    "python",
+    "numpy",
+    "pyodide",
+    "automate cellulaire"
+  ],
+  "status": "prêt",
+  "making": {
+    "tool": "Claude Code",
+    "note": "Défi « Python » : tout le calcul est un vrai fichier Python (NumPy), exécuté dans le navigateur par Pyodide. Le Labyrinthe a tellement plu qu'il est devenu une infection à trois souches."
+  }
+}

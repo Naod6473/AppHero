@@ -1,0 +1,23 @@
+{
+  "num": 25,
+  "title": "Miss Prono",
+  "tagline": "Ton top de Miss France 2027, contre ta famille dans un salon privé et contre toute la France.",
+  "publishAt": "2026-12-12T18:00:00+01:00",
+  "color": "#0B1847",
+  "tags": [
+    "html",
+    "cloudflare d1",
+    "qr code",
+    "jeu entre amis"
+  ],
+  "status": "prêt",
+  "making": {
+    "buildMinutes": null,
+    "thinkingMinutes": null,
+    "tokens": null,
+    "prompts": null,
+    "lines": null,
+    "tool": "Claude Code",
+    "note": "Une idée de Simon pour la soirée de samedi : on parie entre amis, comme un Kahoot, et Claude suit l'émission en direct pour mettre les points à jour."
+  }
+}
