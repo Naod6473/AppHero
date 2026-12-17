@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# moteur du suivi du visage : recopié depuis node_modules à chaque build
+public/mediapipe/vision_wasm_internal.*

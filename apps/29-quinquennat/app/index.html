@@ -1,0 +1,1597 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quinquennat · Apphéro 29/30</title>
+<meta name="description" content="Soixante mois à l'Élysée : une note par mois, glisse à gauche ou à droite, et tiens tes quatre jauges jusqu'au second tour.">
+<meta name="theme-color" content="#0d1524">
+<link rel="icon" href="../media/favicon.png">
+<link rel="apple-touch-icon" href="../media/apple-touch-icon.png">
+<link rel="preload" href="fonts/dm-serif-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/libre-franklin-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Polices servies par le site (OFL, voir fonts/OFL.txt ; Special Elite sous licence Apache 2.0). */
+@font-face { font-family: "DM Serif Display"; src: url("fonts/dm-serif-display-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Serif Display"; src: url("fonts/dm-serif-display-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Libre Franklin"; src: url("fonts/libre-franklin-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Libre Franklin"; src: url("fonts/libre-franklin-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Libre Franklin"; src: url("fonts/libre-franklin-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Libre Franklin"; src: url("fonts/libre-franklin-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Libre Franklin"; src: url("fonts/libre-franklin-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "UnifrakturMaguntia"; src: url("fonts/unifrakturmaguntia-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Oswald"; src: url("fonts/oswald-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Oswald"; src: url("fonts/oswald-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Anton"; src: url("fonts/anton-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Archivo Black"; src: url("fonts/archivo-black-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Special Elite"; src: url("fonts/special-elite-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+html { box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+.home-link { color: var(--muted); font-size: 13px; text-decoration: none; }
+.home-link:hover { color: var(--text); }
+</style>
+<style>
+/* Layout : une seule colonne téléphone. En haut le calendrier et les 4 jauges, puis la revue de presse, au centre la note ou la brève à glisser, en bas les deux décisions et les jokers. */
+:root {
+  --ink: #0d1524;
+  --ink-2: #152036;
+  --ink-3: #1f2c47;
+  --line: #2b3a5a;
+  --paper: #eef1f6;
+  --paper-2: #dde3ee;
+  --paper-ink: #182134;
+  --paper-muted: #5b6782;
+  --text: #e9edf5;
+  --muted: #8f9bb6;
+  --gold: #d9a441;
+  --red: #e2404a;
+  --green: #45a872;
+  --f-display: "DM Serif Display", Georgia, "Times New Roman", serif;
+  --f-body: "Libre Franklin", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* journaux */
+  --soir: #151515;
+  --echo-bg: #f3dccb; --echo: #8a3416;
+  --reveil: #c8202c;
+  --senti: #1d2f5e;
+  --ouest: #1d5fa8;
+  --heri-bg: #e6ebd6; --heri: #3d5a1e;
+  --info: #b3121d; --info-bg: #121418;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+body {
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--f-body);
+  font-size: 15px;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.app {
+  height: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.screen { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+
+/* ---------- Accueil ---------- */
+.start { justify-content: safe center; gap: 18px; overflow-y: auto; }
+.eyebrow { font-family: var(--f-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+h1 { font-family: var(--f-display); font-weight: 400; font-size: 46px; line-height: 1; margin: 4px 0 0; letter-spacing: -.01em; }
+.lede { color: var(--muted); line-height: 1.5; margin: 0; max-width: 36ch; }
+.rules { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--muted); }
+.rules b { color: var(--text); font-weight: 600; }
+.parties { display: grid; gap: 10px; }
+.party {
+  text-align: left; cursor: pointer;
+  background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px;
+  padding: 14px 14px 13px; display: grid; gap: 8px;
+  border-left: 4px solid var(--pc);
+  transition: background .15s, transform .1s;
+}
+.party:hover { background: var(--ink-3); }
+.party:active { transform: scale(.99); }
+.party-name { font-weight: 700; font-size: 15.5px; }
+.party ul { margin: 0; padding: 0 0 0 16px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.record { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+
+/* ---------- Barre du haut ---------- */
+.top { display: grid; gap: 7px; }
+.top-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.party-tag { font-weight: 600; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.party-tag i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--pc); margin-right: 6px; font-style: normal; }
+.date { font-family: var(--f-mono); font-size: 13px; color: var(--gold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.timeline { position: relative; height: 4px; background: var(--ink-3); border-radius: 4px; overflow: hidden; }
+.timeline .done { position: absolute; inset: 0 auto 0 0; background: var(--gold); width: 0; transition: width .3s; }
+.timeline .tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
+.crisis {
+  font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px;
+  background: rgba(226,64,74,.16); color: #ffc2c6; border: 1px solid rgba(226,64,74,.5);
+  display: flex; justify-content: space-between; gap: 8px;
+}
+.crisis span:last-child { font-family: var(--f-mono); font-weight: 500; }
+
+/* ---------- Jauges ---------- */
+.gauges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.gauge { display: grid; justify-items: center; gap: 4px; position: relative; }
+.dot { width: 14px; height: 14px; display: grid; place-items: center; }
+.dot::before { content: ""; border-radius: 50%; background: var(--text); width: 0; height: 0; transition: width .12s, height .12s; }
+.dot.s::before { width: 5px; height: 5px; }
+.dot.m::before { width: 9px; height: 9px; }
+.dot.l::before { width: 13px; height: 13px; }
+.tank {
+  width: 52px; height: 52px; border-radius: 14px; position: relative; overflow: hidden;
+  background: var(--ink-3); border: 1px solid var(--line);
+}
+.tank .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: var(--gold); transition: height .45s cubic-bezier(.3,.8,.3,1), background-color .3s; }
+.tank svg { position: absolute; inset: 0; margin: auto; width: 27px; height: 27px; stroke: var(--paper); stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); }
+.gauge.danger .fill { background: var(--red); }
+.gauge.danger .tank { animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 4px rgba(226,64,74,.28); } }
+.gauge.up .tank { animation: bumpUp .5s; }
+.gauge.down .tank { animation: bumpDown .5s; }
+@keyframes bumpUp { 40% { transform: translateY(-3px); box-shadow: 0 0 0 3px rgba(69,168,114,.45); } }
+@keyframes bumpDown { 40% { transform: translateY(3px); box-shadow: 0 0 0 3px rgba(226,64,74,.45); } }
+.g-name { font-size: 10.5px; color: var(--muted); text-align: center; line-height: 1.2; }
+.g-val { font-family: var(--f-mono); font-size: 11px; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* ---------- Promesses ---------- */
+.promises { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.prom {
+  font-size: 11px; line-height: 1.25; padding: 5px 7px; border-radius: 8px;
+  background: var(--ink-2); border: 1px solid var(--line); color: var(--muted);
+  display: flex; gap: 5px; align-items: flex-start; min-width: 0;
+}
+.prom span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.prom b { font-family: var(--f-mono); font-weight: 600; }
+.prom.kept { color: #bfe6cf; border-color: rgba(69,168,114,.5); }
+.prom.kept b { color: var(--green); }
+.prom.broken { color: #f2b9bd; border-color: rgba(226,64,74,.5); }
+.prom.broken b { color: var(--red); }
+
+/* ---------- Revue de presse ---------- */
+.revue { background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; display: grid; gap: 5px; }
+.revue-head { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.revue-row { display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; line-height: 1.3; min-width: 0; }
+.revue-row.enter { animation: rowIn .4s both; }
+.revue-row.enter:nth-child(3) { animation-delay: .08s; }
+.revue-row.enter:nth-child(4) { animation-delay: .16s; }
+@keyframes rowIn { from { opacity: 0; transform: translateY(4px); } }
+.chip { flex: none; font-family: var(--f-mono); font-size: 9px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 2px 5px; border-radius: 4px; color: #fff; background: #444; width: 74px; text-align: center; white-space: nowrap; overflow: hidden; }
+.chip.c-soir { background: #2c2c2c; }
+.chip.c-echo { background: var(--echo-bg); color: var(--echo); }
+.chip.c-reveil { background: var(--reveil); }
+.chip.c-senti { background: var(--senti); }
+.chip.c-ouest { background: var(--ouest); }
+.chip.c-heri { background: var(--heri-bg); color: var(--heri); }
+.chip.c-info { background: var(--info); }
+.chip.c-poll { background: transparent; color: var(--gold); border: 1px solid var(--gold); }
+
+/* ---------- Carte : note ou brève ---------- */
+.stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+.card {
+  width: 100%; max-height: 100%;
+  background: var(--paper); color: var(--paper-ink);
+  border-radius: 6px 6px 18px 18px;
+  padding: 14px 16px 18px;
+  position: relative; touch-action: none; user-select: none; cursor: grab;
+  box-shadow: 0 18px 40px rgba(0,0,0,.45);
+  display: flex; flex-direction: column; gap: 11px;
+  will-change: transform;
+}
+.card.memo::before {
+  content: ""; position: absolute; left: 16px; top: 0; width: 42px; height: 4px;
+  background: linear-gradient(90deg, #2a4fa8 0 33%, var(--paper) 33% 66%, var(--red) 66%);
+  border-radius: 0 0 2px 2px;
+}
+.card.dragging { cursor: grabbing; }
+.card.enter { animation: enter .32s cubic-bezier(.2,.8,.3,1); }
+@keyframes enter { from { opacity: 0; transform: translateY(26px) scale(.96); } }
+.memo-head { display: flex; justify-content: space-between; align-items: center; font-family: var(--f-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-muted); padding-top: 6px; }
+.speaker { display: flex; gap: 12px; align-items: center; }
+.seal {
+  flex: none; width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center; text-align: center;
+  font-family: var(--f-mono); font-size: 8.5px; font-weight: 600; letter-spacing: 0;
+  color: var(--paper); background: var(--sc, #34405c);
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--sc, #34405c);
+}
+.seal.char { font-family: var(--f-display); font-size: 20px; font-weight: 400; }
+.who { font-weight: 700; font-size: 14px; line-height: 1.25; }
+.org { font-size: 12px; color: var(--paper-muted); }
+.banner {
+  font-size: 12.5px; line-height: 1.4; padding: 8px 10px; border-radius: 8px;
+  background: rgba(226,64,74,.1); color: #9c1f28; border: 1px dashed rgba(226,64,74,.55);
+}
+.banner.good { background: rgba(69,168,114,.12); color: #1f6b43; border-color: rgba(69,168,114,.6); }
+.banner.retro { background: rgba(24,33,52,.06); color: var(--paper-ink); border: 1px solid rgba(24,33,52,.25); }
+.banner b { font-family: var(--f-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; display: block; margin-bottom: 2px; }
+.banner ul { margin: 2px 0 0; padding-left: 16px; }
+.text { font-family: var(--f-display); font-size: 22px; line-height: 1.25; margin: 0; text-wrap: pretty; }
+.lean {
+  position: absolute; top: 14px; max-width: 58%; z-index: 2;
+  font-family: var(--f-body); font-weight: 700; font-size: 13px; line-height: 1.2; padding: 7px 10px; border-radius: 8px;
+  background: var(--paper-ink); color: var(--paper); opacity: 0; pointer-events: none;
+  box-shadow: 0 6px 14px rgba(0,0,0,.25);
+}
+.lean-l { left: 12px; transform: rotate(-3deg); }
+.lean-r { right: 12px; transform: rotate(3deg); text-align: right; }
+.stamp {
+  position: absolute; right: 14px; bottom: 14px; transform: rotate(-9deg);
+  font-family: var(--f-mono); font-weight: 600; font-size: 12px; letter-spacing: .08em;
+  color: var(--red); border: 2px solid var(--red); padding: 3px 7px; border-radius: 4px; opacity: .85;
+}
+
+/* Brèves de journaux : chaque titre a sa typo et son papier */
+.mast { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; border-bottom: 2px solid currentColor; padding-bottom: 6px; }
+.mast-name { font-size: 22px; line-height: 1; }
+.mast-date { font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; opacity: .75; white-space: nowrap; }
+.kicker { font-family: var(--f-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--paper-muted); }
+.card.press { border-radius: 4px; }
+.p-soir .mast-name { font-family: "UnifrakturMaguntia", var(--f-display); font-size: 25px; color: var(--soir); }
+.p-soir .text, .p-soir h2 { font-family: var(--f-display); }
+.card.p-echo, .une.p-echo { background: var(--echo-bg); }
+.p-echo .mast { color: var(--echo); }
+.p-echo .mast-name { font-family: "Oswald", var(--f-body); font-weight: 600; text-transform: uppercase; letter-spacing: .02em; font-size: 21px; }
+.p-echo .text, .p-echo h2 { font-family: "Oswald", var(--f-body); font-weight: 500; font-size: 23px; line-height: 1.2; }
+.p-reveil .mast { background: var(--reveil); color: #fff; margin: -14px -16px 0; padding: 12px 16px 8px; border: 0; border-radius: 4px 4px 0 0; }
+.p-reveil .mast-name { font-family: "Anton", var(--f-body); text-transform: uppercase; font-size: 24px; letter-spacing: .01em; }
+.p-reveil .text, .p-reveil h2 { font-family: "Anton", var(--f-body); font-weight: 400; font-size: 23px; line-height: 1.15; letter-spacing: .005em; }
+.p-senti .mast { color: var(--senti); border-bottom-width: 3px; border-bottom-style: double; }
+.p-senti .mast-name { font-family: var(--f-display); font-style: italic; font-size: 25px; }
+.p-senti .text, .p-senti h2 { font-family: var(--f-display); }
+.p-ouest .mast { color: var(--ouest); }
+.p-ouest .mast-name { font-family: "Archivo Black", var(--f-body); font-size: 21px; letter-spacing: -.01em; }
+.p-ouest .text, .p-ouest h2 { font-family: "Archivo Black", var(--f-body); font-size: 19px; line-height: 1.25; }
+.card.p-heri, .une.p-heri { background: var(--heri-bg); }
+.p-heri .mast { color: var(--heri); border-bottom-style: dashed; }
+.p-heri .mast-name { font-family: "Special Elite", var(--f-mono); font-size: 23px; }
+.p-heri .text, .p-heri h2 { font-family: "Special Elite", var(--f-mono); font-size: 19px; line-height: 1.3; }
+.card.p-info, .une.p-info { background: var(--info-bg); color: #f3f4f6; }
+.p-info .mast { border: 0; padding: 0; justify-content: flex-start; align-items: center; gap: 8px; }
+.p-info .mast-name { font-family: var(--f-body); font-weight: 800; font-size: 17px; letter-spacing: .02em; }
+.p-info .mast-date { background: var(--info); color: #fff; opacity: 1; padding: 3px 6px; border-radius: 3px; font-weight: 600; }
+.p-info .kicker { color: #ff8a92; }
+.p-info .text, .p-info h2 { font-family: var(--f-body); font-weight: 700; font-size: 20px; line-height: 1.3; border-left: 4px solid var(--info); padding-left: 10px; }
+.p-info .banner { color: #ffc2c6; background: rgba(226,64,74,.14); }
+.p-info .banner.good { color: #b9ecd0; }
+
+.hint { text-align: center; font-size: 12px; color: var(--muted); }
+
+/* ---------- Décisions ---------- */
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice {
+  cursor: pointer; text-align: left; border-radius: 12px; padding: 10px 12px;
+  background: var(--ink-2); border: 1px solid var(--line); min-height: 56px;
+  display: grid; gap: 3px; align-content: start;
+  transition: background .15s, border-color .15s;
+}
+.choice:hover { background: var(--ink-3); border-color: var(--muted); }
+.choice small { font-family: var(--f-mono); font-size: 10px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+.choice span { font-weight: 600; font-size: 13.5px; line-height: 1.25; }
+.choice.right { text-align: right; }
+.jokers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.joker {
+  cursor: pointer; border-radius: 10px; padding: 7px 6px; background: transparent;
+  border: 1px dashed var(--line); color: var(--muted); font-size: 12px; line-height: 1.2;
+  display: grid; gap: 2px; justify-items: center;
+}
+.joker b { color: var(--text); font-weight: 600; font-size: 12.5px; }
+.joker:hover:not(:disabled) { border-color: var(--gold); color: var(--text); }
+.joker:disabled { opacity: .35; cursor: default; }
+.joker.armed { border-style: solid; border-color: var(--red); color: var(--text); }
+
+/* ---------- Toasts ---------- */
+.toasts { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 10px); display: grid; justify-items: center; gap: 6px; pointer-events: none; z-index: 20; padding: 0 16px; }
+.toast { background: var(--ink-3); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 13px; max-width: 420px; animation: toast 3s forwards; box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+.toast.good { border-color: var(--green); }
+.toast.bad { border-color: var(--red); }
+@keyframes toast { 0% { opacity: 0; transform: translateY(-8px); } 8%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+/* ---------- Fin de mandat ---------- */
+.end { overflow-y: auto; justify-content: flex-start; gap: 12px; }
+.end > *, .setup > * { flex-shrink: 0; }
+.une { background: var(--paper); color: var(--paper-ink); border-radius: 4px; padding: 14px 16px 18px; display: grid; gap: 10px; box-shadow: 0 14px 30px rgba(0,0,0,.4); }
+.une h2 { margin: 0; font-size: 36px; line-height: 1.02; text-transform: uppercase; text-wrap: balance; font-weight: 400; }
+.une.p-info h2 { text-transform: none; font-size: 26px; }
+.une.p-heri h2, .une.p-ouest h2 { font-size: 28px; }
+.une p { margin: 0; line-height: 1.45; font-size: 14.5px; }
+.une .mast { flex-direction: column; align-items: flex-start; gap: 4px; }
+.p-reveil .mast-name { white-space: nowrap; }
+.une .byline { font-family: var(--f-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
+.vote { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 8px; }
+.vote-row { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 13px; }
+.vote-bar { height: 10px; background: var(--ink-3); border-radius: 6px; position: relative; overflow: hidden; }
+.vote-bar .v { position: absolute; inset: 0 auto 0 0; background: var(--gold); border-radius: 6px; transition: width 1s; }
+.vote-bar .half { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: var(--text); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 2px; align-content: start; }
+.stat b { font-family: var(--f-mono); font-size: 20px; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 11px; color: var(--muted); }
+.section-title { font-family: var(--f-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-top: 4px; }
+.list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+.list li { display: flex; gap: 8px; align-items: baseline; }
+.list .m { font-family: var(--f-mono); font-size: 11px; color: var(--muted); flex: none; width: 96px; }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn-main { cursor: pointer; border: 0; border-radius: 12px; padding: 14px; background: var(--gold); color: var(--ink); font-weight: 700; font-size: 15px; }
+.btn-sec { cursor: pointer; border-radius: 12px; padding: 14px; background: transparent; border: 1px solid var(--line); color: var(--text); font-weight: 600; font-size: 14px; }
+.final-gauges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+/* ---------- Former le gouvernement ---------- */
+.setup { overflow-y: auto; gap: 12px; }
+.setup-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.back { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 4px 0; font-size: 13px; }
+.setup-title { font-family: var(--f-display); font-weight: 400; font-size: 32px; margin: 0; line-height: 1.05; text-wrap: balance; }
+.team-so-far { display: flex; flex-wrap: wrap; gap: 6px; }
+.team-so-far span { font-size: 11.5px; padding: 3px 8px; border-radius: 999px; background: var(--ink-2); border: 1px solid var(--line); color: var(--muted); }
+.options { display: grid; gap: 10px; }
+.opt { text-align: left; cursor: pointer; background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 4px; transition: background .15s; }
+.opt:hover { background: var(--ink-3); }
+.opt-name { font-weight: 700; font-size: 15px; }
+.opt-d { color: var(--muted); font-size: 12.5px; }
+.opt-plus { color: #9fdcb9; font-size: 12.5px; }
+.opt-minus { color: #f2a9ae; font-size: 12.5px; }
+.overlay { position: fixed; inset: 0; background: rgba(5,9,18,.72); z-index: 30; display: flex; align-items: flex-end; justify-content: center;
+  padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.sheet { width: 100%; max-width: 440px; background: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 10px; max-height: 92%; overflow-y: auto; }
+.sheet h3 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 24px; }
+
+/* ---------- Fin secrète et boussole ---------- */
+.secret { align-self: flex-start; font-family: var(--f-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); background: var(--gold); padding: 4px 9px; border-radius: 6px; font-weight: 600; }
+.compass { position: relative; width: 100%; max-width: 250px; aspect-ratio: 1; margin: 0 auto; background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.compass .ax-x { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); }
+.compass .ax-y { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--line); }
+.compass .lab { position: absolute; font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.lab-t { top: 6px; left: 50%; transform: translateX(-50%); }
+.lab-b { bottom: 6px; left: 50%; transform: translateX(-50%); }
+.lab-l { left: 6px; top: 50%; transform: translateY(-120%); }
+.lab-r { right: 6px; top: 50%; transform: translateY(-120%); }
+.cdot { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--pc, var(--gold)); border: 3px solid var(--text); transform: translate(-50%, -50%); left: 50%; top: 50%; transition: left 1s ease-out, top 1s ease-out; box-shadow: 0 0 0 6px rgba(217,164,65,.18); }
+.compass-label { text-align: center; margin: 0; font-weight: 600; }
+
+@media (max-height: 760px) {
+  .tank { width: 42px; height: 42px; border-radius: 12px; }
+  .tank svg { width: 22px; height: 22px; }
+  .g-name { display: none; }
+  .text { font-size: 19px; }
+  .p-echo .text, .p-reveil .text { font-size: 20px; }
+  .p-ouest .text, .p-heri .text, .p-info .text { font-size: 17px; }
+  .hint { display: none; }
+}
+@media (max-height: 660px) {
+  .promises { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <!-- Accueil -->
+  <section class="screen start" id="startScreen">
+    <div>
+      <div class="eyebrow">Présidence de la République</div>
+      <h1>Quinquennat</h1>
+    </div>
+    <p class="lede">Soixante mois à l'Élysée. Chaque mois, une note ou une brève arrive sur votre bureau : glissez-la à gauche ou à droite pour trancher.</p>
+    <ul class="rules">
+      <li><b>Quatre équilibres.</b> Si une jauge touche 0 ou 100, le mandat s'arrête net.</li>
+      <li><b>Trois promesses.</b> Les tenir rapporte des voix, les trahir coûte cher.</li>
+      <li><b>Rien ne s'oublie.</b> Ni vos décisions, ni vos ministres, ni la presse.</li>
+      <li><b>Votre équipe compte.</b> Chaque ministre a un atout et un défaut.</li>
+    </ul>
+    <div class="eyebrow">Choisissez votre camp</div>
+    <div class="parties" id="parties"></div>
+    <div class="record" id="record"></div>
+    <a class="home-link" href="../">← Apphéro, app 29/30</a>
+  </section>
+
+  <!-- Profil et gouvernement -->
+  <section class="screen setup" id="setupScreen" hidden>
+    <div class="setup-head"><button class="back" id="setupBack">← Retour</button><span class="eyebrow" id="setupStep"></span></div>
+    <h2 class="setup-title" id="setupTitle"></h2>
+    <p class="lede" id="setupLede"></p>
+    <div class="team-so-far" id="teamSoFar"></div>
+    <div class="options" id="setupOptions"></div>
+  </section>
+
+  <!-- Partie -->
+  <section class="screen" id="gameScreen" hidden>
+    <div class="top">
+      <div class="top-row">
+        <div class="party-tag" id="partyTag"></div>
+        <div class="date" id="date"></div>
+      </div>
+      <div class="timeline" id="timeline"><div class="done" id="timeDone"></div></div>
+      <div class="crisis" id="crisis" hidden><span id="crisisName"></span><span id="crisisLeft"></span></div>
+    </div>
+    <div class="gauges" id="gauges"></div>
+    <div class="promises" id="promises"></div>
+    <div class="revue" id="revue">
+      <div class="revue-head"><span>Revue de presse</span><span id="revueDate"></span></div>
+      <div id="revueRows" style="display:grid;gap:5px"></div>
+    </div>
+    <div class="stage">
+      <article class="card" id="card">
+        <div class="mast" id="mast" hidden><span class="mast-name" id="mastName"></span><span class="mast-date" id="mastDate"></span></div>
+        <div class="memo-head" id="memoHead"><span id="memoKind">Note au Président</span><span id="memoNum"></span></div>
+        <div class="speaker" id="speaker">
+          <div class="seal" id="seal"></div>
+          <div><div class="who" id="who"></div><div class="org" id="org"></div></div>
+        </div>
+        <div class="kicker" id="kicker" hidden></div>
+        <div class="banner" id="banner" hidden></div>
+        <p class="text" id="text"></p>
+        <div class="lean lean-l" id="leanL"></div>
+        <div class="lean lean-r" id="leanR"></div>
+        <div class="stamp" id="stamp" hidden>49.3</div>
+      </article>
+    </div>
+    <div class="hint" id="hint">Glissez la carte, ou touchez une décision</div>
+    <div class="choices">
+      <button class="choice left" id="btnL"><small>← Gauche</small><span id="labL"></span></button>
+      <button class="choice right" id="btnR"><small>Droite →</small><span id="labR"></span></button>
+    </div>
+    <div class="jokers">
+      <button class="joker" id="j493"><b>49.3</b><span id="j493n"></span></button>
+      <button class="joker" id="jref"><b>Référendum</b><span id="jrefn"></span></button>
+      <button class="joker" id="jrem"><b>Remaniement</b><span id="jremn"></span></button>
+    </div>
+  </section>
+
+  <!-- Fin -->
+  <section class="screen end" id="endScreen" hidden>
+    <div class="secret" id="secret" hidden></div>
+    <div class="une" id="une">
+      <div class="mast"><span class="mast-name" id="uneMast"></span><span class="mast-date" id="uneDate"></span></div>
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <div class="byline" id="uneByline"></div>
+    </div>
+    <div class="vote" id="voteBox" hidden>
+      <div class="vote-row"><span>Second tour</span><span id="voteVal"></span></div>
+      <div class="vote-bar"><div class="v" id="voteBar"></div><div class="half"></div></div>
+    </div>
+    <div class="section-title">Votre boussole politique</div>
+    <div class="compass" id="compass">
+      <div class="ax-x"></div><div class="ax-y"></div>
+      <span class="lab lab-t">Autorité</span><span class="lab lab-b">Liberté</span>
+      <span class="lab lab-l">Gauche</span><span class="lab lab-r">Droite</span>
+      <div class="cdot" id="cdot"></div>
+    </div>
+    <p class="compass-label" id="compassLabel"></p>
+    <div class="stats" id="stats"></div>
+    <div class="section-title">Jauges à la fin</div>
+    <div class="final-gauges" id="finalGauges"></div>
+    <div class="section-title">Promesses</div>
+    <ul class="list" id="endPromises"></ul>
+    <div class="section-title">Votre entourage</div>
+    <ul class="list" id="endChars"></ul>
+    <div class="section-title">Décisions qui vous ont rattrapé</div>
+    <ul class="list" id="endChains"></ul>
+    <div class="btn-row">
+      <button class="btn-sec" id="btnCopy">Copier mon résultat</button>
+      <button class="btn-main" id="btnAgain">Nouveau mandat</button>
+    </div>
+  </section>
+</div>
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="sheetTitle">
+    <div class="eyebrow">Remaniement</div>
+    <h3 id="sheetTitle">Qui quitte le gouvernement ?</h3>
+    <div class="options" id="sheetRows"></div>
+    <button class="btn-sec" id="sheetCancel">Annuler</button>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/* ================== Données ================== */
+const GAUGES = [
+  { k: "e", n: "Économie & Dette", svg: '<path d="M17 6.5A7 7 0 1 0 17 17.5"/><path d="M4 10.5h9M4 14h9"/>' },
+  { k: "r", n: "Rue & Opinion", svg: '<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 20c0-3.3 2.5-5.8 5.5-5.8s5.5 2.5 5.5 5.8"/><path d="M14 15c.8-.5 1.6-.8 2.5-.8 2.8 0 5 2.3 5 5.3"/>' },
+  { k: "i", n: "Institutions", svg: '<path d="M3 9l9-5 9 5"/><path d="M5.5 10v8M10 10v8M14 10v8M18.5 10v8M3 20.5h18"/>' },
+  { k: "m", n: "Monde & Énergie", svg: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>' }
+];
+
+const PARTIES = [
+  { id: "ase", name: "Alliance Sociale & Écologique", color: "#45a872",
+    promises: [ { k: "nuc", t: "Réduire la part du nucléaire" }, { k: "achat", t: "Relever le pouvoir d'achat" }, { k: "services", t: "Renforcer les services publics" } ],
+    start: { e: 42, r: 58, i: 50, m: 48 } },
+  { id: "osr", name: "Ordre, Souveraineté & Rigueur", color: "#4a7ae0",
+    promises: [ { k: "securite", t: "Renforcer la sécurité" }, { k: "depense", t: "Réduire la dépense publique" }, { k: "fermete", t: "Fermeté diplomatique" } ],
+    start: { e: 55, r: 45, i: 55, m: 52 } },
+  { id: "cap", name: "Cap Central", color: "#d9a441",
+    promises: [ { k: "retraites", t: "Réformer les retraites" }, { k: "entreprises", t: "Baisser l'impôt des entreprises" }, { k: "europe", t: "Bâtir une défense européenne" } ],
+    start: { e: 52, r: 48, i: 52, m: 56 } }
+];
+
+/* Journaux fictifs */
+const PAPERS = {
+  soir:   { n: "Le Quotidien du Soir", s: "Quotidien" },
+  echo:   { n: "L'Écho des Marchés", s: "L'Écho" },
+  reveil: { n: "Le Réveil Populaire", s: "Le Réveil" },
+  senti:  { n: "La Sentinelle", s: "Sentinelle" },
+  ouest:  { n: "Ouest-Matin", s: "Ouest-Matin" },
+  heri:   { n: "Le Hérisson", s: "Hérisson" },
+  info:   { n: "INFO 24", s: "Info 24" }
+};
+
+/* Personnages récurrents (fictifs) */
+const CHARS = {
+  pm:   { n: "Hélène Vasseur", r: "Première ministre", c: "#2a3f6b" },
+  eco:  { n: "Sophie Marchand", r: "Ministre de l'Économie", c: "#5d6b2a" },
+  int:  { n: "Bastien Roche", r: "Ministre de l'Intérieur", c: "#3a4f86" },
+  ae:   { n: "Anne-Sophie Delaunay", r: "Ministre des Affaires étrangères", c: "#24607d" },
+  opp:  { n: "Marc Delorme", r: "Chef de l'opposition", c: "#6b2a3f" },
+  jour: { n: "Inès Ferrand", r: "Journaliste au Quotidien du Soir", c: "#55556b" }
+};
+
+/* Couleurs des sceaux par administration */
+const ORG = {
+  "ÉNERGIE": "#2f7d6b", "INTÉRIEUR": "#3a4f86", "TRAVAIL": "#a35a2a", "SANTÉ": "#b0394a", "ÉDUC.": "#6d4ea3",
+  "BUDGET": "#7a6a2a", "MATIGNON": "#2a3f6b", "BERCY": "#5d6b2a", "QUAI D'ORSAY": "#24607d", "ARMÉES": "#4a5a3a",
+  "AGRI.": "#6b7d2f", "NUMÉRIQUE": "#3d6ea3", "SPORTS": "#a33d6d", "LOGEMENT": "#8a4f2a", "OUTRE-MER": "#2a7d8a",
+  "ASSEMBLÉE": "#6b2a3f", "PRESSE": "#55556b", "TERRAIN": "#7d3a2a", "EUROPE": "#2a4fa8", "PRÉFET": "#4f5f7a", "ÉLYSÉE": "#8a6a1f"
+};
+
+/* Cartes de base.
+   fx : e r i m. p : promesses (+1 tenue, -1 trahie). rel : relations avec les personnages.
+   then : carte différée. press : la carte arrive en brève de journal. char : un personnage récurrent parle. min : pas avant ce mois. */
+const BASE = [
+  { id: "nuc1", once: 1, org: "ÉNERGIE", who: "Ministre de la Transition énergétique", text: "Deux réacteurs anciens arrivent en fin de vie. On les arrête cet automne ?",
+    L: { t: "Les prolonger dix ans", fx: { m: 8, r: -5 }, p: { nuc: -1 } },
+    R: { t: "Les arrêter", fx: { m: -9, r: 6 }, p: { nuc: 1 }, then: { in: 6, id: "hiver", recap: "vous avez arrêté deux réacteurs" } } },
+  { id: "nuc2", once: 1, org: "ÉNERGIE", who: "PDG de l'électricien national", text: "Le chantier des nouveaux réacteurs réclame 12 milliards de plus. Sans ça, il s'arrête.",
+    L: { t: "Couper les crédits", fx: { e: 8, m: -9 }, p: { nuc: 1 } },
+    R: { t: "Payer", fx: { e: -12, m: 9 }, p: { nuc: -1, depense: -1 } } },
+  { id: "eolien", once: 1, org: "PRÉFET", who: "Préfet maritime de l'Atlantique", text: "Le parc éolien en mer fait hurler les pêcheurs. Ils parlent de bloquer les ports.",
+    L: { t: "Annuler le parc", fx: { r: 5, m: -8 }, p: { nuc: -1 } },
+    R: { t: "Passer outre", fx: { r: -5, m: 8 }, p: { nuc: 1 }, then: { in: 4, id: "pecheurs", recap: "vous avez maintenu le parc éolien malgré les pêcheurs" } } },
+  { id: "police", org: "INTÉRIEUR", char: "int", text: "Bercy veut geler les recrutements de police cette année. Je vous préviens : on le paiera.",
+    L: { t: "Geler les recrutements", fx: { e: 8 }, p: { securite: -1, depense: 1 }, rel: { int: -1 }, then: { in: 5, id: "agressions", recap: "vous avez gelé les recrutements de police" } },
+    R: { t: "Recruter 10 000 policiers", fx: { e: -10, i: 5 }, p: { securite: 1, depense: -1 }, rel: { int: 1 } } },
+  { id: "greve", org: "MATIGNON", char: "pm", text: "Les syndicats appellent à la grève des transports avant les vacances. Je propose de ne rien lâcher.",
+    L: { t: "Ne rien céder", fx: { i: 5, r: -10 }, rel: { pm: 1 } },
+    R: { t: "Accorder une prime", fx: { e: -8, r: 8 }, p: { achat: 1, depense: -1 }, rel: { pm: -1 } } },
+  { id: "smic", org: "TRAVAIL", who: "Ministre du Travail", text: "Les syndicats réclament un coup de pouce de 5 % sur le SMIC.",
+    L: { t: "Refuser", fx: { e: 6, r: -8 }, p: { achat: -1 } },
+    R: { t: "Augmenter de 5 %", fx: { e: -9, r: 10 }, p: { achat: 1 }, then: { in: 7, id: "pme", recap: "vous avez augmenté le SMIC de 5 %" } } },
+  { id: "urgences", org: "SANTÉ", who: "Ministre de la Santé", text: "Quarante hôpitaux ferment leurs urgences la nuit, faute de soignants.",
+    L: { t: "Plan d'urgence de 3 milliards", fx: { e: -12, r: 8 }, p: { services: 1, depense: -1 } },
+    R: { t: "Regrouper les services", fx: { e: 6, r: -9 }, p: { services: -1, depense: 1 }, then: { in: 8, id: "deserts", recap: "vous avez regroupé les urgences" } } },
+  { id: "profs", org: "ÉDUC.", who: "Ministre de l'Éducation", text: "Il manque 4 000 professeurs à la rentrée. Des classes n'auront personne devant elles.",
+    L: { t: "Embaucher des contractuels", fx: { e: -5, r: -5 } },
+    R: { t: "Augmenter les salaires de 10 %", fx: { e: -12, r: 8 }, p: { services: 1, depense: -1 } } },
+  { id: "fonction", once: 1, org: "BUDGET", who: "Ministre du Budget", text: "Supprimer 50 000 postes de fonctionnaires sur le quinquennat ? Les marchés apprécieraient.",
+    L: { t: "Hors de question", fx: { e: -6, r: 4 }, p: { depense: -1, services: 1 } },
+    R: { t: "Les supprimer", fx: { e: 12, r: -10 }, p: { depense: 1, services: -1 }, then: { in: 9, id: "prefectures", recap: "vous avez supprimé 50 000 postes de fonctionnaires" } } },
+  { id: "retraites", once: 1, org: "MATIGNON", char: "pm", text: "Reporter l'âge de départ à 65 ans. C'est maintenant ou jamais, et je monterai au front moi-même.",
+    L: { t: "Renoncer", fx: { r: 8, e: -10 }, p: { retraites: -1 }, rel: { pm: -1 } },
+    R: { t: "Lancer la réforme", fx: { e: 12, r: -12, i: -4 }, p: { retraites: 1 }, rel: { pm: 1 }, then: { in: 2, id: "greveGen", recap: "vous avez lancé la réforme des retraites" } } },
+  { id: "is", once: 1, org: "BERCY", who: "Ministre de l'Économie", text: "Baisser l'impôt sur les sociétés à 20 % ? Les patrons promettent d'investir en France.",
+    L: { t: "Pas maintenant", fx: { e: 4, m: -5 }, p: { entreprises: -1 } },
+    R: { t: "Baisser l'impôt", fx: { e: -8, m: 6, r: -6 }, p: { entreprises: 1 }, then: { in: 10, id: "usine", recap: "vous avez baissé l'impôt sur les sociétés" } } },
+  { id: "defEU", once: 1, org: "EUROPE", who: "Commissaire européen à la Défense", text: "Une défense européenne commune se monte. La France met 15 milliards sur la table ?",
+    L: { t: "Garder notre armée à nous", fx: { m: -8, e: 6 }, p: { europe: -1, fermete: 1 } },
+    R: { t: "Mettre les 15 milliards", fx: { e: -12, m: 10 }, p: { europe: 1 } } },
+  { id: "navire", org: "ARMÉES", who: "Chef d'état-major de la Marine", text: "Une crise maritime bloque une route clé pour notre pétrole. On envoie une escorte navale ?",
+    L: { t: "Rester en retrait", fx: { e: 4, m: -11 }, p: { fermete: -1 } },
+    R: { t: "Envoyer la frégate", fx: { e: -9, m: 10 }, p: { fermete: 1 } } },
+  { id: "ambassadeur", org: "QUAI D'ORSAY", who: "Ministre des Affaires étrangères", text: "Un pays voisin expulse notre ambassadeur après une phrase malheureuse de votre ministre.",
+    L: { t: "Calmer le jeu", fx: { m: 6, r: -4 }, p: { fermete: -1 } },
+    R: { t: "Expulser le leur", fx: { m: -8, r: 6 }, p: { fermete: 1 } } },
+  { id: "gaz", press: "echo", kicker: "Énergie", text: "Gaz : notre premier fournisseur double ses prix du jour au lendemain.",
+    L: { t: "Laisser monter les factures", fx: { r: -12, m: 4 }, p: { achat: -1 } },
+    R: { t: "Bouclier tarifaire", fx: { e: -13, r: 8 }, p: { achat: 1, depense: -1 } } },
+  { id: "sommet", org: "QUAI D'ORSAY", who: "Conseiller diplomatique", text: "Le grand sommet international tombe en pleine inondation dans le Sud-Ouest.",
+    L: { t: "Rester auprès des sinistrés", fx: { r: 8, m: -8 } },
+    R: { t: "Partir au sommet", fx: { m: 8, r: -9 } } },
+  { id: "agri", press: "ouest", kicker: "Colère paysanne", text: "Les tracteurs bloquent le périphérique. Les agriculteurs exigent la levée des normes environnementales.",
+    L: { t: "Lever les normes", fx: { r: 7, m: -6, i: -3 } },
+    R: { t: "Tenir les normes", fx: { r: -9, m: 5 }, then: { in: 3, id: "fumier", recap: "vous avez refusé de lever les normes agricoles" } } },
+  { id: "notation", press: "echo", kicker: "Dette", text: "Une agence de notation menace de dégrader la France dès le mois prochain.",
+    L: { t: "Plan d'économies express", fx: { e: 10, r: -10 }, p: { depense: 1, services: -1 } },
+    R: { t: "Ignorer la menace", fx: { e: -4 }, then: { in: 3, id: "degradation", recap: "vous avez ignoré l'agence de notation" } } },
+  { id: "reseau", org: "NUMÉRIQUE", who: "Ministre du Numérique", text: "Un réseau social étranger est accusé de manipuler l'opinion avant les élections locales.",
+    L: { t: "L'interdire en France", fx: { m: -6, r: -6, i: 6 }, p: { fermete: 1 } },
+    R: { t: "Laisser faire", fx: { r: 4, i: -8 } } },
+  { id: "coupe", once: 1, org: "SPORTS", who: "Ministre des Sports", text: "La France peut accueillir la Coupe du monde de football. Il faut 6 milliards de stades.",
+    L: { t: "Candidater", fx: { e: -9, r: 8, m: 5 }, p: { depense: -1 } },
+    R: { t: "Décliner", fx: { e: 4, r: -4 } } },
+  { id: "video", press: "info", kicker: "Violences policières", text: "Une vidéo d'interpellation violente tourne en boucle. Les quartiers s'agitent.",
+    L: { t: "Soutenir la police", fx: { i: 6, r: -8 }, p: { securite: 1 }, rel: { int: 1 } },
+    R: { t: "Sanctionner les agents", fx: { r: 6, i: -5 }, p: { securite: -1 }, rel: { int: -1 }, then: { in: 3, id: "zele", recap: "vous avez sanctionné des policiers" } } },
+  { id: "bateau", org: "INTÉRIEUR", char: "int", text: "Un navire humanitaire avec 300 personnes demande à accoster à Marseille. Moi, je dis non.",
+    L: { t: "Refuser l'accostage", fx: { m: -8, r: 4 }, p: { fermete: 1 }, rel: { int: 1 } },
+    R: { t: "Les accueillir", fx: { m: 6, r: -6 }, rel: { int: -1 } } },
+  { id: "senat", org: "ASSEMBLÉE", who: "Président du Sénat", text: "Le Sénat bloque votre budget. Sans accord avec l'opposition, l'État tourne au ralenti.",
+    L: { t: "Négocier ligne par ligne", fx: { i: 6, e: -7 }, rel: { opp: 1 } },
+    R: { t: "Gouverner par décrets", fx: { i: -11, e: 4 }, rel: { opp: -1 } } },
+  { id: "scandale", press: "soir", kicker: "Exclusif", text: "Enquête pour favoritisme à Bercy : {eco} dans le viseur. Les preuves s'accumulent.",
+    L: { t: "Garder sa confiance", fx: { i: -8, r: -6 } },
+    R: { t: "Changer de ministre", fx: { i: 4, e: -5 } } },
+  { id: "canicule", press: "ouest", kicker: "Canicule", text: "42 °C à Lyon : les rivières sont trop chaudes pour refroidir les centrales.",
+    L: { t: "Dérogation, on continue", fx: { m: 6, r: -5 } },
+    R: { t: "Baisser la production", fx: { m: -10, r: 3 } } },
+  { id: "transports", once: 1, org: "MATIGNON", who: "Ministre des Transports", text: "Rendre les bus, trams et TER gratuits partout en France ?",
+    L: { t: "Trop cher", fx: { r: -5, e: 2 } },
+    R: { t: "Gratuité totale", fx: { e: -14, r: 12 }, p: { services: 1, achat: 1, depense: -1 } } },
+  { id: "essence", press: "reveil", kicker: "Carburants", text: "Le litre d'essence à 2,50 € : les ronds-points se remplissent.",
+    L: { t: "Baisser les taxes", fx: { e: -12, r: 9 }, p: { achat: 1, depense: -1 } },
+    R: { t: "Un chèque carburant ciblé", fx: { e: -5, r: -2 }, then: { in: 3, id: "rondspoints", recap: "vous avez répondu à l'essence chère par un simple chèque" } } },
+  { id: "cyber", press: "info", kicker: "Cyberattaque", text: "Vingt hôpitaux paralysés par des pirates qui réclament 30 millions.",
+    L: { t: "Payer la rançon", fx: { e: -5, i: -7 } },
+    R: { t: "Refuser et tout reconstruire", fx: { e: -9, r: -4, m: 4 }, p: { fermete: 1 } } },
+  { id: "allie", once: 1, press: "info", kicker: "Guerre à l'Est", text: "Un allié de l'Est est envahi. Il supplie la France de lui livrer des missiles.",
+    L: { t: "Livrer les missiles", fx: { m: 10, e: -8, r: -4 }, p: { fermete: 1 } },
+    R: { t: "Rester prudent", fx: { m: -10, r: 4 }, p: { fermete: -1, europe: -1 } } },
+  { id: "rachat", press: "echo", kicker: "Industrie", text: "Un groupe étranger veut racheter notre fleuron des turbines électriques.",
+    L: { t: "Bloquer la vente", fx: { e: -7, m: 5 }, p: { fermete: 1 } },
+    R: { t: "Accepter l'offre", fx: { e: 9, m: -8, r: -5 }, p: { entreprises: 1 } } },
+  { id: "ia", press: "echo", kicker: "Emploi", text: "L'intelligence artificielle menacerait 300 000 emplois de bureau d'ici trois ans.",
+    L: { t: "Taxer ceux qui automatisent", fx: { r: 6, e: -3, m: -4 }, p: { entreprises: -1 } },
+    R: { t: "Former tout le monde", fx: { e: -8, r: 3 } } },
+  { id: "loyers", press: "reveil", kicker: "Logement", text: "Loyers hors de prix : des étudiants dorment dans leur voiture.",
+    L: { t: "Encadrer les loyers", fx: { r: 8, e: -4 }, p: { achat: 1 } },
+    R: { t: "Construire massivement", fx: { e: -10, r: 3 }, then: { in: 12, id: "logements", recap: "vous avez lancé un grand plan de construction" } } },
+  { id: "sms", press: "heri", kicker: "Fuite", text: "Nous publions vos SMS avec le patron d'une grande banque. Vous vous tutoyez, et c'est le moins gênant.",
+    L: { t: "Démentir en bloc", fx: { r: -6, i: -4 } },
+    R: { t: "Assumer", fx: { r: -3, e: 3 } } },
+  { id: "climat", press: "reveil", kicker: "Jeunesse", text: "Des centaines de milliers de lycéens marchent pour le climat et demandent à être reçus.",
+    L: { t: "Annoncer un plan climat", fx: { e: -8, r: 8, m: 3 } },
+    R: { t: "Ne pas les recevoir", fx: { r: -8, e: 2 } } },
+  { id: "paix", once: 1, org: "QUAI D'ORSAY", who: "Ministre des Affaires étrangères", text: "Paris peut accueillir les négociations de paix entre deux pays en guerre.",
+    L: { t: "Organiser le sommet", fx: { m: 10, e: -6, i: -3 } },
+    R: { t: "Décliner poliment", fx: { m: -4 } } },
+  { id: "eau", press: "ouest", kicker: "Outre-mer", text: "Pénurie d'eau potable en outre-mer depuis trois semaines. La colère monte.",
+    L: { t: "Pont aérien d'eau", fx: { e: -8, r: 6 }, p: { services: 1 } },
+    R: { t: "Promettre un plan", fx: { r: -8, i: -4 } } },
+  { id: "petition", press: "reveil", kicker: "Démocratie", text: "Référendum d'initiative citoyenne : la pétition dépasse 2 millions de signatures.",
+    L: { t: "L'ignorer", fx: { r: -7, i: 5 } },
+    R: { t: "Promettre une réforme", fx: { r: 7, i: -7 } } },
+  { id: "chomage", org: "TRAVAIL", who: "Ministre du Travail", text: "Réduire la durée des allocations chômage pour pousser au retour à l'emploi ?",
+    L: { t: "Ne pas y toucher", fx: { e: -6, r: 4 }, p: { depense: -1 } },
+    R: { t: "Réduire les droits", fx: { e: 8, r: -9 }, p: { depense: 1, achat: -1 } } },
+  { id: "stade", press: "info", kicker: "Stade de France", text: "Une finale vire au chaos. Les images font le tour du monde.",
+    L: { t: "Limoger le préfet", fx: { i: -4, m: 3, r: 3 } },
+    R: { t: "Accuser les supporters", fx: { m: -8, i: 3 } } },
+  { id: "dette", press: "echo", kicker: "Finances publiques", text: "Dette à 120 % du PIB : la Cour des comptes exige 20 milliards d'économies.",
+    L: { t: "Tailler dans les dépenses", fx: { e: 10, r: -9 }, p: { depense: 1, services: -1 } },
+    R: { t: "Taxer les plus riches", fx: { e: 6, m: -5, r: 4 }, p: { entreprises: -1 } } },
+  /* Personnages */
+  { id: "pmNoms", once: 1, org: "MATIGNON", char: "pm", text: "Je voudrais placer mes proches aux postes clés de Matignon. J'ai besoin de gens sûrs.",
+    L: { t: "Refuser", fx: { i: 3 }, rel: { pm: -1 } },
+    R: { t: "Accepter", fx: { i: -4 }, rel: { pm: 1 } } },
+  { id: "intTele", once: 1, min: 8, org: "INTÉRIEUR", char: "int", text: "Je fais les matinales cette semaine. Je compte dire ce que je pense de votre politique pénale.",
+    L: { t: "Recadrage en Conseil", fx: { i: 3 }, rel: { int: -1 } },
+    R: { t: "Laisser couler", fx: { i: -3, r: -2 }, rel: { int: 1 } } },
+  { id: "oppDebat", once: 1, min: 6, org: "ASSEMBLÉE", char: "opp", text: "Je vous propose un débat télévisé, en direct, sans notes. Vous avez peur ?",
+    L: { t: "Refuser le débat", fx: { r: -5 }, rel: { opp: -1 } },
+    R: { t: "Accepter le duel", fx: { r: 5, i: -3 }, rel: { opp: 1 } } },
+  { id: "oppLoi", once: 1, min: 14, org: "ASSEMBLÉE", char: "opp", text: "Mon groupe a une loi sur le prix de l'électricité. Soutenez-la et je calme le jeu à l'Assemblée.",
+    L: { t: "Soutenir sa loi", fx: { i: 6, e: -6 }, rel: { opp: 1 } },
+    R: { t: "La faire rejeter", fx: { i: -4, e: 2 }, rel: { opp: -1 } } },
+  /* Affaire en plusieurs épisodes */
+  { id: "affaire1", once: 1, min: 6, org: "PRESSE", char: "jour", text: "J'enquête sur des sondages de campagne payés par votre parti, en liquide. Vous me répondez ?",
+    L: { t: "Nier en bloc", fx: { r: -2 }, rel: { jour: -1 }, then: { in: 3, id: "affaire2a", recap: "vous avez nié l'affaire des sondages" } },
+    R: { t: "Ouvrir les archives", fx: { r: -4, i: 4 }, rel: { jour: 1 }, then: { in: 3, id: "affaire2b", recap: "vous avez ouvert les archives de campagne" } } }
+];
+
+/* Cartes qui reviennent plus tard (déclenchées par un choix) */
+const DELAYED = {
+  hiver: { org: "ÉNERGIE", who: "Gestionnaire du réseau électrique", text: "Vague de froid. Sans les deux réacteurs, le réseau frôle la rupture.",
+    L: { t: "Coupures tournantes", fx: { r: -14, m: 4 } },
+    R: { t: "Importer au prix fort", fx: { e: -14, m: 5 } } },
+  pecheurs: { press: "ouest", kicker: "Littoral", text: "Les pêcheurs bloquent trois ports. Les criées sont à l'arrêt depuis une semaine.",
+    L: { t: "Indemniser les pêcheurs", fx: { e: -8, r: 6 } },
+    R: { t: "Envoyer les CRS", fx: { r: -10, i: 4 } } },
+  agressions: { press: "ouest", kicker: "Sécurité", text: "Vols et agressions en hausse : les commerçants du centre-ville baissent le rideau en signe de colère.",
+    L: { t: "Ne rien changer", fx: { r: -12, i: -6 }, p: { securite: -1 } },
+    R: { t: "Renforts en urgence", fx: { e: -10, r: 6 }, p: { securite: 1 } } },
+  pme: { press: "echo", kicker: "Entreprises", text: "Les petits patrons n'arrivent plus à suivre la hausse du SMIC. Les premières faillites tombent.",
+    L: { t: "Aides ciblées aux PME", fx: { e: -8, r: 4 } },
+    R: { t: "Laisser faire le marché", fx: { e: 4, r: -10 } } },
+  deserts: { press: "ouest", kicker: "Santé", text: "Des villages à une heure des urgences : trente maires rendent leur écharpe.",
+    L: { t: "Hélicoptères médicaux", fx: { e: -8, r: 5 }, p: { services: 1 } },
+    R: { t: "Tout miser sur la téléconsultation", fx: { r: -8, i: -4 } } },
+  prefectures: { org: "INTÉRIEUR", who: "Défenseure des droits", text: "Cinq mois d'attente pour un passeport. Les préfectures sont débordées.",
+    L: { t: "Tout passer en ligne", fx: { e: -5, r: -5 } },
+    R: { t: "Réembaucher en urgence", fx: { e: -8, r: 6 }, p: { depense: -1 } } },
+  greveGen: { press: "info", kicker: "Grève générale", text: "Troisième semaine de grève générale. Raffineries à l'arrêt, trains supprimés.",
+    L: { t: "Retirer la réforme", fx: { r: 10, i: -8, e: -6 }, p: { retraites: -1 }, rel: { pm: -2 } },
+    R: { t: "Tenir bon", fx: { e: -7, r: -10, i: 4 }, p: { retraites: 1 }, rel: { pm: 1 } } },
+  usine: { good: 1, press: "ouest", kicker: "Bonne nouvelle", text: "Un géant de l'électronique annonce une usine de 3 000 emplois en Lorraine.",
+    L: { t: "Exiger des contreparties", fx: { i: 4, r: 4, m: -3 } },
+    R: { t: "Dérouler le tapis rouge", fx: { e: 12, r: 4 }, p: { entreprises: 1 } } },
+  fumier: { press: "ouest", kicker: "Colère paysanne", text: "Du fumier déversé devant vingt préfectures. Les agriculteurs promettent de monter à Paris.",
+    L: { t: "Recevoir les syndicats", fx: { r: 5, i: -3, e: -4 } },
+    R: { t: "Fermeté totale", fx: { r: -9, i: 4 } } },
+  degradation: { press: "echo", kicker: "Dette", text: "La note de la France est dégradée. Les taux d'emprunt grimpent en flèche.",
+    L: { t: "Tour de vis budgétaire", fx: { e: 8, r: -12 }, p: { depense: 1, services: -1 } },
+    R: { t: "Emprunter quand même", fx: { e: -13, m: -4 } } },
+  zele: { org: "INTÉRIEUR", char: "int", text: "Mes policiers lancent une grève du zèle. Les contrôles s'arrêtent net. Je vous l'avais dit.",
+    L: { t: "Prime de risque", fx: { e: -8, i: 6 }, p: { securite: 1 }, rel: { int: 1 } },
+    R: { t: "Ne rien céder", fx: { i: -10, r: 2 }, rel: { int: -1 } } },
+  rondspoints: { press: "info", kicker: "Mobilisation", text: "Les ronds-points sont occupés chaque samedi depuis un mois. Le mouvement s'étend.",
+    L: { t: "Lancer un grand débat national", fx: { i: 4, r: 4, e: -4 } },
+    R: { t: "Faire évacuer", fx: { r: -12, i: 4 }, rel: { int: 1 } } },
+  logements: { good: 1, press: "ouest", kicker: "Logement", text: "Les 200 000 logements du plan sortent de terre. Les maires vous invitent aux inaugurations.",
+    L: { t: "Couper les rubans", fx: { r: 8 } },
+    R: { t: "Relancer 100 000 de plus", fx: { e: -8, r: 10 } } },
+  censure: { org: "ASSEMBLÉE", char: "opp", text: "Après votre 49.3, je dépose une motion de censure. Il me manque une poignée de voix.",
+    L: { t: "Négocier avec les indécis", fx: { i: 4, e: -8 }, rel: { opp: 1 } },
+    R: { t: "Laisser voter", fx: { i: -12, r: 5 } } },
+  affaire2a: { press: "soir", kicker: "L'affaire des sondages · 2", text: "Nous publions les factures. Votre ancien trésorier signait tout, en liquide.",
+    L: { t: "Lâcher le trésorier", fx: { i: -4, r: -2 }, then: { in: 3, id: "affaire3a", recap: "vous avez lâché votre trésorier" } },
+    R: { t: "Le défendre", fx: { r: -8 }, then: { in: 2, id: "affaire3b", recap: "vous avez défendu votre trésorier" } } },
+  affaire2b: { press: "soir", kicker: "L'affaire des sondages · 2", text: "Les archives ne montrent qu'une erreur comptable. L'affaire retombe, presque.",
+    L: { t: "Remercier la presse", fx: { r: 6, i: 2 }, rel: { jour: 1 } },
+    R: { t: "Attaquer le journal en justice", fx: { r: -4, i: -4 }, rel: { jour: -2 }, then: { in: 4, id: "affaire3b", recap: "vous avez attaqué le Quotidien du Soir en justice" } } },
+  affaire3a: { press: "info", kicker: "L'affaire des sondages · 3", text: "Votre ancien trésorier parle aux juges : « Le Président savait. »",
+    L: { t: "Démentir", fx: { r: -8, i: -6 } },
+    R: { t: "Reconnaître une erreur", fx: { r: -4, i: 4 } } },
+  affaire3b: { press: "info", kicker: "L'affaire des sondages · 3", text: "Perquisition en direct au siège de votre parti.",
+    L: { t: "Faire profil bas", fx: { r: -6 } },
+    R: { t: "Dénoncer un complot", fx: { r: 2, i: -10 } } }
+};
+
+/* Cartes qui dépendent de vos relations avec les personnages */
+const COND = [
+  { id: "intAmbition", min: 16, cond: (R, S) => R.int >= (S.flags.ambitious ? 1 : 2), org: "INTÉRIEUR", char: "int", text: "Les sondages me trouvent plus crédible que {pm}. Donnez-moi Matignon.",
+    L: { t: "Lui confier Matignon", fx: { r: 4, i: -2 }, rel: { pm: -3, int: 1 } },
+    R: { t: "Refuser net", fx: { i: -3 }, rel: { int: -3 } } },
+  { id: "intTraitre", min: 10, cond: (R, S) => R.int <= (S.flags.ambitious ? -1 : -2), press: "info", kicker: "Coup de théâtre", text: "{int} démissionne avec fracas et lance son propre mouvement.",
+    L: { t: "L'ignorer", fx: { r: -6, i: -6 } },
+    R: { t: "Lui offrir un ministère d'État", fx: { i: 4, r: -3 }, rel: { int: 3 } } },
+  { id: "pmDemission", min: 8, cond: R => R.pm <= -2, org: "MATIGNON", char: "pm", text: "Vous me désavouez sans arrêt. Je vous remets ma démission.",
+    L: { t: "L'accepter", fx: { i: -8, r: 3 } },
+    R: { t: "Refuser sa démission", fx: { i: 4, r: -4 }, rel: { pm: 3 } } },
+  { id: "pmAccord", min: 8, cond: R => R.pm >= 2, good: 1, org: "MATIGNON", char: "pm", text: "J'ai obtenu un accord avec les syndicats. Laissez-moi l'annoncer moi-même.",
+    L: { t: "Lui laisser l'annonce", fx: { r: 6, i: 4 }, rel: { pm: 1 } },
+    R: { t: "L'annoncer vous-même", fx: { r: 4 }, rel: { pm: -3 } } },
+  { id: "oppPacte", min: 12, cond: R => R.opp >= 2, good: 1, org: "ASSEMBLÉE", char: "opp", text: "Je vous propose un pacte de stabilité jusqu'à la fin du mandat. Trois textes, pas un de plus.",
+    L: { t: "Signer le pacte", fx: { i: 10, r: -4 } },
+    R: { t: "Refuser", fx: { i: -4 }, rel: { opp: -2 } } },
+  { id: "oppEnquete", min: 12, cond: R => R.opp <= -2, org: "ASSEMBLÉE", char: "opp", text: "Nous réclamons une commission d'enquête sur vos décrets. Vous viendrez témoigner.",
+    L: { t: "Coopérer", fx: { i: 4, r: -4 }, rel: { opp: 2 } },
+    R: { t: "Refuser de témoigner", fx: { i: -10 } } },
+  { id: "lagarde", min: 10, cond: (R, S) => S.flags.scandal, press: "heri", kicker: "Casseroles", text: "{pm} aurait fait payer ses vacances par une société d'autoroutes. On a les factures.",
+    L: { t: "Faire bloc", fx: { r: -6, i: -4 }, rel: { pm: 1 } },
+    R: { t: "Exiger des explications publiques", fx: { i: -5, r: 4 }, rel: { pm: -2 } } },
+  { id: "jourPortrait", min: 14, cond: R => R.jour >= 1, good: 1, press: "soir", kicker: "Portrait", text: "Inès Ferrand signe un portrait de vous, dur mais juste. Elle demande une dernière interview.",
+    L: { t: "Accorder l'interview", fx: { r: 5, i: 2 } },
+    R: { t: "Décliner", fx: { r: -2 } } }
+];
+
+/* Crises majeures : elles durent plusieurs mois, pèsent sur une jauge et ont leurs propres cartes */
+const CRISES = {
+  krach: { n: "Krach boursier", dur: 6, drift: { e: -2 },
+    start: { press: "info", kicker: "Alerte", text: "Krach : la Bourse perd 18 % en deux jours. Les banques vacillent.",
+      L: { t: "Garantir tous les dépôts", fx: { e: -8, r: 4 } },
+      R: { t: "Attendre, ça passera", fx: { r: -6, e: -2 } } },
+    cards: [
+      { press: "echo", kicker: "Krach", text: "Deux grandes banques demandent un sauvetage public.",
+        L: { t: "Les sauver", fx: { e: -10, r: -6 } },
+        R: { t: "Les laisser couler", fx: { e: -5, m: -6, r: 3 } } },
+      { press: "reveil", kicker: "Krach", text: "Le chômage bondit de 300 000 en trois mois.",
+        L: { t: "Chômage partiel massif", fx: { e: -10, r: 6 } },
+        R: { t: "Laisser le marché s'ajuster", fx: { r: -10, e: 2 } } } ] },
+  pandemie: { n: "Épidémie", dur: 6, drift: { r: -1, e: -1 },
+    start: { press: "info", kicker: "Alerte", text: "Un nouveau virus sature les hôpitaux du Grand Est.",
+      L: { t: "Confinement national", fx: { e: -12, r: -4, i: 4 } },
+      R: { t: "Gestes barrières, c'est tout", fx: { r: 2, m: -3 } } },
+    cards: [
+      { press: "ouest", kicker: "Épidémie", text: "Les soignants sont à bout après deux mois de crise.",
+        L: { t: "Prime exceptionnelle", fx: { e: -8, r: 6 }, p: { services: 1 } },
+        R: { t: "Rappeler les retraités du soin", fx: { r: -5 } } },
+      { press: "heri", kicker: "Épidémie", text: "L'État commande 40 millions de masques. Ils sont livrés en taille enfant.",
+        L: { t: "En rire avec eux", fx: { r: 3, i: -2 } },
+        R: { t: "Saisir la justice", fx: { i: 2, r: -3 } } } ] },
+  energie: { n: "Choc énergétique", dur: 5, drift: { m: -2 },
+    start: { press: "info", kicker: "Alerte", text: "Guerre aux portes de l'Europe : les livraisons de gaz s'arrêtent.",
+      L: { t: "Rationner dès maintenant", fx: { r: -8, m: 6 } },
+      R: { t: "Acheter à tout prix", fx: { e: -12, m: 4 } } },
+    cards: [
+      { press: "echo", kicker: "Énergie", text: "L'électricité coûte quatre fois plus cher aux usines.",
+        L: { t: "Aider les industriels", fx: { e: -10, m: 3 } },
+        R: { t: "Laisser fermer les plus fragiles", fx: { r: -8, e: 3 } } },
+      { press: "soir", kicker: "Exil", text: "Des milliers de réfugiés arrivent par la frontière italienne.",
+        L: { t: "Les accueillir", fx: { m: 6, e: -4, r: -4 } },
+        R: { t: "Fermer la frontière", fx: { m: -8, r: 4 }, p: { fermete: 1 } } } ] }
+};
+
+/* Fins anticipées : [journal, titre de une, texte] */
+const ENDS = {
+  e0: ["echo", "Banqueroute : le FMI à Bercy", "Les caisses sont vides. Le FMI s'installe à Bercy et demande poliment au Président de faire ses cartons."],
+  e1: ["echo", "Comptes parfaits, pays vide", "Le budget est à l'équilibre. Il n'y a plus d'écoles, plus d'hôpitaux, et plus d'électeurs. Une banque d'affaires offre un poste en or au Président sortant."],
+  r0: ["reveil", "La rue l'emporte", "Les manifestations ne s'arrêtaient plus. Le Président a quitté l'Élysée par la porte du jardin, un soir de pluie."],
+  r1: ["senti", "Le culte, puis la chute", "Ses partisans voulaient changer la Constitution pour garder le chef de l'État à vie. Le Conseil constitutionnel a mis fin à l'aventure."],
+  i0: ["soir", "Le Président démissionne", "Plus de majorité, plus de gouvernement, plus une seule loi votée. La démission était la seule sortie."],
+  i1: ["soir", "Destitution", "Les institutions lui obéissaient au doigt et à l'œil. Le Parlement s'est réuni en Haute Cour : destitution pour abus de pouvoir."],
+  m0: ["ouest", "La France dans le noir", "Plus d'alliés, plus de gaz, plus d'électricité. Le pays grelotte, et il sait à qui il le doit."],
+  m1: ["heri", "Président du monde, ex-président de la France", "Le chef de l'État était partout, sauf ici. On lui a proposé la tête des Nations unies, et les Français ont applaudi le départ."]
+};
+
+/* Revue de presse : gabarits de titres selon l'effet du choix */
+const HEAD = {
+  reveil: { pos: ["« {L} » : la rue a gagné", "Enfin un geste : « {L} »", "L'Élysée plie : « {L} »"],
+            neg: ["« {L} » : le mépris d'en haut", "Colère après « {L} »", "« {L} » : ils n'ont rien compris"],
+            neu: ["« {L} » : et pour les Français ?", "L'Élysée choisit « {L} », sans surprise"] },
+  echo:   { pos: ["« {L} » : les marchés saluent", "Bon signal pour les comptes : « {L} »"],
+            neg: ["« {L} » : la facture s'alourdit", "« {L} » : qui va payer ?", "Dette : « {L} » inquiète les investisseurs"],
+            neu: ["« {L} » : les investisseurs attendent la suite"] },
+  senti:  { pos: ["« {L} » : enfin de l'autorité", "Le Président tient bon : « {L} »"],
+            neg: ["« {L} » : la France recule", "Faiblesse au sommet : « {L} »"],
+            neu: ["« {L} » : un choix sans éclat"] },
+  heri:   ["« {L} » : l'Élysée a tiré à pile ou face", "Le Président a tranché. Lui seul sait pourquoi.", "« {L} » : on a demandé au stagiaire, il était d'accord", "« {L} » : courageux, disent ceux qui ne paieront pas"]
+};
+
+
+/* ================== Gouvernement ==================
+   mods : multiplicateurs sur les effets. loss < 1 = pertes réduites, loss > 1 = pertes aggravées. gain pareil sur les hausses.
+   tag : ne joue que sur un type de carte (social, eco, securite, monde, energie, services, affaire). */
+const PROFILES = [
+  { id: "maire", n: "Ancien maire de province", d: "Vingt ans d'écharpe tricolore, on vous tutoie au marché.",
+    plus: "Cartes sociales : la Rue pardonne mieux (pertes −30 %)", minus: "Monde & Énergie : les gains comptent moins (−30 %)",
+    mods: [ { tag: "social", g: "r", loss: 0.7 }, { g: "m", gain: 0.7 } ] },
+  { id: "hautfonc", n: "Haut fonctionnaire", d: "Grande école, grands corps, grands dossiers.",
+    plus: "Institutions : pertes −30 %", minus: "Rue & Opinion : gains −30 %",
+    mods: [ { g: "i", loss: 0.7 }, { g: "r", gain: 0.7 } ] },
+  { id: "patron", n: "Chef d'entreprise", d: "Vous avez monté une boîte de 2 000 salariés. Le pays, c'est plus grand.",
+    plus: "Économie & Dette : gains +30 %", minus: "Cartes sociales : la Rue se braque (pertes +30 %)",
+    mods: [ { g: "e", gain: 1.3 }, { tag: "social", g: "r", loss: 1.3 } ] },
+  { id: "militant", n: "Militant de terrain", d: "Des années d'associations et de manifs, du bon côté du cortège.",
+    plus: "Départ : Rue & Opinion +8", minus: "Institutions : pertes +30 %",
+    start: { r: 8 }, mods: [ { g: "i", loss: 1.3 } ] }
+];
+
+const CAST = {
+  pm: { title: "Premier ministre", people: [
+    { id: "vasseur", n: "Hélène Vasseur", f: 1, d: "Haute fonctionnaire, rigoureuse", plus: "Économie : pertes −30 %", minus: "Rue : gains −30 %",
+      mods: [ { g: "e", loss: 0.7 }, { g: "r", gain: 0.7 } ] },
+    { id: "benali", n: "Karim Benali", d: "Ancien syndicaliste", plus: "Cartes sociales : pertes de Rue −40 %", minus: "Les marchés se méfient : Économie −5 au départ",
+      start: { e: -5 }, mods: [ { tag: "social", g: "r", loss: 0.6 } ] },
+    { id: "ardent", n: "Claire Ardent", f: 1, d: "Ancienne préfète, poigne de fer", plus: "Institutions : gains +30 %", minus: "Rue : pertes +20 %",
+      mods: [ { g: "i", gain: 1.3 }, { g: "r", loss: 1.2 } ] },
+    { id: "lagarde", n: "Jean-Paul Lagarde", d: "Baron du parti, trente ans de mandats", plus: "Un 49.3 de plus", minus: "Il traîne des casseroles : une affaire de plus",
+      jok: { c493: 1 }, flags: ["scandal"] } ] },
+  eco: { title: "Ministre de l'Économie", people: [
+    { id: "marchand", n: "Sophie Marchand", f: 1, d: "Ex-banquière d'affaires", plus: "Économie : gains +30 %", minus: "Cartes sociales : pertes de Rue +30 %",
+      mods: [ { g: "e", gain: 1.3 }, { tag: "social", g: "r", loss: 1.3 } ] },
+    { id: "riviere", n: "Paul Rivière", d: "Économiste, fan de relance", plus: "Cartes sociales : gains de Rue +30 %", minus: "Économie : pertes +20 %",
+      mods: [ { tag: "social", g: "r", gain: 1.3 }, { g: "e", loss: 1.2 } ] },
+    { id: "ferhat", n: "Nadia Ferhat", f: 1, d: "Cheffe d'une PME de Roubaix", plus: "Cartes économiques : pertes d'Économie −30 %", minus: "Novice : Institutions, pertes +20 %",
+      mods: [ { tag: "eco", g: "e", loss: 0.7 }, { g: "i", loss: 1.2 } ] } ] },
+  int: { title: "Ministre de l'Intérieur", people: [
+    { id: "roche", n: "Bastien Roche", d: "Ambitieux, très à l'aise à la télé", plus: "Cartes sécurité : gains d'Institutions +40 %", minus: "Il veut votre place : trahit plus vite",
+      mods: [ { tag: "securite", g: "i", gain: 1.4 } ], flags: ["ambitious"] },
+    { id: "escoffier", n: "Martine Escoffier", f: 1, d: "Ancienne commissaire de police", plus: "Cartes sécurité : pertes de Rue −30 %", minus: "Cartes sécurité : pertes d'Économie +30 %",
+      mods: [ { tag: "securite", g: "r", loss: 0.7 }, { tag: "securite", g: "e", loss: 1.3 } ] },
+    { id: "legoff", n: "Yann Le Goff", d: "Ancien médiateur social", plus: "Cartes sociales : pertes de Rue −30 %", minus: "Cartes sécurité : pertes d'Institutions +30 %",
+      mods: [ { tag: "social", g: "r", loss: 0.7 }, { tag: "securite", g: "i", loss: 1.3 } ] } ] },
+  ae: { title: "Ministre des Affaires étrangères", people: [
+    { id: "delaunay", n: "Anne-Sophie Delaunay", f: 1, d: "Diplomate de carrière", plus: "Monde : pertes −30 %", minus: "Invisible dans les médias : Rue, gains −20 %",
+      mods: [ { g: "m", loss: 0.7 }, { g: "r", gain: 0.8 } ] },
+    { id: "kessler", n: "Thomas Kessler", d: "Ancien ministre, très médiatique", plus: "Monde : gains +30 %", minus: "Gaffeur : Institutions, pertes +20 %",
+      mods: [ { g: "m", gain: 1.3 }, { g: "i", loss: 1.2 } ] },
+    { id: "haddad", n: "Lina Haddad", f: 1, d: "Ex-directrice d'une ONG humanitaire", plus: "Cartes monde : gains de Rue +30 %", minus: "Monde : pertes +20 %",
+      mods: [ { tag: "monde", g: "r", gain: 1.3 }, { g: "m", loss: 1.2 } ] } ] }
+};
+const ROLES = ["pm", "eco", "int", "ae"];
+const PERSON = {};
+for (const r of ROLES) for (const p of CAST[r].people) { p.role = r; PERSON[p.id] = p; }
+const ROLECHAR = { "Ministre de l'Économie": "eco", "Ministre des Affaires étrangères": "ae", "Ministre de l'Intérieur": "int" };
+
+/* Types de cartes, pour les bonus et malus */
+const ORGTAG = { "TRAVAIL": "social", "TERRAIN": "social", "AGRI.": "social", "BERCY": "eco", "BUDGET": "eco", "INTÉRIEUR": "securite", "PRÉFET": "securite",
+  "QUAI D'ORSAY": "monde", "ARMÉES": "monde", "EUROPE": "monde", "ÉNERGIE": "energie", "SANTÉ": "services", "ÉDUC.": "services", "LOGEMENT": "services", "OUTRE-MER": "services", "PRESSE": "affaire" };
+const IDTAG = { gaz: "energie", agri: "social", notation: "eco", video: "securite", scandale: "affaire", canicule: "energie", essence: "social", cyber: "securite",
+  allie: "monde", rachat: "eco", ia: "social", loyers: "services", sms: "affaire", climat: "energie", eau: "services", petition: "social", stade: "securite", dette: "eco",
+  pecheurs: "social", agressions: "securite", pme: "eco", deserts: "services", greveGen: "social", usine: "eco", fumier: "social", degradation: "eco", rondspoints: "social",
+  logements: "services", affaire2a: "affaire", affaire2b: "affaire", affaire3a: "affaire", affaire3b: "affaire", intTraitre: "securite", jourPortrait: "affaire", lagarde: "affaire" };
+const tagOf = c => c.tag || IDTAG[c.id] || ORGTAG[c.org] || "autre";
+
+/* Boussole : [gauche −1 … droite +1, liberté −1 … autorité +1] */
+const AX = {
+  "police.L": [1, 0], "police.R": [0, 1], "greve.L": [1, 1], "greve.R": [-1, 0], "smic.L": [1, 0], "smic.R": [-1, 0],
+  "urgences.L": [-1, 0], "urgences.R": [1, 0], "profs.R": [-1, 0], "fonction.L": [-1, 0], "fonction.R": [1, 0],
+  "retraites.L": [-1, 0], "retraites.R": [1, 0], "is.L": [-1, 0], "is.R": [1, 0], "navire.R": [0, 1], "ambassadeur.L": [0, -1], "ambassadeur.R": [0, 1],
+  "gaz.L": [1, 0], "gaz.R": [-1, 0], "agri.L": [1, 0], "agri.R": [-1, 0], "notation.L": [1, 0], "reseau.L": [0, 1], "reseau.R": [0, -1],
+  "video.L": [0, 1], "video.R": [0, -1], "bateau.L": [1, 1], "bateau.R": [-1, -1], "senat.L": [0, -1], "senat.R": [0, 1],
+  "transports.R": [-1, 0], "essence.L": [-1, 0], "cyber.R": [0, 1], "ia.L": [-1, 0], "loyers.L": [-1, 0], "loyers.R": [1, 0], "climat.L": [-1, 0], "climat.R": [0, 1],
+  "petition.L": [0, 1], "petition.R": [0, -1], "chomage.L": [-1, 0], "chomage.R": [1, 0], "dette.L": [1, 0], "dette.R": [-1, 0],
+  "rondspoints.L": [0, -1], "rondspoints.R": [0, 1], "fumier.R": [0, 1], "pecheurs.R": [0, 1], "agressions.R": [0, 1], "degradation.L": [1, 0],
+  "budget.L": [1, 0], "budget.R": [-1, 0], "intTele.L": [0, 1], "zele.R": [0, 1], "affaire1.L": [0, 1], "affaire1.R": [0, -1]
+};
+
+/* Duos qui s'entendent mal : la carte arrive si les deux sont au gouvernement */
+const CLASHES = [
+  { a: "benali", b: "marchand", text: "Karim Benali et Sophie Marchand s'écharpent sur le SMIC en plein Conseil des ministres. La presse a déjà les fuites.",
+    L: { t: "Donner raison à Benali", fx: { r: 5, e: -5, i: -3 }, rel: { pm: 1 } }, R: { t: "Donner raison à Marchand", fx: { e: 5, r: -5, i: -3 }, rel: { pm: -1 } } },
+  { a: "vasseur", b: "riviere", text: "Hélène Vasseur et Paul Rivière se disputent le budget : rigueur contre relance, devant les caméras.",
+    L: { t: "Donner raison à Vasseur", fx: { e: 5, r: -4, i: -2 }, rel: { pm: 1 } }, R: { t: "Donner raison à Rivière", fx: { r: 5, e: -5, i: -2 }, rel: { pm: -1 } } },
+  { a: "roche", b: "haddad", text: "Bastien Roche et Lina Haddad s'affrontent sur l'accueil des migrants, en direct au journal de 20 h.",
+    L: { t: "Donner raison à Roche", fx: { r: 3, m: -5, i: -2 }, rel: { int: 1 } }, R: { t: "Donner raison à Haddad", fx: { m: 5, r: -3, i: -2 }, rel: { int: -1 } } },
+  { a: "ardent", b: "legoff", text: "Claire Ardent veut évacuer une ZAD par la force. Yann Le Goff refuse et menace de démissionner.",
+    L: { t: "Donner raison à Ardent", fx: { i: 4, r: -5 }, rel: { pm: 1, int: -1 } }, R: { t: "Donner raison à Le Goff", fx: { r: 4, i: -4 }, rel: { pm: -1, int: 1 } } },
+  { a: "lagarde", b: "ferhat", text: "Jean-Paul Lagarde trouve Nadia Ferhat « trop novice » et le dit aux journalistes.",
+    L: { t: "Soutenir Lagarde", fx: { i: 3, e: -3 }, rel: { pm: 1 } }, R: { t: "Soutenir Ferhat", fx: { e: 3, i: -3 }, rel: { pm: -1 } } },
+  { a: "kessler", b: "escoffier", text: "Thomas Kessler critique à l'étranger la politique de Martine Escoffier. Elle exige des excuses.",
+    L: { t: "Soutenir Kessler", fx: { m: 4, i: -3 }, rel: { int: -1 } }, R: { t: "Soutenir Escoffier", fx: { i: 3, m: -4 }, rel: { int: 1 } } }
+];
+
+/* Débat d'entre-deux-tours : 3 cartes au mois 60, elles font bouger le score du second tour */
+const DEBATE = [
+  { text: "Marc Delorme : « Votre bilan, c'est d'abord une dette qui explose. »",
+    L: { t: "Assumer : il fallait protéger", v: S => S.g.r >= 50 ? 3 : -1 },
+    R: { t: "Sortir les comptes", v: S => S.g.e >= 50 ? 3 : -3 } },
+  { text: "Marc Delorme : « Vous aviez fait trois promesses. Combien en avez-vous tenu ? »",
+    L: { t: "Les citer une par une", v: S => promCount(S).kept * 2 - promCount(S).broken * 2 - 1 },
+    R: { t: "Changer de sujet", v: () => -1 } },
+  { text: "Marc Delorme : « Dernière question. Pourquoi vous, et pas moi ? »",
+    L: { t: "La stabilité", v: S => GAUGES.every(g => S.g[g.k] >= 30 && S.g[g.k] <= 70) ? 3 : 0 },
+    R: { t: "Un coup de poker, avec émotion", v: () => Math.random() < 0.5 ? 4 : -3 } }
+];
+
+const MONTHS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const BY_ID = Object.fromEntries(BASE.map(c => [c.id, c]));
+for (const k in DELAYED) DELAYED[k].id = k;
+
+/* ================== Outils ================== */
+const $ = id => document.getElementById(id);
+const clamp = v => Math.max(0, Math.min(100, v));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function dateOf(m) { const idx = 4 + m - 1; return { idx: idx % 12, mois: MONTHS[idx % 12], an: 1 + Math.floor(idx / 12) }; }
+function dateLabel(m) { const d = dateOf(m); return `${d.mois} an ${d.an}`; }
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function toast(msg, kind = "") {
+  const t = document.createElement("div");
+  t.className = "toast " + kind; t.textContent = msg;
+  const box = $("toasts"); box.appendChild(t); setTimeout(() => t.remove(), 3100);
+  while (box.children.length > 2) box.firstChild.remove();
+}
+function loadBest() { try { return JSON.parse(localStorage.getItem("quinquennat-record") || "null"); } catch (e) { return null; } }
+function saveBest(rec) { try { localStorage.setItem("quinquennat-record", JSON.stringify(rec)); } catch (e) {} }
+const popOf = r => Math.round(8 + r * 0.75);
+
+/* ================== État ================== */
+let S = null;
+
+function show(id) { for (const s of ["startScreen", "setupScreen", "gameScreen", "endScreen"]) $(s).hidden = s !== id; }
+
+/* Étapes : parcours du Président, puis Matignon, Bercy, Beauvau, Quai d'Orsay */
+const STEPS = [
+  { k: "profile", title: "Votre parcours", lede: "Votre passé vous suit à l'Élysée." },
+  { k: "pm", title: "Qui à Matignon ?", lede: "Chaque nom apporte un atout et un défaut. Choisissez bien : on vit cinq ans avec." },
+  { k: "eco", title: "Qui à Bercy ?", lede: "L'Économie et la Dette passent par ce bureau." },
+  { k: "int", title: "Qui place Beauvau ?", lede: "L'Intérieur : la police, l'ordre, et souvent les ambitions." },
+  { k: "ae", title: "Qui au Quai d'Orsay ?", lede: "La voix de la France dans le monde." }
+];
+let SETUP = null;
+function beginSetup(party) { SETUP = { party, step: 0, pick: {} }; renderSetup(); show("setupScreen"); }
+function renderSetup() {
+  const st = STEPS[SETUP.step];
+  $("setupStep").textContent = `Étape ${SETUP.step + 1} sur ${STEPS.length}`;
+  $("setupTitle").textContent = st.title;
+  $("setupLede").textContent = st.lede;
+  $("teamSoFar").innerHTML = STEPS.slice(0, SETUP.step).map(x => {
+    const id = SETUP.pick[x.k], o = x.k === "profile" ? PROFILES.find(p => p.id === id) : PERSON[id];
+    return `<span>${esc(o.n)}</span>`;
+  }).join("");
+  const opts = st.k === "profile" ? PROFILES : CAST[st.k].people;
+  $("setupOptions").innerHTML = "";
+  for (const o of opts) {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<span class="opt-name">${esc(o.n)}</span><span class="opt-d">${esc(o.d)}</span>`
+      + `<span class="opt-plus">+ ${esc(o.plus)}</span><span class="opt-minus">− ${esc(o.minus)}</span>`;
+    b.addEventListener("click", () => {
+      SETUP.pick[st.k] = o.id;
+      if (++SETUP.step >= STEPS.length) return newGame(SETUP.party, SETUP.pick);
+      renderSetup(); $("setupScreen").scrollTop = 0;
+    });
+    $("setupOptions").appendChild(b);
+  }
+}
+$("setupBack").addEventListener("click", () => {
+  if (SETUP.step === 0) { renderStart(); show("startScreen"); } else { SETUP.step--; renderSetup(); }
+});
+
+function applyTeam() {
+  const prof = PROFILES.find(p => p.id === S.profile);
+  const people = ROLES.map(r => PERSON[S.team[r]]);
+  S.mods = [...(prof.mods || []), ...people.flatMap(p => p.mods || [])];
+  S.flags = {};
+  people.forEach(p => (p.flags || []).forEach(f => { S.flags[f] = true; }));
+  for (const p of people) {
+    CHARS[p.role].n = p.n;
+    if (p.role === "pm") CHARS.pm.r = p.f ? "Première ministre" : "Premier ministre";
+  }
+  const ids = new Set(people.map(p => p.id));
+  S.clashCards = CLASHES.map((c, i) => ({ ...c, id: "clash-" + c.a + "-" + c.b, min: 5, cond: () => ids.has(c.a) && ids.has(c.b),
+    org: "MATIGNON", who: "Secrétaire général du gouvernement", tag: "gouv" }));
+}
+function applyMods(fx, card) {
+  const tag = tagOf(card);
+  for (const md of S.mods) {
+    if (md.tag && md.tag !== tag) continue;
+    const v = fx[md.g];
+    if (!v) continue;
+    if (v < 0 && md.loss) fx[md.g] = Math.round(v * md.loss);
+    if (v > 0 && md.gain) fx[md.g] = Math.round(v * md.gain);
+  }
+}
+const fillNames = t => t.replace(/\{(pm|eco|int|ae)\}/g, (m, k) => CHARS[k].n);
+const promCount = S => ({ kept: S.party.promises.filter(p => S.prom[p.k] >= 1).length, broken: S.party.promises.filter(p => S.prom[p.k] < 0).length });
+
+function newGame(party, pick) {
+  const prof = PROFILES.find(p => p.id === pick.profile);
+  const g = { ...party.start };
+  for (const src of [prof, ...ROLES.map(r => PERSON[pick[r]])]) for (const k in (src.start || {})) g[k] = Math.max(10, Math.min(90, g[k] + src.start[k]));
+  const extra493 = ROLES.reduce((n, r) => n + ((PERSON[pick[r]].jok || {}).c493 || 0), 0);
+  S = {
+    party, month: 1, g, profile: pick.profile, team: { pm: pick.pm, eco: pick.eco, int: pick.int, ae: pick.ae },
+    used: new Set(ROLES.map(r => pick[r])), ax: { x: 0, y: 0, n: 0 }, phase: "play", debate: null,
+    prom: Object.fromEntries(party.promises.map(p => [p.k, 0])),
+    rel: { pm: 0, eco: 0, int: 0, ae: 0, opp: 0, jour: 0 },
+    deck: shuffle(BASE.map(c => c.id)), sched: [], cur: null, banner: null,
+    jok: { c493: 2 + extra493, ref: 1, rem: 1 }, armed: false, busy: false,
+    chains: [], decisions: 0, jokersUsed: 0, log: [],
+    condDone: new Set(), lastCond: 0,
+    crisis: null, crisesDone: [], lastPoll: popOf(party.start.r),
+    revue: [["soir", "Investiture : le nouveau Président entre à l'Élysée"], ["heri", "Il a promis. On a noté."]]
+  };
+  applyTeam();
+  document.documentElement.style.setProperty("--pc", party.color);
+  $("partyTag").innerHTML = `<i></i>${esc(party.name)}`;
+  buildGauges();
+  show("gameScreen");
+  renderGauges({}); renderPromises(); nextCard();
+}
+
+/* ================== Rendu ================== */
+function buildGauges() {
+  $("gauges").innerHTML = GAUGES.map(g => `
+    <div class="gauge" id="g-${g.k}" title="${g.n}">
+      <div class="dot" id="d-${g.k}"></div>
+      <div class="tank"><div class="fill" id="f-${g.k}"></div><svg viewBox="0 0 24 24" aria-hidden="true">${g.svg}</svg></div>
+      <div class="g-name">${g.n}</div>
+      <div class="g-val" id="v-${g.k}"></div>
+    </div>`).join("");
+  const tl = $("timeline");
+  tl.querySelectorAll(".tick").forEach(t => t.remove());
+  for (let y = 1; y < 5; y++) { const t = document.createElement("div"); t.className = "tick"; t.style.left = (y * 20) + "%"; tl.appendChild(t); }
+}
+
+function renderGauges(delta) {
+  for (const g of GAUGES) {
+    const v = S.g[g.k], el = $("g-" + g.k);
+    $("f-" + g.k).style.height = v + "%";
+    $("v-" + g.k).textContent = v + " %";
+    el.classList.toggle("danger", v <= 15 || v >= 85);
+    const d = delta[g.k] || 0;
+    el.classList.remove("up", "down"); void el.offsetWidth;
+    if (d > 0) el.classList.add("up"); else if (d < 0) el.classList.add("down");
+  }
+}
+
+function promStatus(score) { return score >= 1 ? "kept" : score < 0 ? "broken" : ""; }
+function renderPromises() {
+  $("promises").innerHTML = S.party.promises.map(p => {
+    const st = promStatus(S.prom[p.k]);
+    const mark = st === "kept" ? "✓" : st === "broken" ? "✕" : "·";
+    return `<div class="prom ${st}" title="${esc(p.t)}"><b>${mark}</b><span>${esc(p.t)}</span></div>`;
+  }).join("");
+}
+
+function renderRevue() {
+  $("revueDate").textContent = cap(dateLabel(S.month));
+  $("revueRows").innerHTML = S.revue.map(([p, t]) => {
+    const chip = p === "poll" ? `<span class="chip c-poll">Sondage</span>` : `<span class="chip c-${p}">${PAPERS[p].s}</span>`;
+    return `<div class="revue-row enter">${chip}<span>${esc(t)}</span></div>`;
+  }).join("");
+}
+
+function renderTop() {
+  $("date").textContent = `${cap(dateLabel(S.month))} · ${S.month}/60`;
+  $("timeDone").style.width = ((S.month - 1) / 60 * 100) + "%";
+  $("j493n").textContent = S.armed ? "armé" : `${S.jok.c493} restant${S.jok.c493 > 1 ? "s" : ""}`;
+  $("jrefn").textContent = `${S.jok.ref} restant`;
+  $("jremn").textContent = `${S.jok.rem} restant`;
+  $("j493").disabled = !S.jok.c493 && !S.armed;
+  $("j493").classList.toggle("armed", S.armed);
+  $("jref").disabled = !S.jok.ref;
+  $("jrem").disabled = !S.jok.rem;
+  if (S.phase === "debate") for (const j of ["j493", "jref", "jrem"]) $(j).disabled = true;
+  if (S.crisis) {
+    $("crisis").hidden = false;
+    $("crisisName").textContent = "Crise : " + CRISES[S.crisis.id].n;
+    const left = S.crisis.until - S.month;
+    $("crisisLeft").textContent = left <= 0 ? "dernier mois" : `encore ${left} mois`;
+  } else $("crisis").hidden = true;
+  $("hint").hidden = S.month > 2;
+}
+
+function renderCard() {
+  const c = S.cur, card = $("card");
+  const isPress = !!c.press;
+  card.className = "card " + (isPress ? "press p-" + c.press : "memo");
+  $("mast").hidden = !isPress;
+  $("memoHead").hidden = isPress;
+  $("speaker").hidden = isPress;
+  $("kicker").hidden = !isPress || !c.kicker;
+  if (isPress) {
+    $("mastName").textContent = PAPERS[c.press].n;
+    $("mastDate").textContent = c.press === "info" ? "En direct" : cap(dateLabel(S.month));
+    $("kicker").textContent = c.kicker || "";
+  } else {
+    const ck = c.char || ROLECHAR[c.who];
+    const ch = ck && CHARS[ck];
+    const seal = $("seal");
+    seal.className = "seal" + (ch ? " char" : "");
+    seal.textContent = ch ? ch.n.split(" ").map(w => w[0]).join("") : (c.org === "QUAI D'ORSAY" ? "ORSAY" : c.org);
+    seal.style.setProperty("--sc", ch ? ch.c : (ORG[c.org] || "#34405c"));
+    $("who").textContent = ch ? ch.n : c.who;
+    $("org").textContent = ch ? ch.r : cap(c.org.toLowerCase());
+    $("memoNum").textContent = `N° ${String(S.decisions + 1).padStart(3, "0")}`;
+    $("memoKind").textContent = S.banner && S.banner.cls !== "retro" ? "Retour de dossier" : "Note au Président";
+  }
+  $("text").textContent = S.text;
+  $("labL").textContent = c.L.t;
+  $("labR").textContent = c.R.t;
+  $("leanL").textContent = c.L.t;
+  $("leanR").textContent = c.R.t;
+  const b = $("banner");
+  if (S.banner) {
+    b.hidden = false;
+    b.className = "banner " + S.banner.cls;
+    b.innerHTML = `<b>${esc(S.banner.title)}</b>` + (S.banner.list
+      ? `<ul>${S.banner.list.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`
+      : esc(S.banner.text));
+  } else b.hidden = true;
+  $("stamp").hidden = !S.armed;
+  card.style.transition = "none"; card.style.transform = "";
+  card.classList.remove("enter"); void card.offsetWidth; card.classList.add("enter");
+  setLean(0); preview(null);
+}
+
+/* Aperçu : un point au-dessus de chaque jauge touchée, plus gros si l'effet est fort. Le sens reste caché. */
+function effFx(side) {
+  const ch = S.cur[side], fx = { ...ch.fx };
+  if (S.phase !== "debate") applyMods(fx, S.cur);
+  if (S.armed) for (const k of ["e", "i"]) if (fx[k] < 0) fx[k] = 0;
+  if (ch.p) for (const k in ch.p) if (k in S.prom && ch.p[k] < 0) fx.r = (fx.r || 0) - 3;
+  return fx;
+}
+function preview(side) {
+  const fx = side ? effFx(side) : {};
+  for (const g of GAUGES) {
+    const a = Math.abs(fx[g.k] || 0);
+    $("d-" + g.k).className = "dot" + (a === 0 ? "" : a <= 5 ? " s" : a <= 9 ? " m" : " l");
+  }
+}
+function setLean(dx) {
+  const t = Math.min(1, Math.abs(dx) / 80);
+  $("leanL").style.opacity = dx < 0 ? t : 0;
+  $("leanR").style.opacity = dx > 0 ? t : 0;
+}
+
+/* ================== Calendrier ================== */
+function fixedCard(m) {
+  const d = dateOf(m);
+  if (m === 26) {
+    const win = S.g.r >= 45;
+    return { card: win
+      ? { id: "euro", good: 1, press: "soir", kicker: "Élections européennes", text: "Européennes : votre liste arrive en tête. L'opposition rate son vote sanction.",
+          L: { t: "Rester modeste", fx: { i: 4 } }, R: { t: "Accélérer les réformes", fx: { e: 6, r: -4 } } }
+      : { id: "euro", press: "soir", kicker: "Élections européennes", text: "Européennes : votre liste est écrasée. La rue réclame un changement de cap.",
+          L: { t: "Remanier le gouvernement", fx: { i: -4, r: 6 }, rel: { pm: -1 } }, R: { t: "Ne rien changer", fx: { r: -6, i: 2 } } },
+      banner: { cls: win ? "good" : "", title: "Mi-mandat", text: win ? "Le premier test électoral tourne en votre faveur." : "Le premier test électoral tourne au vote sanction." } };
+  }
+  if (m === 15) return { card: { id: "juillet", org: "ARMÉES", who: "Chef d'état-major des armées", text: "14 Juillet : l'état-major veut un défilé spectaculaire, avions neufs et invités étrangers.",
+      L: { t: "Grand défilé", fx: { m: 6, e: -5 } }, R: { t: "Défilé sobre", fx: { e: 2, r: 2, m: -3 } } } };
+  if (d.idx === 9) return { card: { id: "budget", org: "BUDGET", who: "Ministre du Budget",
+      text: `Octobre : le budget de l'an ${d.an + 1} arrive à l'Assemblée. Quelle ligne on défend ?`,
+      L: { t: "Budget de rigueur", fx: { e: 8, r: -6 }, p: { depense: 1, services: -1 } },
+      R: { t: "Budget de relance", fx: { e: -8, r: 6 }, p: { depense: -1, achat: 1 } } } };
+  if (d.idx === 11) {
+    const year = S.log.filter(x => x.m > m - 12).sort((a, b) => b.w - a.w).slice(0, 3)
+      .sort((a, b) => a.m - b.m).map(x => `${cap(dateOf(x.m).mois)} : ${x.t}`);
+    return { card: { id: "voeux", press: "soir", kicker: "Spécial rétrospective", text: `Ce soir, 20 h : les vœux du Président. Quel ton pour clore l'an ${d.an} ?`,
+        L: { t: "Sobre et rassembleur", fx: { i: 3, r: 2 } }, R: { t: "Offensif, on défend le bilan", fx: { r: 4, i: -3 } } },
+      banner: year.length ? { cls: "retro", title: `L'an ${d.an} en trois décisions`, list: year } : null };
+  }
+  return null;
+}
+
+/* ================== Tour de jeu ================== */
+function nextCard() {
+  const m = S.month;
+  let card = null, banner = null;
+  // 1. le calendrier
+  const fx = fixedCard(m);
+  if (fx) { card = fx.card; banner = fx.banner || null; }
+  // 2. une décision qui revient
+  if (!card) {
+    const due = S.sched.filter(x => x.at <= m).sort((a, b) => a.at - b.at)[0];
+    if (due) {
+      S.sched.splice(S.sched.indexOf(due), 1);
+      card = DELAYED[due.id];
+      banner = { cls: card.good ? "good" : "", title: card.good ? "Ça porte ses fruits" : "Conséquence", text: due.banner };
+      S.chains.push({ m: due.from, recap: due.recap, back: m });
+    }
+  }
+  // 3. la crise en cours
+  if (!card && S.crisis && S.crisis.queue.length && m - S.crisis.last >= 2) {
+    card = S.crisis.queue.pop(); S.crisis.last = m;
+  }
+  // 4. une nouvelle crise
+  if (!card && !S.crisis && S.crisesDone.length < 2 && m >= 10 && m <= 50 && Math.random() < 0.06) {
+    const id = pick(Object.keys(CRISES).filter(k => !S.crisesDone.includes(k)));
+    const C = CRISES[id];
+    S.crisis = { id, until: m + C.dur, queue: shuffle([...C.cards]), last: m };
+    S.crisesDone.push(id);
+    card = C.start;
+    toast(`Crise : ${C.n}. Elle pèsera pendant ${C.dur} mois.`, "bad");
+  }
+  // 5. un personnage qui se souvient
+  if (!card && m - S.lastCond >= 4) {
+    const c = [...S.clashCards, ...COND].find(c => !S.condDone.has(c.id) && m >= c.min && c.cond(S.rel, S));
+    if (c) {
+      card = c; S.condDone.add(c.id); S.lastCond = m;
+      if (c.good) banner = { cls: "good", title: "Ça porte ses fruits", text: c.char ? "Vos bons rapports avec " + CHARS[c.char].n + " paient." : "Vos bons rapports avec la presse paient." };
+      if (c.tag === "gouv") banner = { cls: "", title: "Dispute au gouvernement", text: "Ces deux-là ne s'entendent pas, et tout le pays le sait." };
+    }
+  }
+  // 6. le paquet
+  if (!card) {
+    for (let tries = 0; tries < 80 && !card; tries++) {
+      if (!S.deck.length) S.deck = shuffle(BASE.filter(c => !c.once && c.id !== S.cur?.id).map(c => c.id));
+      const id = S.deck.pop(), c = BY_ID[id];
+      if (c.min && c.min > m) { S.deck.unshift(id); continue; }
+      card = c;
+    }
+  }
+  S.cur = card; S.banner = banner;
+  S.text = fillNames(card.text);
+  S.busy = false;
+  renderTop(); renderRevue(); renderCard();
+}
+
+function schedule(then) {
+  if (S.sched.some(x => x.id === then.id)) return;
+  S.sched.push({ at: S.month + then.in, id: then.id, from: S.month, recap: then.recap,
+    banner: `En ${dateLabel(S.month)}, ${then.recap}.` });
+}
+
+function makeRevue(label, fx, how) {
+  const fill = s => s.replace("{L}", label);
+  const lvl = v => v >= 4 ? "pos" : v <= -4 ? "neg" : "neu";
+  const im = (fx.i || 0) + (fx.m || 0);
+  const second = Math.abs(fx.e || 0) >= Math.abs(im) ? ["echo", lvl(fx.e || 0)] : ["senti", lvl(im)];
+  let rows = [["reveil", fill(pick(HEAD.reveil[lvl(fx.r || 0)]))], [second[0], fill(pick(HEAD[second[0]][second[1]]))]];
+  if (how === "ref") rows[0] = ["soir", `Référendum : le « ${label} » l'emporte`];
+  else if (how === "rem") rows = [["soir", "Remaniement : le dossier part avec le ministre"], ["heri", "Nouveau gouvernement, mêmes problèmes"]];
+  else if (Math.random() < 0.2) rows[Math.random() < 0.5 ? 0 : 1] = ["heri", fill(pick(HEAD.heri))];
+  return rows;
+}
+
+function choose(side, bonus, how) {
+  if (S.busy) return;
+  if (S.phase === "debate") return debateChoose(side);
+  const ax = AX[`${S.cur.id}.${side}`];
+  if (ax) { S.ax.x += ax[0]; S.ax.y += ax[1]; S.ax.n++; }
+  const ch = S.cur[side];
+  const fx = effFx(side);
+  if (bonus) for (const k in bonus) fx[k] = (fx[k] || 0) + bonus[k];
+  S.armed = false;
+  const msgs = [];
+  if (ch.p) for (const k in ch.p) {
+    if (!(k in S.prom)) continue;
+    S.prom[k] += ch.p[k];
+    const pr = S.party.promises.find(p => p.k === k);
+    msgs.push(ch.p[k] < 0 ? [`Promesse trahie : ${pr.t}`, "bad"] : [`Promesse tenue : ${pr.t}`, "good"]);
+  }
+  if (ch.rel) for (const k in ch.rel) {
+    S.rel[k] += ch.rel[k];
+    msgs.push([ch.rel[k] > 0 ? `${CHARS[k].n} apprécie.` : `${CHARS[k].n} s'en souviendra.`, ch.rel[k] > 0 ? "good" : "bad"]);
+  }
+  const w = Object.values(fx).reduce((s, v) => s + Math.abs(v), 0);
+  if (S.crisis) for (const k in CRISES[S.crisis.id].drift) fx[k] = (fx[k] || 0) + CRISES[S.crisis.id].drift[k];
+  if (S.g.e + (fx.e || 0) < 50) fx.e = (fx.e || 0) + 1; /* les impôts rentrent : un point par mois sous 50 */
+  for (const k in fx) S.g[k] = clamp(S.g[k] + fx[k]);
+  if (ch.then) schedule(ch.then);
+  S.log.push({ m: S.month, t: ch.t, w });
+  S.revue = makeRevue(ch.t, fx, how);
+  S.decisions++;
+  fly(side === "L" ? -1 : 1, () => endTurn(fx, msgs));
+}
+
+function endTurn(fx, msgs) {
+  renderGauges(fx); renderPromises();
+  msgs.forEach(([m, k]) => toast(m, k));
+  if (checkFall()) return;
+  if (S.month >= 60) return startDebate();
+  if (S.crisis && S.month >= S.crisis.until) { toast(`Fin de la crise : ${CRISES[S.crisis.id].n}.`, "good"); S.crisis = null; }
+  S.month++;
+  if (S.month % 3 === 0) {
+    const pop = popOf(S.g.r), d = pop - S.lastPoll;
+    S.lastPoll = pop;
+    S.revue = [...S.revue.slice(0, 2), ["poll", `Institut Opinia : ${pop} % de bonnes opinions (${d >= 0 ? "+" : "−"}${Math.abs(d)})`]];
+  }
+  nextCard();
+}
+
+function startDebate() {
+  S.phase = "debate"; S.debate = { i: 0, bonus: 0 }; S.armed = false;
+  S.revue = [["info", "Ce soir, le grand débat d'entre-deux-tours"], ["heri", "Deux heures de débat, zéro réponse : on a hâte."]];
+  showDebateCard();
+}
+function showDebateCard() {
+  const d = DEBATE[S.debate.i];
+  S.cur = { id: "debat", press: "info", kicker: `Débat d'entre-deux-tours · ${S.debate.i + 1}/3`, text: d.text,
+    L: { t: d.L.t, fx: {} }, R: { t: d.R.t, fx: {} }, dv: d };
+  S.text = d.text;
+  S.banner = S.debate.i === 0 ? { cls: "good", title: "Mandat tenu", text: "Soixante mois. Il reste à convaincre face à Marc Delorme." } : null;
+  S.busy = false;
+  renderTop(); renderRevue(); renderCard();
+}
+function debateChoose(side) {
+  const label = S.cur[side].t;
+  const v = S.cur.dv[side].v(S);
+  S.debate.bonus += v;
+  toast(v > 0 ? `Le public a aimé (+${v} points)` : v < 0 ? `Le public décroche (${v} points)` : "Ni chaud ni froid", v > 0 ? "good" : v < 0 ? "bad" : "");
+  S.revue = [["soir", v > 0 ? `Débat : « ${label} », le coup qui porte` : `Débat : « ${label} » tombe à plat`], ["heri", pick(HEAD.heri).replace("{L}", label)]];
+  fly(side === "L" ? -1 : 1, () => {
+    S.debate.i++;
+    if (S.debate.i >= DEBATE.length) { S.busy = true; setTimeout(() => endTerm(null), 300); }
+    else showDebateCard();
+  });
+}
+
+function checkFall() {
+  const g = GAUGES.find(g => S.g[g.k] <= 0 || S.g[g.k] >= 100);
+  if (!g) return false;
+  S.busy = true;
+  setTimeout(() => endTerm(g.k + (S.g[g.k] <= 0 ? "0" : "1")), 650);
+  return true;
+}
+
+function fly(dir, done) {
+  S.busy = true; preview(null);
+  const card = $("card");
+  card.classList.remove("enter");
+  card.style.transition = "transform .3s ease-in";
+  card.style.transform = dir ? `translateX(${dir * 130}%) rotate(${dir * 18}deg)` : "translateY(-130%)";
+  setTimeout(done, 280);
+}
+
+/* ================== Jokers ================== */
+$("j493").addEventListener("click", () => {
+  if (S.busy || S.armed || !S.jok.c493 || S.phase === "debate") return;
+  S.jok.c493--; S.armed = true; S.jokersUsed++;
+  S.ax.y += 1; S.ax.n++;
+  S.g.r = clamp(S.g.r - 8);
+  schedule({ in: 2, id: "censure", recap: "vous avez utilisé le 49.3" });
+  toast("49.3 armé : votre prochaine décision ne coûtera rien à l'économie ni aux institutions. La rue gronde.", "bad");
+  renderGauges({ r: -8 }); renderTop(); $("stamp").hidden = false; preview(null);
+  checkFall();
+});
+$("jref").addEventListener("click", () => {
+  if (S.busy || !S.jok.ref || S.phase === "debate") return;
+  S.jok.ref--; S.jokersUsed++;
+  const side = Math.random() < 0.5 ? "L" : "R";
+  toast(`Référendum : « ${S.cur[side].t} » l'emporte.`, "");
+  renderTop();
+  choose(side, { r: 6, i: -4 }, "ref");
+});
+$("jrem").addEventListener("click", () => {
+  if (S.busy || !S.jok.rem || S.phase === "debate") return;
+  const rows = $("sheetRows"); rows.innerHTML = "";
+  const titles = { pm: "Matignon", eco: "Bercy", int: "Beauvau", ae: "Quai d'Orsay" };
+  for (const r of ROLES) {
+    const cur = PERSON[S.team[r]];
+    const next = CAST[r].people.find(p => !S.used.has(p.id));
+    if (!next) continue;
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<span class="opt-d">${titles[r]} · ${esc(cur.n)} s'en va</span><span class="opt-name">${esc(next.n)} arrive</span>`
+      + `<span class="opt-plus">+ ${esc(next.plus)}</span><span class="opt-minus">− ${esc(next.minus)}</span>`;
+    b.addEventListener("click", () => remanier(r, next));
+    rows.appendChild(b);
+  }
+  const keep = document.createElement("button");
+  keep.className = "opt";
+  keep.innerHTML = `<span class="opt-name">Écarter seulement ce dossier</span><span class="opt-d">Un secrétaire d'État part avec la note. L'équipe ne change pas.</span>`;
+  keep.addEventListener("click", () => remanier(null));
+  rows.appendChild(keep);
+  $("overlay").hidden = false;
+});
+$("sheetCancel").addEventListener("click", () => { $("overlay").hidden = true; });
+function remanier(role, next) {
+  $("overlay").hidden = true;
+  S.jok.rem--; S.jokersUsed++; S.armed = false;
+  if (role) {
+    const old = PERSON[S.team[role]];
+    S.team[role] = next.id; S.used.add(next.id); S.rel[role] = 0;
+    applyTeam();
+    toast(`${next.n} remplace ${old.n}.`, "good");
+  }
+  const toward = S.g.r < 50 ? Math.min(10, 50 - S.g.r) : -Math.min(10, S.g.r - 50);
+  S.g.r = clamp(S.g.r + toward); S.g.i = clamp(S.g.i - 6);
+  if (!role) toast("Remaniement : le dossier part avec le secrétaire d'État. L'opinion se calme un peu.", "");
+  S.revue = makeRevue("", {}, "rem");
+  S.decisions++;
+  fly(0, () => endTurn({ r: toward, i: -6 }, []));
+}
+
+/* ================== Glisser ================== */
+(function setupSwipe() {
+  const card = $("card");
+  let x0 = 0, dx = 0, drag = false, t0 = 0;
+  card.addEventListener("pointerdown", e => {
+    if (S.busy) return;
+    drag = true; x0 = e.clientX; dx = 0; t0 = performance.now();
+    card.classList.add("dragging"); card.classList.remove("enter");
+    card.style.transition = "none";
+    card.setPointerCapture(e.pointerId);
+  });
+  card.addEventListener("pointermove", e => {
+    if (!drag) return;
+    dx = e.clientX - x0;
+    card.style.transform = `translateX(${dx}px) rotate(${dx * 0.05}deg)`;
+    setLean(dx);
+    preview(Math.abs(dx) > 18 ? (dx < 0 ? "L" : "R") : null);
+  });
+  const release = () => {
+    if (!drag) return;
+    drag = false; card.classList.remove("dragging");
+    const fast = Math.abs(dx) / Math.max(1, performance.now() - t0) > 0.6 && Math.abs(dx) > 40;
+    if (dx < -90 || (fast && dx < 0)) choose("L");
+    else if (dx > 90 || (fast && dx > 0)) choose("R");
+    else { card.style.transition = "transform .2s"; card.style.transform = ""; setLean(0); preview(null); }
+  };
+  card.addEventListener("pointerup", release);
+  card.addEventListener("pointercancel", release);
+})();
+
+for (const [btn, side] of [["btnL", "L"], ["btnR", "R"]]) {
+  $(btn).addEventListener("click", () => choose(side));
+  $(btn).addEventListener("pointerenter", e => { if (e.pointerType === "mouse" && !S.busy) { preview(side); setLean(side === "L" ? -80 : 80); } });
+  $(btn).addEventListener("pointerleave", () => { if (!S.busy) { preview(null); setLean(0); } });
+}
+document.addEventListener("keydown", e => {
+  if ($("gameScreen").hidden) return;
+  if (e.key === "ArrowLeft") choose("L");
+  if (e.key === "ArrowRight") choose("R");
+});
+
+/* ================== Fin de mandat ================== */
+let shareText = "";
+function endTerm(fall) {
+  show("endScreen");
+  const months = S.month;
+  const kept = S.party.promises.filter(p => S.prom[p.k] >= 1).length;
+  const broken = S.party.promises.filter(p => S.prom[p.k] < 0).length;
+  let reelected = false, paper, title, text;
+  if (fall) {
+    [paper, title, text] = ENDS[fall];
+    text += ` Le mandat aura duré ${months} mois sur 60.`;
+    $("voteBox").hidden = true;
+  } else {
+    const balance = GAUGES.reduce((s, g) => s + (50 - Math.abs(S.g[g.k] - 50)) / 50, 0) / 4;
+    let vote = 40 + (S.g.r - 50) * 0.35 + kept * 5 - broken * 6 + balance * 12;
+    vote = Math.max(22, Math.min(68, vote)) + (S.debate ? S.debate.bonus : 0);
+    vote = Math.round(Math.max(20, Math.min(72, vote)) * 10) / 10;
+    reelected = vote >= 50;
+    paper = "soir";
+    title = reelected ? "Cinq ans de plus" : "La page se tourne";
+    text = reelected
+      ? `Réélection avec ${String(vote).replace(".", ",")} % des voix au second tour. Soixante mois tenus, et les Français redonnent les clés de l'Élysée.`
+      : `Défaite avec ${String(vote).replace(".", ",")} % des voix au second tour. Le mandat est allé au bout, c'est déjà rare.`;
+    if (S.debate) text += ` Le débat vous a ${S.debate.bonus >= 0 ? "rapporté" : "coûté"} ${Math.abs(S.debate.bonus)} point${Math.abs(S.debate.bonus) > 1 ? "s" : ""}.`;
+    $("voteBox").hidden = false;
+    $("voteVal").textContent = `${String(vote).replace(".", ",")} %`;
+    $("voteBar").style.width = "0";
+    setTimeout(() => { $("voteBar").style.width = vote + "%"; }, 60);
+  }
+  /* Fins secrètes */
+  let secret = null;
+  const R = S.rel;
+  if (fall) {
+    if (fall === "i0" && S.condDone.has("intTraitre")) secret = ["soir", "Trahison", `${CHARS.int.n} a fait tomber le gouvernement de l'intérieur, puis le Président avec. Le mandat aura duré ${months} mois.`];
+  } else {
+    const centered = GAUGES.every(g => S.g[g.k] >= 35 && S.g[g.k] <= 65);
+    if (kept === 3 && centered) secret = ["soir", "Le mandat parfait", "Trois promesses tenues, un pays en équilibre. Les historiens n'y croient pas encore."];
+    else if (["pm", "int", "opp", "jour"].every(k => R[k] >= 1)) secret = ["soir", "Le gouvernement d'union", "Même l'opposition et la presse saluent la méthode. Du jamais vu."];
+    else if (["pm", "int", "opp"].every(k => R[k] <= -1)) secret = ["senti", "Seul contre tous", "Fâché avec Matignon, avec Beauvau et avec l'opposition, et pourtant toujours là au bout des cinq ans."];
+    else if (!S.jok.c493 && !S.jok.ref && !S.jok.rem) secret = ["heri", "Le règne des jokers", "49.3, référendum, remaniement : tout y est passé. Et ça a tenu."];
+    if (secret) secret[2] += " " + text;
+  }
+  $("secret").hidden = !secret;
+  if (secret) { [paper, title, text] = secret; $("secret").textContent = "Fin secrète débloquée"; }
+  /* Boussole */
+  const n = Math.max(1, S.ax.n), bx = Math.max(-1, Math.min(1, S.ax.x / n * 1.6)), by = Math.max(-1, Math.min(1, S.ax.y / n * 1.6));
+  $("cdot").style.left = "50%"; $("cdot").style.top = "50%";
+  setTimeout(() => { $("cdot").style.left = (50 + bx * 42) + "%"; $("cdot").style.top = (50 - by * 42) + "%"; }, 80);
+  $("compassLabel").textContent = (Math.abs(bx) < 0.2 && Math.abs(by) < 0.2) ? "Au centre de tout"
+    : (Math.abs(bx) < 0.2 ? "Centre " : bx < 0 ? "Gauche " : "Droite ") + (Math.abs(by) < 0.2 ? "modérée" : by > 0 ? "autoritaire" : "libérale");
+
+  $("une").className = "une p-" + paper;
+  $("uneMast").textContent = PAPERS[paper].n;
+  $("uneDate").textContent = paper === "info" ? "En direct" : "Édition spéciale · " + dateLabel(months);
+  $("endTitle").textContent = title;
+  $("endText").textContent = text;
+  $("uneByline").textContent = `${S.party.name} · ${kept} promesse${kept > 1 ? "s" : ""} tenue${kept > 1 ? "s" : ""} sur 3`;
+  shareText = `Quinquennat : « ${title} ». ${months} mois tenus à l'Élysée, ${kept} promesse${kept > 1 ? "s" : ""} tenue${kept > 1 ? "s" : ""} sur 3 (${S.party.name}).`;
+
+  $("stats").innerHTML = [
+    [months, "mois tenus"], [S.decisions, "décisions"], [S.jokersUsed, "jokers joués"]
+  ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+  $("finalGauges").innerHTML = GAUGES.map(g => {
+    const v = S.g[g.k], bad = v <= 15 || v >= 85;
+    return `<div class="stat"><b style="color:${bad ? "var(--red)" : "var(--text)"}">${v}</b><span>${g.n}</span></div>`;
+  }).join("");
+  $("endPromises").innerHTML = S.party.promises.map(p => {
+    const st = promStatus(S.prom[p.k]);
+    const lab = st === "kept" ? "Tenue" : st === "broken" ? "Trahie" : "Pas tenue";
+    const col = st === "kept" ? "var(--green)" : st === "broken" ? "var(--red)" : "var(--muted)";
+    return `<li><span class="m" style="color:${col}">${lab}</span><span>${esc(p.t)}</span></li>`;
+  }).join("");
+  $("endChars").innerHTML = Object.entries(CHARS).map(([k, c]) => {
+    const r = S.rel[k];
+    const lab = r >= 2 ? "Soutien" : r >= 1 ? "Bonne entente" : r <= -2 ? "Rupture" : r <= -1 ? "Méfiance" : "Neutre";
+    const col = r >= 1 ? "var(--green)" : r <= -1 ? "var(--red)" : "var(--muted)";
+    return `<li><span class="m" style="color:${col}">${lab}</span><span>${c.n}, ${c.r.charAt(0).toLowerCase() + c.r.slice(1)}</span></li>`;
+  }).join("");
+  $("endChains").innerHTML = S.chains.length
+    ? S.chains.map(c => `<li><span class="m">${cap(dateLabel(c.m))}</span><span>${esc(cap(c.recap))}.</span></li>`).join("")
+    : `<li><span>Aucune. Rien ne vous est revenu en pleine figure.</span></li>`;
+  const best = loadBest() || { months: 0, wins: 0 };
+  saveBest({ months: Math.max(best.months, months), wins: best.wins + (reelected ? 1 : 0) });
+  $("endScreen").scrollTop = 0;
+}
+
+$("btnAgain").addEventListener("click", () => { renderStart(); show("startScreen"); });
+$("btnCopy").addEventListener("click", () => {
+  try {
+    navigator.clipboard.writeText(shareText).then(() => toast("Résultat copié.", "good"), () => toast(shareText));
+  } catch (e) { toast(shareText); }
+});
+
+/* ================== Accueil ================== */
+function renderStart() {
+  $("parties").innerHTML = "";
+  for (const p of PARTIES) {
+    const b = document.createElement("button");
+    b.className = "party"; b.style.setProperty("--pc", p.color);
+    b.innerHTML = `<span class="party-name">${esc(p.name)}</span><ul>${p.promises.map(x => `<li>${esc(x.t)}</li>`).join("")}</ul>`;
+    b.addEventListener("click", () => beginSetup(p));
+    $("parties").appendChild(b);
+  }
+  const best = loadBest();
+  $("record").textContent = best ? `Votre record : ${best.months} mois tenus · ${best.wins} réélection${best.wins > 1 ? "s" : ""}` : "";
+}
+renderStart();
+</script>
+</body>
+</html>

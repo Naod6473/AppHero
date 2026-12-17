@@ -1,0 +1,23 @@
+{
+  "num": 26,
+  "title": "The Midnight Pursuit",
+  "tagline": "Trois témoins d'un meurtre ont jusqu'au matin pour échapper au tueur. Un jeu de course en deux couleurs, raconté par la victime.",
+  "publishAt": "2026-12-16T11:00:00+01:00",
+  "color": "#B9FF1C",
+  "tags": [
+    "jeu",
+    "canvas",
+    "pixel-art",
+    "deux-couleurs"
+  ],
+  "status": "prêt",
+  "making": {
+    "buildMinutes": null,
+    "thinkingMinutes": null,
+    "tokens": null,
+    "prompts": null,
+    "lines": null,
+    "tool": "Claude Code",
+    "note": "En cours : maquette jouable construite avec Simon. Effets d'Artefacts (naod.fr), persos et décors craftpix passés en deux couleurs."
+  }
+}
