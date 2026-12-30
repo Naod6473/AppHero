@@ -25,7 +25,7 @@ export async function quantique(request, env, ctx, now, route, h) {
   if (!host) return h.json({ error: "Ce lien ne ressemble pas à l'adresse d'un site." }, 400);
 
   const cache = caches.default;
-  const key = new Request(`https://apphero.cloud/api/quantique/cache/${encodeURIComponent(host)}`);
+  const key = new Request(`https://apphero.cloud/api/quantique/cache/v2/${encodeURIComponent(host)}`);
   const cached = await cache.match(key);
   if (cached) return cached;
 
@@ -38,6 +38,9 @@ export async function quantique(request, env, ctx, now, route, h) {
   // Sans réponse de Radar, un site servi par Cloudflare accepte le post-quantique côté visiteurs
   // (activé partout chez Cloudflare) : on le dit, en précisant que c'est déduit.
   if (!kex.ok && web.cloudflare) kex = { ok: true, pq: true, kexName: "X25519MLKEM768", inferred: true, bugs: {} };
+  // Vu depuis un Worker, l'en-tête « server » peut valoir « cloudflare » même pour un site qui n'y est pas.
+  // Si notre propre poignée de main a abouti, le site n'est pas chez Cloudflare (sinon la socket est refusée).
+  if (kex.own && web.cloudflare) { web.cloudflare = false; if (/cloudflare/i.test(web.server || "")) web.server = null; }
   const body = { host, testedAt: new Date(now).toISOString(), kex, cert, web };
   const res = h.json(body, 200, { "cache-control": `public, max-age=${TTL}` });
   // On ne garde en cache que les tests qui ont abouti.
