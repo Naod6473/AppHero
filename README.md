@@ -5,6 +5,10 @@ Du mercredi 18 novembre au jeudi 17 décembre 2026. Légères, gratuites, et le 
 
 Site : https://apphero.cloud
 
+> **Le challenge est terminé.** Le site n'affiche plus qu'une page de fin et les apps ne sont plus en ligne, mais tout leur code reste ici.
+> Pour rouvrir : `CLOSED` à `"0"` dans `wrangler.jsonc`, retirer la route `mine.apphero.cloud/*` et remettre l'ancienne liste `run_worker_first`.
+> Le calendrier tiré au sort (gardé en base pendant le défi) est archivé dans `archive/calendrier.json`.
+
 ## Le défi
 
 Chaque case du calendrier a son défi, tiré au sort parmi 28 (liste et règles dans `shared/criteria.js`).
