@@ -1,0 +1,186 @@
+{
+  "note": "Le défi tiré au sort pour chaque case et les tirages de la roue publiés, copiés de la base à la clôture (30/12/2026).",
+  "criteres": {
+    "01": {
+      "key": "perso",
+      "detail": null,
+      "extra": []
+    },
+    "02": {
+      "key": "perso",
+      "detail": null,
+      "extra": []
+    },
+    "03": {
+      "key": "roue",
+      "detail": null,
+      "extra": []
+    },
+    "04": {
+      "key": "voix",
+      "detail": null,
+      "extra": []
+    },
+    "05": {
+      "key": "enfants",
+      "detail": null,
+      "extra": []
+    },
+    "06": {
+      "key": "utile",
+      "detail": null,
+      "extra": []
+    },
+    "07": {
+      "key": "trente",
+      "detail": null,
+      "extra": []
+    },
+    "08": {
+      "key": "surprise",
+      "detail": null,
+      "extra": []
+    },
+    "09": {
+      "key": "cuisine",
+      "detail": null,
+      "extra": []
+    },
+    "10": {
+      "key": "roue",
+      "detail": null,
+      "extra": []
+    },
+    "11": {
+      "key": "perso",
+      "detail": null,
+      "extra": []
+    },
+    "12": {
+      "key": "chrono",
+      "detail": null,
+      "extra": []
+    },
+    "13": {
+      "key": "icones",
+      "detail": null,
+      "extra": []
+    },
+    "14": {
+      "key": "anims",
+      "detail": null,
+      "extra": []
+    },
+    "15": {
+      "key": "perso",
+      "detail": null,
+      "extra": []
+    },
+    "16": {
+      "key": "horsligne",
+      "detail": null,
+      "extra": []
+    },
+    "17": {
+      "key": "roue",
+      "detail": null,
+      "extra": []
+    },
+    "18": {
+      "key": "fichier",
+      "detail": null,
+      "extra": []
+    },
+    "19": {
+      "key": "chat",
+      "detail": null,
+      "extra": []
+    },
+    "20": {
+      "key": "abonne",
+      "detail": null,
+      "extra": []
+    },
+    "21": {
+      "key": "perso",
+      "detail": null,
+      "extra": []
+    },
+    "22": {
+      "key": "sansanim",
+      "detail": null,
+      "extra": []
+    },
+    "23": {
+      "key": "langage",
+      "detail": "Python",
+      "extra": []
+    },
+    "24": {
+      "key": "roue",
+      "detail": null,
+      "extra": []
+    },
+    "25": {
+      "key": "surprise",
+      "detail": null,
+      "extra": []
+    },
+    "26": {
+      "key": "apero",
+      "detail": null,
+      "extra": []
+    },
+    "27": {
+      "key": "couleurs",
+      "detail": null,
+      "extra": []
+    },
+    "28": {
+      "key": "abonne",
+      "detail": null,
+      "extra": []
+    },
+    "29": {
+      "key": "perso",
+      "detail": null,
+      "extra": []
+    },
+    "30": {
+      "key": "jeu",
+      "detail": null,
+      "extra": []
+    }
+  },
+  "tirages": [
+    {
+      "forDay": "2026-11-20",
+      "slices": [
+        "Qui dessine",
+        "Qui blague",
+        "Qui compte",
+        "App utile",
+        "À deux joueurs",
+        "Remix",
+        "Sans serveur",
+        "Qui rime",
+        "Qui recommande",
+        "Avec du son",
+        "Qui calcule",
+        "Avec un timer",
+        "Que des formes",
+        "Sur mobile only",
+        "Avec la caméra",
+        "Qui trie",
+        "100 lignes max",
+        "Au hasard",
+        "Qui explose",
+        "Pour les devs"
+      ],
+      "k": 1,
+      "label": "Qui blague",
+      "idea": null,
+      "createdAt": 1795106507291
+    }
+  ]
+}

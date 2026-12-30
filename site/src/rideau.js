@@ -7,32 +7,13 @@ import "@fontsource/rubik/latin-800.css";
 import "./styles.css";
 import { LAUNCH_AT } from "../../shared/calendar.js";
 import { initTeaser } from "./teaser.js";
+import { startBulbs } from "./bulbs.js";
 
 const $ = (id) => document.getElementById(id);
 const TARGET = Date.parse(LAUNCH_AT);
 let offset = 0; // décalage entre l'horloge du serveur et celle du visiteur
 
-// Les ampoules autour de l'écran, en chenillard.
-function drawBulbs() {
-  const w = innerWidth, h = innerHeight, m = 18, step = innerWidth < 600 ? 34 : 46;
-  const pts = [];
-  const nx = Math.max(2, Math.round((w - 2 * m) / step)), ny = Math.max(2, Math.round((h - 2 * m) / step));
-  for (let i = 0; i <= nx; i++) pts.push([m + (i * (w - 2 * m)) / nx, m], [m + (i * (w - 2 * m)) / nx, h - m]);
-  for (let j = 1; j < ny; j++) pts.push([m, m + (j * (h - 2 * m)) / ny], [w - m, m + (j * (h - 2 * m)) / ny]);
-  $("bulbs").innerHTML = pts
-    .map(([x, y]) => {
-      const k = Math.round(((Math.atan2(y - h / 2, x - w / 2) + Math.PI) / (2 * Math.PI)) * 60);
-      return `<i data-k="${k % 3}" style="left:${x}px;top:${y}px"></i>`;
-    })
-    .join("");
-}
-drawBulbs();
-addEventListener("resize", drawBulbs);
-let phase = 0;
-const chase = setInterval(() => {
-  phase = (phase + 1) % 3;
-  $("bulbs").dataset.phase = phase;
-}, 160);
+const stopBulbs = startBulbs($("bulbs"));
 
 // L'heure du serveur (en-tête Date), pour ne pas dépendre de l'horloge du téléphone.
 fetch("/api/state", { cache: "no-store" })
@@ -64,7 +45,7 @@ const timer = setInterval(tickCount, 250);
 async function launch() {
   done = true;
   clearInterval(timer);
-  clearInterval(chase);
+  stopBulbs();
   document.body.classList.add("is-open");
   $("kicker").innerHTML = "C'est parti !";
   $("count").innerHTML = `<div class="rc-tchin">Tchin !</div>`;

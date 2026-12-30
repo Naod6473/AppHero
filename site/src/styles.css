@@ -797,3 +797,12 @@ body.is-open .rideau-bulbs i { background: #fff6c2; box-shadow: 0 0 12px 4px #ff
 .vote-banner > span:nth-child(2) { flex: 1 1 200px; }
 .vote-banner b { background: var(--ink); color: var(--yellow); border-radius: 999px; padding: 6px 16px; white-space: nowrap; }
 .vote-banner:hover, .vote-banner:focus-visible { transform: translate(-3px, -3px) rotate(-0.6deg); box-shadow: 9px 9px 0 var(--pink); }
+
+/* ---------- La page de fin du challenge (décor du rideau) */
+.cloture-ondine { width: min(230px, 48vw, 30vh); height: auto; animation: cloture-hop 2.6s ease-in-out infinite; }
+.cloture-page .rideau-title { font-size: clamp(38px, 8vw, 84px); }
+.cloture-page .rideau-text { font-size: clamp(17px, 2.2vw, 21px); }
+.cloture-page .rideau-actions .btn { font-size: 18px; }
+.cloture-legal { font-weight: 700; font-size: 15px; padding: 10px; }
+@keyframes cloture-hop { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-12px) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .cloture-ondine { animation: none; } }
