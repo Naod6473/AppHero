@@ -11,7 +11,7 @@ import { contreJour } from "./contrejour.js";
 import { missprono } from "./missprono.js";
 import { quantique } from "./quantique.js";
 import { wrapped } from "./wrapped.js";
-import { closed, isClosed } from "./cloture.js";
+import { cloture } from "./cloture.js";
 
 // Limite par réseau : une adresse IPv4, ou un bloc /56 en IPv6 (ce qu'une box reçoit le plus souvent :
 // compter par /64 laissait un seul foyer multiplier le plafond par 256).
@@ -36,7 +36,7 @@ export default {
 
     let res;
     try {
-      res = isClosed(env) ? await closed(request, env, url) : await handle(request, env, ctx, url, now);
+      res = (await cloture(env, url)) || (await handle(request, env, ctx, url, now));
     } catch (err) {
       console.error(err);
       res = json({ error: "Oups, erreur du serveur." }, 500);
