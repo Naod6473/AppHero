@@ -34,6 +34,9 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
+    // La vitrine de Mine : une route posée à la clôture passe encore par ici. On laisse filer vers son propre serveur.
+    if (url.hostname === "mine.apphero.cloud") return fetch(request);
+
     let res;
     try {
       res = (await cloture(env, url)) || (await handle(request, env, ctx, url, now));
