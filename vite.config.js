@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { readApps } from "./scripts/apps.mjs";
 
 // La page de fin liste les apps publiées : la liste est écrite dans la page au moment du build.
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]).replace(/ ([!?:;»])/g, "&nbsp;$1").replace(/« /g, "«&nbsp;");
 const listeApps = {
   name: "liste-apps",
   transformIndexHtml(html) {
